@@ -388,7 +388,8 @@ const apiHits = [];
   assert.ok(/underline/i.test(empty.ratherDecoration), 'Rather not say should be text link, not a box');
   assert.ok(empty.glyphBg && empty.glyphBg !== 'rgba(0, 0, 0, 0)', `glyph circle missing fill: ${empty.glyphBg}`);
   assert.ok(/50%|999px|16px/.test(empty.glyphRadius), `glyph not circular: ${empty.glyphRadius}`);
-  assert.ok(/#?8[Bb]9[Cc][Ff][Ff]|139,\s*156,\s*255/i.test(empty.areaToken) || empty.areaToken === '#8B9CFF', `sleep area token ${empty.areaToken}`);
+  // 14e/15e-B: sleep indigo retuned for CIEDE2000 vs turquoise palette
+  assert.ok(/#?6[Bb]7[Cc][Ff][Ff]|107,\s*124,\s*255/i.test(empty.areaToken) || empty.areaToken === '#6B7CFF', `sleep area token ${empty.areaToken}`);
   assert.ok(empty.askFontPx >= 13, `ask size ${empty.askFontPx}`);
   assert.ok(/247,\s*243,\s*238|#f7f3ee/i.test(empty.askColor) || /f7f3ee/i.test(empty.askColor), `ask color ${empty.askColor}`);
   // 15d-2: chips are ≥44×44 (was ~32); long-label choice chips use a 2-col grid, so empty cards can exceed the old ~200px band.
