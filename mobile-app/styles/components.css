@@ -5358,7 +5358,7 @@ body.talk-header-secure-channel #tab-talk.center-tab[aria-selected="true"] {
   justify-content: space-between;
   gap: 12px;
   width: 100%;
-  min-height: 44px;
+  min-height: 48px;
   margin: 0;
   padding: 12px 14px;
   box-sizing: border-box;
@@ -5385,9 +5385,17 @@ body.talk-header-secure-channel #tab-talk.center-tab[aria-selected="true"] {
 }
 .service-flat-row__soon {
   flex: 0 0 auto;
-  color: var(--fg-muted, #9a938a);
+  color: var(--fg-muted, #c9c2b8);
   font-size: 13px;
   font-weight: 500;
+}
+/* 15e-A2: chevron only on tappable rows; muted ≥4.5:1 */
+.service-flat-row__chevron {
+  flex: 0 0 auto;
+  color: var(--fg-muted, #c9c2b8);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1;
 }
 
 /* Unified Services row: icon (left) + name + arrow (legacy nested lists). */

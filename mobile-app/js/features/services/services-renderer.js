@@ -33,7 +33,12 @@ function buildFlatRow({ name, soon = false, attrs = {} }) {
   const label = document.createElement('span');
   label.className = 'service-flat-row__name';
   label.textContent = name;
+  const chevron = document.createElement('span');
+  chevron.className = 'service-flat-row__chevron';
+  chevron.setAttribute('aria-hidden', 'true');
+  chevron.textContent = '›';
   row.appendChild(label);
+  row.appendChild(chevron);
   return row;
 }
 
