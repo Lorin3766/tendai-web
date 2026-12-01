@@ -528,6 +528,15 @@
 
                 <div class="ai-input-row">
                   <div class="talk-input-pill">
+                    <button
+                      type="button"
+                      id="talkPlusBtn"
+                      class="talk-plus-btn"
+                      aria-label="Quick actions"
+                      aria-haspopup="menu"
+                      aria-expanded="false"
+                      aria-controls="talkPlusMenu"
+                    >+</button>
                     <textarea
                       id="chatInput"
                       class="input chat-textarea"
@@ -536,6 +545,17 @@
                       rows="1"
                     ></textarea>
                     <button type="button" id="sendBtn" class="btn talk-input-send">Send</button>
+                  </div>
+                  <div
+                    id="talkPlusMenu"
+                    class="talk-plus-menu"
+                    role="menu"
+                    aria-label="Quick actions"
+                    hidden
+                  >
+                    <button type="button" class="talk-plus-menu__item" role="menuitem" data-plus-action="log-day">Log my day</button>
+                    <button type="button" class="talk-plus-menu__item" role="menuitem" data-plus-action="answer-question">Answer a question</button>
+                    <button type="button" class="talk-plus-menu__item" role="menuitem" data-plus-action="focus-area">Choose a focus area</button>
                   </div>
                 </div>
                 <button id="scrollToBottomBtn" class="scroll-to-bottom-btn" aria-label="Scroll to bottom" hidden>

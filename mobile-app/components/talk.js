@@ -49,6 +49,7 @@ import { getUserMemory, learnFromUserMessage } from '../js/features/talk/user-me
 import { addMessage } from '../js/features/storage/message-queue.js';
 import { storageManager } from '../js/core/storage.js';
 import { publishBackendStatus } from '../js/core/backend-fetch.js';
+import { openBlueprintStoreModal } from '../js/features/human-os/blueprint-store-modal.js';
 
 /** Regex for [SIGNAL: XYZ] — TendAI secret sauce: offer to save to Feed/Profile */
 const SIGNAL_REGEX = /\[SIGNAL:\s*([^\]]+)\]/gi;
@@ -87,6 +88,7 @@ export class TalkComponent {
     this.createHTML();
     this.attachEventListeners();
     this.setupOverflowMenu();
+    this.setupPlusMenu();
     this.loadChatHistory();
     this.initAdvisoryBlock();
   }
@@ -98,6 +100,8 @@ export class TalkComponent {
     this.chatInput = this.container.querySelector('#chatInput');
     this.sendBtn = this.container.querySelector('#sendBtn');
     this.scrollBtn = this.container.querySelector('#scrollToBottomBtn');
+    this.plusBtn = this.container.querySelector('#talkPlusBtn') || document.getElementById('talkPlusBtn');
+    this.plusMenu = this.container.querySelector('#talkPlusMenu') || document.getElementById('talkPlusMenu');
     
     if (!this.conversationArea || !this.chatInput || !this.sendBtn) {
       // Structure doesn't exist, create it
@@ -119,6 +123,16 @@ export class TalkComponent {
       const inputPill = document.createElement('div');
       inputPill.className = 'talk-input-pill';
 
+      this.plusBtn = document.createElement('button');
+      this.plusBtn.type = 'button';
+      this.plusBtn.id = 'talkPlusBtn';
+      this.plusBtn.className = 'talk-plus-btn';
+      this.plusBtn.setAttribute('aria-label', 'Quick actions');
+      this.plusBtn.setAttribute('aria-haspopup', 'menu');
+      this.plusBtn.setAttribute('aria-expanded', 'false');
+      this.plusBtn.setAttribute('aria-controls', 'talkPlusMenu');
+      this.plusBtn.textContent = '+';
+
       this.chatInput = document.createElement('textarea');
       this.chatInput.id = 'chatInput';
       this.chatInput.className = 'input chat-textarea';
@@ -132,9 +146,22 @@ export class TalkComponent {
       this.sendBtn.className = 'btn talk-input-send';
       this.sendBtn.textContent = 'Send';
 
+      inputPill.appendChild(this.plusBtn);
       inputPill.appendChild(this.chatInput);
       inputPill.appendChild(this.sendBtn);
       inputRow.appendChild(inputPill);
+
+      this.plusMenu = document.createElement('div');
+      this.plusMenu.id = 'talkPlusMenu';
+      this.plusMenu.className = 'talk-plus-menu';
+      this.plusMenu.setAttribute('role', 'menu');
+      this.plusMenu.setAttribute('aria-label', 'Quick actions');
+      this.plusMenu.hidden = true;
+      this.plusMenu.innerHTML =
+        '<button type="button" class="talk-plus-menu__item" role="menuitem" data-plus-action="log-day">Log my day</button>' +
+        '<button type="button" class="talk-plus-menu__item" role="menuitem" data-plus-action="answer-question">Answer a question</button>' +
+        '<button type="button" class="talk-plus-menu__item" role="menuitem" data-plus-action="focus-area">Choose a focus area</button>';
+      inputRow.appendChild(this.plusMenu);
       
       // Create scroll to bottom button
       this.scrollBtn = document.createElement('button');
@@ -271,6 +298,138 @@ export class TalkComponent {
       this.showClearChatModal();
     } else if (action === 'report') {
       this.copyReportInfo();
+    }
+  }
+
+  setupPlusMenu() {
+    const btn = this.plusBtn || document.getElementById('talkPlusBtn');
+    const menu = this.plusMenu || document.getElementById('talkPlusMenu');
+    if (!btn || !menu) return;
+    this.plusBtn = btn;
+    this.plusMenu = menu;
+
+    const items = () => [...menu.querySelectorAll('[role="menuitem"]')];
+
+    const closeMenu = ({ restoreFocus = true } = {}) => {
+      if (menu.hidden && !menu.classList.contains('is-open')) return;
+      menu.hidden = true;
+      menu.classList.remove('is-open');
+      btn.classList.remove('is-open');
+      btn.setAttribute('aria-expanded', 'false');
+      document.removeEventListener('click', this._boundClosePlusOnOutside, true);
+      document.removeEventListener('keydown', this._boundPlusKeydown, true);
+      if (this._plusMenuHome && menu.parentElement === document.body) {
+        this._plusMenuHome.appendChild(menu);
+      }
+      if (restoreFocus) btn.focus();
+    };
+
+    const placeMenu = () => {
+      const row = btn.closest('.ai-input-row') || btn.parentElement;
+      const rect = (row || btn).getBoundingClientRect();
+      const gap = 8;
+      const desktop = window.matchMedia('(min-width: 900px)').matches;
+      const left = Math.max(12, Math.round(rect.left));
+      const width = desktop
+        ? Math.min(320, Math.round(rect.width))
+        : Math.max(200, Math.round(rect.width));
+      const bottom = Math.max(12, Math.round(window.innerHeight - rect.top + gap));
+      menu.style.left = `${left}px`;
+      menu.style.width = `${width}px`;
+      menu.style.right = 'auto';
+      menu.style.top = 'auto';
+      menu.style.bottom = `${bottom}px`;
+    };
+
+    const openMenu = () => {
+      // Portal to body so chat scroll layers cannot intercept taps.
+      if (menu.parentElement !== document.body) {
+        this._plusMenuHome = menu.parentElement;
+        document.body.appendChild(menu);
+      }
+      menu.hidden = false;
+      menu.classList.add('is-open');
+      btn.classList.add('is-open');
+      btn.setAttribute('aria-expanded', 'true');
+      placeMenu();
+      const first = items()[0];
+      if (first) first.focus();
+      setTimeout(() => {
+        document.addEventListener('click', this._boundClosePlusOnOutside, true);
+        document.addEventListener('keydown', this._boundPlusKeydown, true);
+      }, 0);
+    };
+
+    this._boundClosePlusOnOutside = (e) => {
+      if (btn.contains(e.target) || menu.contains(e.target)) return;
+      closeMenu({ restoreFocus: false });
+    };
+
+    this._boundPlusKeydown = (e) => {
+      if (!menu.classList.contains('is-open')) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeMenu();
+        return;
+      }
+      const list = items();
+      if (!list.length) return;
+      const idx = list.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        list[(idx + 1 + list.length) % list.length].focus();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        list[(idx - 1 + list.length) % list.length].focus();
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        list[0].focus();
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        list[list.length - 1].focus();
+      }
+    };
+
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (menu.classList.contains('is-open')) closeMenu();
+      else openMenu();
+    });
+
+    menu.querySelectorAll('[data-plus-action]').forEach((item) => {
+      item.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const action = item.getAttribute('data-plus-action');
+        closeMenu({ restoreFocus: true });
+        void this.handlePlusAction(action);
+      });
+    });
+  }
+
+  async handlePlusAction(action) {
+    if (action === 'log-day') {
+      if (typeof window.openDayCheckin === 'function') window.openDayCheckin();
+      return;
+    }
+    if (action === 'focus-area') {
+      openBlueprintStoreModal(() => {
+        if (typeof window.renderAgentReportsSection === 'function') window.renderAgentReportsSection();
+        if (typeof window.renderServices === 'function') window.renderServices();
+        if (typeof window.updateFeedUI === 'function') window.updateFeedUI();
+      });
+      return;
+    }
+    if (action === 'answer-question') {
+      setProfileQuestionsSnoozed(false);
+      this._proactivePassiveThisSession = false;
+      const question = this.getNextUnsnoozedProfileQuestion(profileState.get());
+      if (!question) {
+        this.addMessageToChat("You're caught up — no pending questions right now.", 'ai', true);
+        return;
+      }
+      await this.askNextProfileQuestion(question);
     }
   }
 
