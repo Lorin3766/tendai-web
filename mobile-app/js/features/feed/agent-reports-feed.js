@@ -2526,6 +2526,12 @@ function installCardChipDelegation() {
     const idx = Number(chip.getAttribute('data-chip-index'));
     const opt = nextQ.chips?.[idx];
     if (!opt) return;
+    card.querySelectorAll('[data-uac-chip]').forEach((el) => {
+      el.classList.remove('is-selected');
+      el.removeAttribute('aria-pressed');
+    });
+    chip.classList.add('is-selected');
+    chip.setAttribute('aria-pressed', 'true');
     handleCardTapAnswer(card, opt.value, opt.label);
   });
 }
