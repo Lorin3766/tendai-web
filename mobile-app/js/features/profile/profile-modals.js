@@ -47,7 +47,12 @@ import { loadMutedAreas, setAreaMuted } from '../talk/follow-ups.js';
 
 /** Neutral header label when the user has not entered a name (never "Guest"). */
 const PROFILE_NAME_PLACEHOLDER = 'Your profile';
-const NEUTRAL_AVATAR_GLYPH = '◉';
+/** Outline person silhouette for empty-name avatars (15e-A1). */
+const NEUTRAL_AVATAR_SVG =
+  '<svg class="profile-avatar__silhouette" viewBox="0 0 24 24" width="28" height="28" focusable="false" aria-hidden="true">' +
+  '<circle cx="12" cy="8" r="3.25" fill="none" stroke="currentColor" stroke-width="1.5"/>' +
+  '<path d="M5.5 19.25c.7-3.6 3.2-5.5 6.5-5.5s5.8 1.9 6.5 5.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>' +
+  '</svg>';
 
 /**
  * Checked values of a rendered checkbox group; [] when the user unticked everything,
@@ -1852,31 +1857,25 @@ function countFilledFields(profile, structure) {
   }
 
   /**
-   * Show the user's real name, or "Your profile" with a neutral avatar glyph (never Guest / G).
-   * Keeps the status-dot <span> inside the name element.
+   * Show the user's real name, or "Your profile" with a person silhouette (never Guest / G / ◉).
+   * Relay status LED lives in Settings — not beside the name (15e-A1).
    */
   function renderProfileName(nameEl, avatarEl, profileData) {
     const raw = profileData?.body?.name;
     const hasName = typeof raw === 'string' && raw.trim();
     const name = hasName ? raw.trim() : PROFILE_NAME_PLACEHOLDER;
     if (nameEl) {
-      let textNode = Array.from(nameEl.childNodes).find((n) => n.nodeType === Node.TEXT_NODE);
-      if (!textNode) {
-        textNode = document.createTextNode('');
-        nameEl.insertBefore(textNode, nameEl.firstChild);
-      }
-      textNode.textContent = `${name} `;
-      // Hide the status LED when there is no personal name (avoids "Your profile •").
-      const dot = nameEl.querySelector('[data-obrium-core-status]');
-      if (dot && !hasName) dot.setAttribute('hidden', '');
+      nameEl.textContent = name;
     }
     if (avatarEl) {
       if (hasName) {
         avatarEl.textContent = name.charAt(0).toUpperCase();
         avatarEl.classList.remove('profile-avatar--neutral');
+        avatarEl.removeAttribute('aria-hidden');
       } else {
-        avatarEl.textContent = NEUTRAL_AVATAR_GLYPH;
+        avatarEl.innerHTML = NEUTRAL_AVATAR_SVG;
         avatarEl.classList.add('profile-avatar--neutral');
+        avatarEl.setAttribute('aria-hidden', 'true');
       }
     }
   }

@@ -5069,6 +5069,12 @@ body.talk-header-secure-channel #tab-talk.center-tab[aria-selected="true"] {
   letter-spacing: 0;
   color: #1b1300;
 }
+.profile-avatar__silhouette {
+  display: block;
+  width: 28px;
+  height: 28px;
+  color: #1b1300;
+}
 
 .profile-info {
   flex: 1;

@@ -69,7 +69,7 @@ await page.evaluate(() => {
 await page.waitForTimeout(600);
 
 const info = await page.evaluate(() => {
-  const name = document.getElementById('mobileProfileName')?.childNodes?.[0]?.textContent?.trim() || '';
+  const name = document.getElementById('mobileProfileName')?.textContent?.trim() || '';
   const avatar = document.getElementById('mobileProfileAvatar')?.textContent?.trim() || '';
   const ageMeta = document.querySelector('#mobileProfileHeader .profile-meta');
   const age = document.getElementById('mobileProfileAge')?.textContent || '';
@@ -99,6 +99,7 @@ const info = await page.evaluate(() => {
 assert.equal(info.hasGuest, false, 'Guest visible');
 assert.ok(/Your profile/i.test(info.name), `name was ${info.name}`);
 assert.equal(info.avatar === 'G', false, 'avatar letter G');
+assert.equal(/◉/.test(info.avatar || ''), false, 'avatar still shows ◉');
 assert.ok(info.neutral, 'neutral avatar class');
 assert.equal(info.ageHidden, true, 'age meta should be hidden');
 assert.equal(info.hasDashAge, false);

@@ -41,26 +41,30 @@ async function freshPage(viewport, seedName) {
   return { context, page };
 }
 
-// 1) Desktop, no name: "Your profile" + neutral avatar (15d-4; never Guest / G)
+// 1) Desktop, no name: "Your profile" + silhouette (15e-A1; never Guest / G / ◉)
 {
   const { context, page } = await freshPage({ width: 1280, height: 900 });
   const info = await page.evaluate(() => ({
     title: document.title,
     brand: document.querySelector('.brand-title')?.textContent?.trim(),
-    name: document.getElementById('profileName')?.childNodes[0]?.textContent?.trim(),
+    name: document.getElementById('profileName')?.textContent?.trim(),
     avatar: document.getElementById('profileAvatar')?.textContent?.trim(),
+    silhouette: !!document.querySelector('#profileAvatar .profile-avatar__silhouette'),
     neutral: document.getElementById('profileAvatar')?.classList.contains('profile-avatar--neutral'),
-    hasDot: !!document.querySelector('#profileName [data-obrium-core-status]'),
+    nameDot: !!document.querySelector('#profileName [data-obrium-core-status]'),
+    settingsCore: !!document.querySelector('[data-obrium-core-status]'),
     visibleText: document.body.innerText,
     manifest: document.querySelector('link[rel="manifest"]')?.getAttribute('href'),
   }));
   console.log('DESKTOP:', JSON.stringify({ ...info, visibleText: undefined }));
   if (info.title !== 'Obrium') fail(`title is "${info.title}"`);
   if (info.brand !== 'Obrium') fail(`brand is "${info.brand}"`);
-  if (!/Your profile/i.test(info.name || '') || info.avatar === 'G' || !info.neutral) {
-    fail(`expected Your profile + neutral avatar, got name=${info.name} avatar=${info.avatar}`);
+  if (!/Your profile/i.test(info.name || '') || info.avatar === 'G' || /◉/.test(info.avatar || '') || !info.neutral || !info.silhouette) {
+    fail(`expected Your profile + silhouette, got name=${info.name} avatar=${info.avatar} silhouette=${info.silhouette}`);
   }
-  if (!info.hasDot) fail('status dot span missing from desktop name');
+  // 15e-A1: relay LED moved off the name line (looked like a stray bullet); Settings still owns it.
+  if (info.nameDot) fail('status dot must not sit beside the profile name');
+  if (!info.settingsCore) fail('relay status indicator missing from Settings');
   if (/\bGuest\b/.test(info.visibleText)) fail('Guest still visible');
   if (/\bAnton\b/.test(info.visibleText)) fail('"Anton" visible with no profile name');
   const oldHit = info.visibleText.match(new RegExp(`.{0,40}(${OLD.source}).{0,40}`, 'i'));
@@ -71,18 +75,18 @@ async function freshPage(viewport, seedName) {
   await context.close();
 }
 
-// 2) Mobile with a real name: name shown, dot preserved
+// 2) Mobile with a real name: name + initial (no LED beside the name)
 {
   const { context, page } = await freshPage({ width: 390, height: 844 }, 'Maria');
   const info = await page.evaluate(() => ({
-    desk: document.getElementById('profileName')?.childNodes[0]?.textContent?.trim(),
-    mobile: document.getElementById('mobileProfileName')?.childNodes[0]?.textContent?.trim(),
+    desk: document.getElementById('profileName')?.textContent?.trim(),
+    mobile: document.getElementById('mobileProfileName')?.textContent?.trim(),
     mobileAvatar: document.getElementById('mobileProfileAvatar')?.textContent?.trim(),
     mobileDot: !!document.querySelector('#mobileProfileName [data-obrium-core-status]'),
   }));
   console.log('MOBILE NAMED:', JSON.stringify(info));
   if (info.desk !== 'Maria' || info.mobile !== 'Maria' || info.mobileAvatar !== 'M') fail('real name not rendered');
-  if (!info.mobileDot) fail('status dot span wiped from mobile name');
+  if (info.mobileDot) fail('status dot must not sit beside the mobile name');
 
   // Talk: typing indicator / greeting / Labs + Doctor flows
   await page.evaluate(() => window.switchView && window.switchView('talk'));
