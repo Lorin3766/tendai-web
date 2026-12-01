@@ -166,7 +166,8 @@ export const PROFILE_DECLINED_CHIPS = [
  */
 export function buildProfileFollowUp({ signal, area, stated, seenOn }) {
   const path = `${signal.section}.${signal.field}`;
-  const fieldLabel = fieldLabelForPath(path);
+  // Sentence uses the catalog label in lowercase ("the sleep duration question").
+  const fieldLabel = String(fieldLabelForPath(path) || 'question').toLowerCase();
   const declined = isDeclinedProfileValue(stated.stored);
   if (declined) {
     return {

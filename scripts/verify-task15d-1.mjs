@@ -92,7 +92,8 @@ for (const { area, signal } of valueEchoSignals) {
     seenOn: '2026-10-25',
   });
   if (!answered || answered.profileState !== 'answered') fail(`answered build failed for ${path}`);
-  if (!answered.text.includes(fieldLabel)) fail(`answered text missing label for ${path}: ${answered.text}`);
+  const labelInSentence = String(fieldLabel).toLowerCase();
+  if (!answered.text.includes(labelInSentence)) fail(`answered text missing label for ${path}: ${answered.text}`);
   if (!/^Last time you said .+ for .+\. Anything changed\?$/.test(answered.text)) {
     fail(`answered wording for ${path}: ${answered.text}`);
   }
@@ -113,7 +114,7 @@ for (const { area, signal } of valueEchoSignals) {
     seenOn: '2026-10-25',
   });
   if (!declined || declined.profileState !== 'declined') fail(`declined build failed for ${path}`);
-  if (declined.text !== `Want to answer the ${fieldLabel} question now?`) {
+  if (declined.text !== `Want to answer the ${String(fieldLabel).toLowerCase()} question now?`) {
     fail(`declined wording for ${path}: ${declined.text}`);
   }
   for (const re of FORBIDDEN) {
@@ -140,7 +141,7 @@ for (const { area, signal } of valueEchoSignals) {
     declinedFields: [],
   });
   if (!due || due.profileState !== 'declined') fail(`declined sleep due was ${JSON.stringify(due)}`);
-  if (!/^Want to answer the Sleep duration question now\?$/.test(due.text)) {
+  if (!/^Want to answer the sleep duration question now\?$/.test(due.text)) {
     fail(`declined sleep text: ${due.text}`);
   }
   for (const re of FORBIDDEN) {
@@ -161,7 +162,7 @@ for (const { area, signal } of valueEchoSignals) {
     declinedFields: [],
   });
   if (!due || due.profileState !== 'answered') fail(`answered sleep due was ${JSON.stringify(due)}`);
-  if (due.text !== 'Last time you said 7 to 8 hours for Sleep duration. Anything changed?') {
+  if (due.text !== 'Last time you said 7 to 8 hours for sleep duration. Anything changed?') {
     fail(`answered sleep text: ${due.text}`);
   }
   for (const re of FORBIDDEN) {

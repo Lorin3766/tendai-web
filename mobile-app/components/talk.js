@@ -778,7 +778,18 @@ export class TalkComponent {
       this.appendClarifyTapOptions(messageDiv, question, taps);
     }
     const content = messageDiv.querySelector('.message-content');
-    if (!content || content.querySelector('[data-talk-rather]')) return;
+    if (!content) return;
+    // Multi / talk-only: same as the card — type the answer in the message box.
+    if (spec?.type === 'multi' && !content.querySelector('[data-talk-type-hint]')) {
+      const timeEl = content.querySelector('.message-time');
+      const hint = document.createElement('p');
+      hint.className = 'talk-type-answer-hint';
+      hint.setAttribute('data-talk-type-hint', '1');
+      hint.textContent = 'Type your answer below.';
+      if (timeEl) content.insertBefore(hint, timeEl);
+      else content.appendChild(hint);
+    }
+    if (content.querySelector('[data-talk-rather]')) return;
     const timeEl = content.querySelector('.message-time');
     const rather = document.createElement('button');
     rather.type = 'button';
@@ -1239,26 +1250,42 @@ export class TalkComponent {
   async askNextProfileQuestion(question) {
     if (!question || isProfileFieldSnoozedForSession(question.path)) return;
     const text = getConversationalAsk(question);
-    this.addMessageToChat(text, 'ai', true, null, this.profilePromptChatOptions(question));
+    const el = this.addMessageToChat(text, 'ai', true, null, this.profilePromptChatOptions(question));
+    this.attachProfileQuestionControls(el, question);
   }
 
   showFollowUp(due) {
     if (!due) return;
     const last = this.getLastBotMessageEl();
-    if (last && last.getAttribute('data-follow-up-ref') === due.ref) {
+    const lastRef = last?.getAttribute?.('data-follow-up-ref') || '';
+    const pathPrefix = due.path ? `${due.path}|` : '';
+    const matchesPending =
+      last &&
+      (lastRef === due.ref || (pathPrefix && lastRef.startsWith(pathPrefix)));
+    if (matchesPending) {
       this._pendingFollowUp = due;
-      this.attachFollowUpChips(last, due);
+      const textEl = last.querySelector('.message-text');
+      if (textEl && due.text && textEl.textContent !== due.text) {
+        textEl.textContent = due.text;
+      }
+      last.setAttribute('data-follow-up-ref', due.ref);
+      this.attachFollowUpChips(last, due, { force: true });
       return;
     }
     this.clearStaleWelcomeMessagesForProactiveFlow();
     const el = this.addMessageToChat(due.text, 'ai', true, null, { followUp: true, followUpRef: due.ref });
     this._pendingFollowUp = due;
-    this.attachFollowUpChips(el, due);
+    this.attachFollowUpChips(el, due, { force: true });
   }
 
-  attachFollowUpChips(messageDiv, due) {
+  attachFollowUpChips(messageDiv, due, options = {}) {
     const content = messageDiv?.querySelector('.message-content');
-    if (!content || content.querySelector('.talk-followup-actions')) return;
+    if (!content) return;
+    const existing = content.querySelector('.talk-followup-actions');
+    if (existing) {
+      if (!options.force) return;
+      existing.remove();
+    }
     const timeEl = content.querySelector('.message-time');
     const wrap = document.createElement('div');
     wrap.className = 'talk-followup-actions';
@@ -1660,6 +1687,26 @@ export class TalkComponent {
     }
   }
 
+  /**
+   * One-time-style scrub of pre-15d broken follow-up copy still sitting in local history.
+   * Hides messages that contain "prefer not to say" or "mentioned about"; keeps other history.
+   * Idempotent — no new storage key.
+   */
+  scrubBrokenTalkHistory(history) {
+    const list = Array.isArray(history) ? history : [];
+    let changed = false;
+    const next = [];
+    for (const msg of list) {
+      const text = String(msg?.text || '');
+      if (/prefer not to say|mentioned about/i.test(text)) {
+        changed = true;
+        continue;
+      }
+      next.push(msg);
+    }
+    return { history: next, changed };
+  }
+
   // Load chat history from localStorage
   loadChatHistory() {
     if (!this.conversationArea) return;
@@ -1679,6 +1726,17 @@ export class TalkComponent {
         // Fallback to talkState
         const talkData = talkState.get();
         history = talkData.history || [];
+      }
+
+      const scrubbed = this.scrubBrokenTalkHistory(history);
+      history = scrubbed.history;
+      if (scrubbed.changed) {
+        try {
+          localStorage.setItem('tendai_chat_history', JSON.stringify(history));
+          const talkData = talkState.get();
+          talkData.history = history;
+          talkState.save(talkData);
+        } catch (_) {}
       }
       
       // Normalize type: convert 'bot' to 'ai' if needed

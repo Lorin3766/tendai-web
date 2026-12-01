@@ -2730,6 +2730,14 @@ body.talk-header-secure-channel #tab-talk.center-tab[aria-selected="true"] {
 .talk-clarify-taps .talk-clarify-tap:active {
   background: rgba(246, 195, 106, 0.16);
 }
+.talk-type-answer-hint {
+  margin: 6px 0 2px;
+  padding: 0;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--fg-muted, #b9b0a4);
+}
 .talk-rather-not-say {
   display: inline-block;
   margin: 6px 0 4px;
