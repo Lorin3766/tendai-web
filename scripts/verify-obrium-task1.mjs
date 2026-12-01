@@ -36,7 +36,11 @@ async function freshPage(viewport, seedName) {
   await page.evaluate(() => {
     document
       .querySelectorAll('.profile-modal-overlay, .system-onboarding-overlay, .welcome-modal-overlay')
-      .forEach((el) => el.remove());
+      .forEach((el) => {
+        // Settings owns the relay status strip; do not tear it down with guest/profile overlays.
+        if (el.id === 'settingsModalOverlay') return;
+        el.remove();
+      });
   });
   return { context, page };
 }
