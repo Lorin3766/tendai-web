@@ -31,6 +31,9 @@
   --gold-aura: transparent;
   --neon-color: #F6C36A;
   --accent: #f6c36a;
+  /* Task 14e / 15e-B: interactive UI accent (selection, focus, active nav). Flat only. */
+  --accent-ui: #2FD6C6;
+  --accent-ui-soft: rgba(47, 214, 198, 0.14); /* ~16% intent; 0.14 keeps selected-chip text ≥7:1 */
   /* Primary motion: viscous deceleration (snap → silky settle) */
   --ease-human-os: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-premium: var(--ease-human-os);
@@ -44,16 +47,16 @@
   --critical-border: rgba(200, 90, 90, 0.68);
   --agent-card-bg: #1c1a17; /* Task 14a: flat warm graphite */
   --agent-add-bar-border: rgba(197, 163, 101, 0.38);
-  /* Focus Area identity colors (never good/bad) */
-  --area-sleep: #8B9CFF;
-  --area-move: #4FD68A;
-  --area-nutrition: #FF9F4A;
-  --area-labs: #2FD6C6;
-  --area-stress: #5CB8FF;
-  --area-longevity: #B8E04A;
+  /* Focus Area identity colors (never good/bad). 14e: Labs/Move retuned; others nudged for CIEDE2000 ≥15 vs turquoise+gold. */
+  --area-sleep: #6B7CFF;
+  --area-move: #6BCF5A;
+  --area-nutrition: #FF8A2B;
+  --area-labs: #C9D1D9;
+  --area-stress: #3DA9FC;
+  --area-longevity: #D4FF5A;
   --area-skin: #FF7AB8;
   --area-cardio: #FF6B6B;
-  --area-mental: #C084FC;
+  --area-mental: #F0ABFC;
   /* Soft companion controls — rounded, low-contrast chrome */
   --obrium-control-border-width: 1px;
   --obrium-control-radius: 14px;
@@ -234,4 +237,10 @@ html[data-theme="graphite"] .obrium-layout {
 }
 
 /* Weather card uses local assets or sky-gradient-generator only (no external/portrait images) */
+
+/* Task 14e: keyboard focus uses turquoise interactive accent (flat ring). */
+:where(button, a, input, select, textarea, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid var(--accent-ui, #2FD6C6);
+  outline-offset: 2px;
+}
 

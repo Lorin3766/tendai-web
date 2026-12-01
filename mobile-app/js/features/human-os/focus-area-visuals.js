@@ -10,16 +10,20 @@ export const AREA_SURFACE = '#1c1a17';
  * Bright area colors on warm graphite. Distinct from gold (#f6c36a).
  * Ratios vs AREA_SURFACE computed in verify-task14.
  */
+/** Interactive UI accent (Task 14e) — not an area color. */
+export const ACCENT_UI = '#2FD6C6';
+export const GOLD = '#f6c36a';
+
 export const FOCUS_AREA_COLORS = {
-  sleep: { hex: '#8B9CFF', label: 'indigo' },
-  move: { hex: '#4FD68A', label: 'green' },
-  nutrition: { hex: '#FF9F4A', label: 'orange' },
-  labs: { hex: '#2FD6C6', label: 'teal' },
-  stress: { hex: '#5CB8FF', label: 'sky' },
-  longevity: { hex: '#B8E04A', label: 'lime' },
+  sleep: { hex: '#6B7CFF', label: 'indigo' },
+  move: { hex: '#6BCF5A', label: 'green' },
+  nutrition: { hex: '#FF8A2B', label: 'orange' },
+  labs: { hex: '#C9D1D9', label: 'silver' },
+  stress: { hex: '#3DA9FC', label: 'sky' },
+  longevity: { hex: '#D4FF5A', label: 'lime' },
   skin: { hex: '#FF7AB8', label: 'pink' },
   cardio: { hex: '#FF6B6B', label: 'coral' },
-  mental: { hex: '#C084FC', label: 'purple' },
+  mental: { hex: '#F0ABFC', label: 'orchid' },
 };
 
 const SVG = {

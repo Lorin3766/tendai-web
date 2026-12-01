@@ -24,22 +24,24 @@ Avoid these words/phrases in UI copy: stage, baseline, calibration, signals, Hum
 ## Visual
 
 - Warm graphite + gold (`--bg` / `--bg-elevated` / `--bg-panel` / `--gold` `#f6c36a`).
+- Interactive UI accent: `--accent-ui` `#2FD6C6` (selection, focus rings, active nav). Flat only.
+- Gold = primary filled actions (Log / Do it / + Add Focus). Profile “Obrium knows N things” bar stays gold.
 - No glow or gradients on cards and buttons (flat fills; separation via 1px borders).
 - Contrast: body text meets WCAG intent (`--fg`, `--fg-soft`, `--fg-muted` on elevated surfaces).
 - Tap targets at least **44 px**.
-- Interface accent: `--accent` / `--gold`. Focus-area colors (identity only, never good/bad):
+- Focus-area colors (identity only, never good/bad):
 
 | Area | Token | Hex |
 | --- | --- | --- |
-| Sleep | `--area-sleep` | `#8B9CFF` |
-| Move | `--area-move` | `#4FD68A` |
-| Nutrition | `--area-nutrition` | `#FF9F4A` |
-| Labs | `--area-labs` | `#2FD6C6` |
-| Stress | `--area-stress` | `#5CB8FF` |
-| Longevity | `--area-longevity` | `#B8E04A` |
+| Sleep | `--area-sleep` | `#6B7CFF` |
+| Move | `--area-move` | `#6BCF5A` |
+| Nutrition | `--area-nutrition` | `#FF8A2B` |
+| Labs | `--area-labs` | `#C9D1D9` |
+| Stress | `--area-stress` | `#3DA9FC` |
+| Longevity | `--area-longevity` | `#D4FF5A` |
 | Skin | `--area-skin` | `#FF7AB8` |
 | Cardio | `--area-cardio` | `#FF6B6B` |
-| Mental | `--area-mental` | `#C084FC` |
+| Mental | `--area-mental` | `#F0ABFC` |
 
 ## Serve and test
 
