@@ -5190,22 +5190,25 @@ a.talk-inline-link,
   place-items: center;
   font-weight: 700;
   font-size: 20px;
-  background: radial-gradient(circle at 30% 30%, #fdf1d4, var(--gold));
-  color: #1b1300;
-  box-shadow: 0 12px 26px rgba(246, 195, 106, 0.4);
+  /* 15f-2: dark card-surface tile, 1px muted line, muted glyph. Gold stays for "do this". */
+  background: var(--bg-elevated, #1c1a17);
+  border: 1px solid var(--surface-border, rgba(255, 248, 235, 0.14));
+  color: var(--fg-muted, #c9c2b8);
+  box-shadow: none;
+  box-sizing: border-box;
   flex-shrink: 0;
 }
 .profile-avatar--neutral {
   font-weight: 500;
   font-size: 18px;
   letter-spacing: 0;
-  color: #1b1300;
+  color: var(--fg-muted, #c9c2b8);
 }
 .profile-avatar__silhouette {
   display: block;
   width: 28px;
   height: 28px;
-  color: #1b1300;
+  color: var(--fg-muted, #c9c2b8);
 }
 
 .profile-info {
