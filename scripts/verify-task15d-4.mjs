@@ -107,7 +107,7 @@ assert.equal(info.has43, false);
 assert.equal(info.hasSystemIntegrity, false);
 assert.equal(info.hasNotStarted, false);
 assert.equal(info.hasInProgress, false);
-assert.ok(/Obrium knows 1 thing about you/.test(info.readout), `readout ${info.readout}`);
+assert.ok(/^Obrium knows 1 thing$/.test(info.readout), `readout ${info.readout}`);
 const lifestyle = info.statuses.find((s) => s.key === 'lifestyle');
 assert.ok(lifestyle && lifestyle.text === '1 of 10', `lifestyle status ${lifestyle?.text}`);
 

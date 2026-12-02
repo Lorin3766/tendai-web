@@ -5210,12 +5210,25 @@ a.talk-inline-link,
 
 .profile-info {
   flex: 1;
+  min-width: 0; /* 15f-1: let a long name shrink instead of pushing the settings button out */
 }
 
 .profile-name {
   margin: 0;
   font-size: 18px;
   font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis; /* long names end with an ellipsis, never a clipped letter */
+}
+
+/* 15f-1: sidebar header leaves room for "Your profile" on one line (206px inner width). */
+#col-left #profileHeader .profile-header {
+  gap: 10px;
+}
+#col-left #profileHeader .profile-avatar {
+  width: 48px;
+  height: 48px;
 }
 
 .profile-meta {
@@ -7229,13 +7242,25 @@ button.sidebar-core-retry[hidden] {
    PROFILE INTEGRITY — Hardware OS (scoped: .data-integrity-container)
    ============================================================ */
 
+/* 15f-1: the card used a fixed 240px inside a 218px content box (260px sidebar,
+   20px padding, 1px border), so its right edge, the settings button and the
+   readout ran past the sidebar and were clipped. Fit the card to the sidebar. */
+#col-left {
+  padding-left: 10px;
+  padding-right: 10px;
+}
+/* The decorative ::before (inset:-3px, fully transparent: --gold-glow is transparent)
+   added 3px of horizontal scroll overflow to the sidebar. Nothing visible is lost. */
+#col-left::before {
+  content: none;
+}
 #col-left #profileHeader.data-integrity-container.card-soft {
   position: relative;
   box-sizing: border-box;
-  width: 240px;
-  min-width: 240px;
-  max-width: 240px;
-  padding: 16px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 14px;
   margin-bottom: 12px;
   cursor: pointer;
   overflow: visible;
@@ -7342,7 +7367,8 @@ button.sidebar-core-retry[hidden] {
   margin: 0;
   padding: 0;
   max-width: 100%;
-  overflow: visible;
+  overflow: hidden;
+  text-overflow: ellipsis; /* 15f-1 safety net; "Obrium knows N things" fits at 3 digits */
   white-space: nowrap;
   text-align: left;
   font-family: var(--font-ui);

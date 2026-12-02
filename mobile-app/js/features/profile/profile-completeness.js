@@ -187,6 +187,12 @@ export function updateProfileCompletenessDisplay() {
   updateSystemIntegrityDisplay();
 }
 
+/** 15f-1: short readout that fits the sidebar ("Obrium knows 1 thing" / "N things"). */
+export function formatKnowsReadout(known) {
+  const n = Math.max(0, Number(known) || 0);
+  return n === 1 ? 'Obrium knows 1 thing' : `Obrium knows ${n} things`;
+}
+
 /**
  * Update SYSTEM INTEGRITY from cumulative learned user context (0–100%).
  */
@@ -196,8 +202,7 @@ export function updateSystemIntegrityDisplay() {
   const filledSegments = Math.min(10, Math.round((percentage / 100) * 10));
   // 15d-4: plain wording from known facts (declined excluded); bar stays gold/segments.
   const known = countKnownProfileFacts(profileState.get());
-  const readoutText =
-    known === 1 ? 'Obrium knows 1 thing about you' : `Obrium knows ${known} things about you`;
+  const readoutText = formatKnowsReadout(known);
 
   [ { badge: 'profileCompletenessDesktop', details: 'profileCompletenessDetailsDesktop', bar: 'dataIntegrityBarDesktop' },
     { badge: 'profileCompletenessMobile', details: 'profileCompletenessDetailsMobile', bar: 'dataIntegrityBarMobile' } ].forEach(({ badge, details, bar }) => {
