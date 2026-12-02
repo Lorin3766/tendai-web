@@ -23,6 +23,7 @@ import {
   isProfileFieldSnoozedForSession,
 } from '../js/features/talk/profile-answer-parser.js';
 import { assembleTalkPayoff } from '../js/features/talk/talk-payoff.js';
+import { migrateTalkHistory } from '../js/features/talk/history-migrate.js';
 
 const TALK_OPENING_SESSION_KEY = 'tendai_talk_opening_shown_v1';
 /** First-ever Obrium intro sentence (persists across sessions). Cleared by Delete all local data. */
@@ -1249,19 +1250,8 @@ export class TalkComponent {
     this.markAdvisorySeen();
     if (!isAutoProfileQuestionsEnabled()) return;
 
-    const today = localDateKey(obriumNow());
     const profile = profileState.get();
-    const areas = getSelectedFocusAreaIds();
-    const noted = noteProfileFactsSeen(profile, today, loadFollowups(), areas);
-    if (noted.changed) saveFollowups(noted.state);
-    const due = selectDueFollowUp({
-      today,
-      steps: loadTodaySteps(),
-      profile,
-      areas,
-      state: noted.state,
-      muted: loadMutedAreas(),
-    });
+    const due = this.computeDueFollowUp({ persist: true });
     if (due) {
       this.showFollowUp(due);
       return;
@@ -1272,11 +1262,10 @@ export class TalkComponent {
 
     this.clearStaleWelcomeMessagesForProactiveFlow();
 
-    const msgs = this.conversationArea
-      ? this.conversationArea.querySelectorAll('.message:not(.typing-indicator)')
-      : [];
-    const last = msgs.length ? msgs[msgs.length - 1] : null;
-    if (last && last.getAttribute('data-profile-prompt-path') === question.path) {
+    // A pending question is shown once. Reopening Talk re-renders its controls instead.
+    const pendingEl = this.findPendingPromptEl(question.path);
+    if (pendingEl) {
+      this.attachProfileQuestionControls(pendingEl, question);
       return;
     }
 
@@ -1406,8 +1395,77 @@ export class TalkComponent {
     return visibleCardSnapshot(profileState.get(), areaId, stored);
   }
 
+  /** One due follow-up (or null), using the same rules whenever Talk opens or reloads. */
+  computeDueFollowUp({ persist = false } = {}) {
+    const today = localDateKey(obriumNow());
+    const profile = profileState.get();
+    const areas = getSelectedFocusAreaIds();
+    const noted = noteProfileFactsSeen(profile, today, loadFollowups(), areas);
+    if (persist && noted.changed) saveFollowups(noted.state);
+    return selectDueFollowUp({
+      today,
+      steps: loadTodaySteps(),
+      profile,
+      areas,
+      state: noted.state,
+      muted: loadMutedAreas(),
+    });
+  }
+
+  /**
+   * Latest question or follow-up still waiting for the user: the last bot item that carries a
+   * profile prompt path or a follow-up ref, with no user message after it.
+   * @returns {HTMLElement|null}
+   */
+  findPendingItemEl() {
+    if (!this.conversationArea) return null;
+    const msgs = this.conversationArea.querySelectorAll('.message:not(.typing-indicator)');
+    for (let i = msgs.length - 1; i >= 0; i -= 1) {
+      const el = msgs[i];
+      if (!el.classList.contains('bot')) return null;
+      if (el.getAttribute('data-profile-prompt-path') || el.getAttribute('data-follow-up-ref')) return el;
+    }
+    return null;
+  }
+
+  /** The pending prompt for this field path, if that is the latest pending item. */
+  findPendingPromptEl(path) {
+    const el = this.findPendingItemEl();
+    return el && el.getAttribute('data-profile-prompt-path') === path ? el : null;
+  }
+
+  /**
+   * After the history is rebuilt (controls are DOM-only): give the latest pending item its
+   * controls again. Profile question: hint / chips / Rather not say. Follow-up: its chips.
+   */
+  restorePendingControls() {
+    try {
+      if (!isAutoProfileQuestionsEnabled()) return;
+      const el = this.findPendingItemEl();
+      if (!el) return;
+      const path = el.getAttribute('data-profile-prompt-path');
+      if (path) {
+        const next = getNextProfileQuestion(profileState.get());
+        if (next && next.path === path) this.attachProfileQuestionControls(el, next);
+        return;
+      }
+      const ref = el.getAttribute('data-follow-up-ref') || '';
+      const due = this.computeDueFollowUp();
+      if (!due) return;
+      const pathPrefix = due.path ? `${due.path}|` : '';
+      if (ref !== due.ref && !(pathPrefix && ref.startsWith(pathPrefix))) return;
+      this.showFollowUp(due);
+    } catch (_) {}
+  }
+
   async askNextProfileQuestion(question) {
     if (!question || isProfileFieldSnoozedForSession(question.path)) return;
+    const pendingEl = this.findPendingPromptEl(question.path);
+    if (pendingEl) {
+      this.attachProfileQuestionControls(pendingEl, question);
+      this.scrollToBottom();
+      return;
+    }
     const text = getConversationalAsk(question);
     const el = this.addMessageToChat(text, 'ai', true, null, this.profilePromptChatOptions(question));
     this.attachProfileQuestionControls(el, question);
@@ -1415,12 +1473,22 @@ export class TalkComponent {
 
   showFollowUp(due) {
     if (!due) return;
-    const last = this.getLastBotMessageEl();
-    const lastRef = last?.getAttribute?.('data-follow-up-ref') || '';
     const pathPrefix = due.path ? `${due.path}|` : '';
-    const matchesPending =
-      last &&
-      (lastRef === due.ref || (pathPrefix && lastRef.startsWith(pathPrefix)));
+    // Reuse this follow-up if it is already waiting (no user message after it): shown once.
+    let last = null;
+    if (this.conversationArea) {
+      const msgs = this.conversationArea.querySelectorAll('.message:not(.typing-indicator)');
+      for (let i = msgs.length - 1; i >= 0; i -= 1) {
+        const el = msgs[i];
+        if (!el.classList.contains('bot')) break;
+        const ref = el.getAttribute('data-follow-up-ref') || '';
+        if (ref && (ref === due.ref || (pathPrefix && ref.startsWith(pathPrefix)))) {
+          last = el;
+          break;
+        }
+      }
+    }
+    const matchesPending = !!last;
     if (matchesPending) {
       this._pendingFollowUp = due;
       const textEl = last.querySelector('.message-text');
@@ -1888,8 +1956,9 @@ export class TalkComponent {
       }
 
       const scrubbed = this.scrubBrokenTalkHistory(history);
-      history = scrubbed.history;
-      if (scrubbed.changed) {
+      const migrated = migrateTalkHistory(scrubbed.history);
+      history = migrated.history;
+      if (scrubbed.changed || migrated.changed) {
         try {
           localStorage.setItem('tendai_chat_history', JSON.stringify(history));
           const talkData = talkState.get();
@@ -2006,6 +2075,8 @@ export class TalkComponent {
         this.conversationArea.appendChild(messageDiv);
         }
       }
+
+      this.restorePendingControls();
 
       // Auto-scroll to bottom after loading history
       requestAnimationFrame(() => {
