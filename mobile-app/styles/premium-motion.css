@@ -93,9 +93,11 @@ select,
   filter: brightness(1.2);
 }
 
+/* 15f-3: no gold glow on the active Feed/Talk tab (flat turquoise only). */
 .center-tabs-segment .center-tab.is-active:hover,
 .center-tabs-segment .center-tab[aria-selected="true"]:hover {
-  box-shadow: 0 0 20px rgba(246, 195, 106, 0.18);
+  box-shadow: none;
+  filter: none;
 }
 
 /* ============================================================

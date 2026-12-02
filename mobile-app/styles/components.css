@@ -1147,21 +1147,18 @@ body.calendar-open {
     filter 0.5s var(--ease-human-os);
 }
 
-/* Soft selected fill — no resting gold glow on inactive tabs */
+/* 15f-3: selected fill is the flat turquoise tint (--accent-ui-soft, same as selected chips).
+   It used to be a gold 12% tint plus a gold glow, which read as muddy brown on turquoise text. */
 .center-tabs-segment .center-tab::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: rgba(246, 195, 106, 0.12);
-  box-shadow: 0 0 14px rgba(246, 195, 106, 0.1);
+  background: var(--accent-ui-soft);
+  box-shadow: none;
   opacity: 0;
-  transform: scale(0.92);
-  transform-origin: center;
-  transition:
-    opacity 0.5s var(--ease-human-os),
-    transform 0.5s var(--ease-human-os),
-    box-shadow 0.5s var(--ease-human-os);
+  transform: none;
+  transition: opacity 0.2s var(--ease-human-os);
   z-index: 0;
   pointer-events: none;
 }
@@ -1178,17 +1175,17 @@ body.calendar-open {
 
 .center-tabs-segment .center-tab.is-active,
 .center-tabs-segment .center-tab[aria-selected="true"] {
-  border: var(--obrium-control-border-width, 1.5px) solid color-mix(in srgb, var(--accent-ui, #2FD6C6) 55%, transparent);
-  border-top-color: var(--accent-ui, #2FD6C6);
-  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--accent-ui, #2FD6C6);
+  background-color: var(--bg-elevated, #1c1a17); /* opaque base under the 14% tint → text ≥7:1 */
   color: var(--accent-ui, #2FD6C6);
   box-shadow: none;
+  filter: none;
 }
 
 .center-tabs-segment .center-tab.is-active::after,
 .center-tabs-segment .center-tab[aria-selected="true"]::after {
   opacity: 1;
-  transform: scale(1);
+  transform: none;
 }
 
 /* ============================================================
@@ -6093,9 +6090,15 @@ button.sidebar-core-retry[hidden] {
   font-size: 20px;
   line-height: 1;
   color: inherit;
-  filter: drop-shadow(0 0 0 rgba(246, 195, 106, 0));
-  transition: color 0.2s ease-out, filter 0.2s ease-out;
-  will-change: filter, color;
+  display: block; /* 15f-3: line icons (currentColor) replace emoji so the active icon can be turquoise */
+  filter: none; /* 15f-3: no gold glow remnants */
+  transition: color 0.2s ease-out;
+}
+
+.nav-item-icon svg {
+  display: block;
+  width: 1em;
+  height: 1em;
 }
 
 .nav-item-label {
@@ -6106,9 +6109,8 @@ button.sidebar-core-retry[hidden] {
   text-overflow: ellipsis;
   max-width: 100%;
   color: inherit;
-  text-shadow: 0 0 0 rgba(246, 195, 106, 0);
-  transition: color 0.2s ease-out, text-shadow 0.2s ease-out;
-  will-change: text-shadow, color;
+  text-shadow: none;
+  transition: color 0.2s ease-out;
 }
 
 .nav-item.active .nav-item-icon {
