@@ -41,14 +41,11 @@ for (const width of ALL_WIDTHS) {
     }
     const root = desktop ? '#profileMenu' : '#mobileProfileMenu';
     if (!desktop) {
-      // the mobile menu sits in a collapsible card; make sure it is open
-      await page.evaluate(() => {
-        const m = document.getElementById('mobileProfileMenu');
-        m?.removeAttribute('hidden');
-        m?.closest('.card-body-collapsible')?.classList.remove('collapsed');
-      });
+      // the mobile menu sits in a collapsible card; open it like a user would
+      const toggle = page.locator('[aria-controls="mobileProfileMenu"]');
+      if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
     }
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(700);
 
     const rows = await page.evaluate((sel) => {
       const out = [];

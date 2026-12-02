@@ -20,11 +20,12 @@ export async function openPage(browser, opts = {}) {
     focusAreas = ['sleep', 'move'],
     extraStorage = {},
     after = null,
+    deviceScaleFactor = 1,
   } = opts;
   const mobile = width <= 430;
   const context = await browser.newContext({
     viewport: viewportFor(width),
-    deviceScaleFactor: 1,
+    deviceScaleFactor,
     isMobile: mobile,
     hasTouch: mobile,
   });
