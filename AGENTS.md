@@ -24,8 +24,8 @@ Avoid these words/phrases in UI copy: stage, baseline, calibration, signals, Hum
 ## Visual
 
 - Warm graphite + gold (`--bg` / `--bg-elevated` / `--bg-panel` / `--gold` `#f6c36a`).
-- Interactive UI accent: `--accent-ui` `#2FD6C6` (selection, focus rings, active nav). Flat only.
-- Gold = primary filled actions (Log / Do it / + Add Focus). Profile “Obrium knows N things” bar stays gold.
+- Gold is the identity: navigation and actions (active tab, Feed/Talk switch, Talk pill, Answer in Talk, links). Filled gold only for Log / Done, + Add Focus and Today. Profile “Obrium knows N things” bar stays gold.
+- Turquoise `--accent-ui` `#2FD6C6` means “answer me now / selected”, and is rare: answer chips on a card, selected state in area pickers, keyboard focus rings, the “Saved:” check. Nothing else. Flat only.
 - No glow or gradients on cards and buttons (flat fills; separation via 1px borders).
 - Contrast: body text meets WCAG intent (`--fg`, `--fg-soft`, `--fg-muted` on elevated surfaces).
 - Tap targets at least **44 px**.
@@ -48,7 +48,6 @@ Avoid these words/phrases in UI copy: stage, baseline, calibration, signals, Hum
 - Do not use Live Server. Use only `npm run serve` for the app and the tests.
 - One server: `npm run serve` → `mobile-app` as web root on **http://127.0.0.1:5501**.
 - Tests read `OBRIUM_URL` (default `http://127.0.0.1:5501`). Do not depend on Live Server’s workspace root.
-- Live Server (if used): rooted at `/mobile-app`, port 5501 (see `.vscode/settings.json`).
 - After each edit: `npm run test:quick` (layout + render; target under ~3 minutes).
 - Once at the end of a task, before push: `npm run test:all`.
 - Never loosen a test to make it pass. Intentional expectation updates must be listed and justified.
