@@ -2788,7 +2788,7 @@ body.talk-header-secure-channel #tab-talk.center-tab[aria-selected="true"] {
 }
 .talk-clarify-taps .talk-clarify-tap {
   margin: 0;
-  padding: 8px 12px;
+  padding: 7.5px 11.5px;
   min-height: 44px;
   min-width: 44px;
   display: inline-flex;
@@ -2799,7 +2799,7 @@ body.talk-header-secure-channel #tab-talk.center-tab[aria-selected="true"] {
   text-transform: none;
   letter-spacing: normal;
   border-radius: var(--radius-sm, 12px);
-  border: 1px solid rgba(255, 248, 235, 0.16);
+  border: 1.5px solid var(--accent-ui, #2FD6C6);
   background: rgba(255, 248, 235, 0.06);
   color: var(--fg, #f7f3ee);
 }
@@ -4487,9 +4487,11 @@ a.talk-inline-link,
   grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
+/* 15g-2: answer chips are the card's only turquoise group — 1.5px turquoise border, normal text.
+   Padding is 0.5px smaller than before so the outer box keeps its v11e-21 size. */
 .uac-chip {
   margin: 0;
-  padding: 8px 10px;
+  padding: 7.5px 9.5px;
   min-height: 44px;
   min-width: 44px;
   flex: 0 1 auto;
@@ -4500,7 +4502,7 @@ a.talk-inline-link,
   align-items: center;
   justify-content: center;
   border-radius: 8px;
-  border: 1px solid rgba(255, 248, 235, 0.28);
+  border: 1.5px solid var(--accent-ui, #2FD6C6);
   background: transparent !important;
   color: var(--fg, #f7f3ee);
   font-family: var(--font-ui);
@@ -4515,8 +4517,8 @@ a.talk-inline-link,
   white-space: normal;
   text-align: center;
 }
-.uac-chip:hover {
-  border-color: color-mix(in srgb, var(--accent-ui, #2FD6C6) 55%, #fff 10%);
+.uac-chip:not(.uac-chip--talk):hover {
+  border-color: color-mix(in srgb, var(--accent-ui, #2FD6C6) 85%, #fff 15%);
 }
 .uac-chip.is-selected,
 .uac-chip[aria-pressed="true"] {
@@ -4533,6 +4535,8 @@ a.talk-inline-link,
   font-weight: 700;
 }
 .uac-chip--talk {
+  padding: 8px 10px;
+  border-width: 1px;
   border-color: var(--gold, #f6c36a);
   color: var(--gold, #f6c36a);
   background: transparent !important;
