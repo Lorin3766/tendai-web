@@ -177,13 +177,13 @@ const ui = await page.evaluate(() => {
 });
 
 assert.equal(ui.accent, '#2FD6C6');
-assert.ok(ui.talkColor === '#2FD6C6', `Talk pill color ${ui.talkColor}`);
+assert.ok(ui.talkColor === '#F6C36A', `Talk pill color ${ui.talkColor} (15g-1: gold)`);
 if (ui.tipColor) {
   assert.notEqual(ui.tipColor, '#2FD6C6', 'TIP must stay neutral muted');
 }
 if (ui.move) assert.equal(ui.move, '#6BCF5A', `move glyph ${ui.move}`);
 if (ui.labs) assert.equal(ui.labs, '#C9D1D9', `labs glyph ${ui.labs}`);
-if (ui.nav) assert.equal(ui.nav, '#2FD6C6', `active nav ${ui.nav}`);
+if (ui.nav) assert.equal(ui.nav, '#F6C36A', `active nav ${ui.nav} (15g-1: gold)`);
 
 // Profile bar stays gold
 await page.evaluate(() => {

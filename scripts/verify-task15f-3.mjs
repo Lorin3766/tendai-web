@@ -1,7 +1,7 @@
 /**
  * Task 15f-3 — Feed/Talk switch (desktop) and bottom tab bar (mobile) active states.
- * Active switch: flat --accent-ui-soft fill, 1px turquoise border, turquoise text (≥7:1 on fill).
- * No gold/brown tint, glow or gradient. Bottom bar: turquoise icon + label, no filled background.
+ * 15g-1: active switch is a flat --gold-soft fill, 1px gold border, gold text (≥7:1 on fill).
+ * No glow or gradient. Bottom bar: gold icon + label, no filled background.
  */
 import assert from 'assert';
 import { chromium } from 'playwright';
@@ -30,7 +30,7 @@ const ratio = (a, b) => {
   const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
   return (hi + 0.05) / (lo + 0.05);
 };
-const TURQ = [47, 214, 198];
+const GOLD = [246, 195, 106];
 const isGoldish = (c) => c.a > 0 && c.r > c.b + 40 && c.r >= 150 && c.g >= 100; // gold/brown family
 
 const browser = await chromium.launch({ headless: true });
@@ -74,20 +74,20 @@ for (const width of ALL_WIDTHS) {
         const t = `${tag} active=${active}`;
         const A = info.active;
         assert.equal(A.selected, 'true', `${t}: aria-selected`);
-        assert.equal(A.border, '1px solid rgb(47, 214, 198)', `${t}: border ${A.border}`);
-        assert.equal(A.borderLeft, 'rgb(47, 214, 198)', `${t}: border all sides`);
-        assert.equal(A.color, 'rgb(47, 214, 198)', `${t}: text turquoise`);
+        assert.equal(A.border, '1px solid rgb(246, 195, 106)', `${t}: border ${A.border}`);
+        assert.equal(A.borderLeft, 'rgb(246, 195, 106)', `${t}: border all sides`);
+        assert.equal(A.color, 'rgb(246, 195, 106)', `${t}: text gold`);
         assert.equal(A.shadow, 'none', `${t}: no glow ${A.shadow}`);
         assert.equal(A.afterShadow, 'none', `${t}: no glow on fill`);
         assert.equal(A.bgImage, 'none', `${t}: no gradient`);
         assert.equal(A.afterImage, 'none', `${t}: no gradient on fill`);
         assert.equal(A.afterOpacity, '1', `${t}: tint visible`);
         const tint = parse(A.afterBg);
-        assert.deepEqual([tint.r, tint.g, tint.b], TURQ, `${t}: fill is turquoise tint ${A.afterBg}`);
-        assert.ok(Math.abs(tint.a - 0.14) < 0.005, `${t}: tint alpha ${tint.a} must equal --accent-ui-soft 0.14`);
+        assert.deepEqual([tint.r, tint.g, tint.b], GOLD, `${t}: fill is gold tint ${A.afterBg}`);
+        assert.ok(Math.abs(tint.a - 0.16) < 0.005, `${t}: tint alpha ${tint.a} must equal --gold-soft 0.16`);
         const base = parse(A.bg);
         assert.equal(base.a, 1, `${t}: opaque base`);
-        assert.ok(!isGoldish(base), `${t}: no gold/brown base ${A.bg}`);
+        assert.ok(!isGoldish(base), `${t}: opaque base is the neutral surface ${A.bg}`);
         const fill = over(tint, base);
         const cr = ratio(parse(A.color), fill);
         assert.ok(cr >= 7, `${t}: active text contrast ${cr.toFixed(2)} < 7`);
@@ -95,7 +95,8 @@ for (const width of ALL_WIDTHS) {
         assert.equal(I.selected, 'false');
         assert.equal(I.afterOpacity, '0', `${t}: inactive has no fill`);
         assert.equal(I.shadow, 'none');
-        assert.notEqual(I.color, 'rgb(47, 214, 198)', `${t}: inactive text is normal text`);
+        assert.notEqual(I.color, 'rgb(246, 195, 106)', `${t}: inactive text is normal text`);
+        assert.notEqual(I.color, 'rgb(47, 214, 198)', `${t}: inactive text not turquoise`);
         assert.equal(I.color, 'rgb(247, 243, 238)', `${t}: inactive text color --fg ${I.color}`);
         assert.ok(!isGoldish(parse(I.bg)), `${t}: inactive neutral ${I.bg}`);
         assert.ok(!/246, 195, 106|212, 175, 55/.test(I.border), `${t}: inactive border not gold`);
@@ -149,10 +150,10 @@ for (const width of ALL_WIDTHS) {
           }
           if (it.screen === screen) {
             assert.ok(it.active, `${t}: active class`);
-            assert.equal(it.color, 'rgb(47, 214, 198)', `${t}: active color`);
-            assert.equal(it.iconColor, 'rgb(47, 214, 198)', `${t}: active icon`);
-            assert.equal(it.svgStroke, 'rgb(47, 214, 198)', `${t}: active svg stroke ${it.svgStroke}`);
-            assert.equal(it.labelColor, 'rgb(47, 214, 198)', `${t}: active label`);
+            assert.equal(it.color, 'rgb(246, 195, 106)', `${t}: active color`);
+            assert.equal(it.iconColor, 'rgb(246, 195, 106)', `${t}: active icon`);
+            assert.equal(it.svgStroke, 'rgb(246, 195, 106)', `${t}: active svg stroke ${it.svgStroke}`);
+            assert.equal(it.labelColor, 'rgb(246, 195, 106)', `${t}: active label`);
           } else {
             assert.ok(!it.active);
             assert.equal(it.iconColor, 'rgb(247, 243, 238)', `${t}: inactive icon color ${it.iconColor}`);
