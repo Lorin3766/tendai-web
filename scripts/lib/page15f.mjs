@@ -21,6 +21,8 @@ export async function openPage(browser, opts = {}) {
     extraStorage = {},
     after = null,
     deviceScaleFactor = 1,
+    contextOptions = {},
+    beforeGoto = null,
   } = opts;
   const mobile = width <= 430;
   const context = await browser.newContext({
@@ -28,8 +30,10 @@ export async function openPage(browser, opts = {}) {
     deviceScaleFactor,
     isMobile: mobile,
     hasTouch: mobile,
+    ...contextOptions,
   });
   const page = await context.newPage();
+  if (beforeGoto) await beforeGoto(page);
   await page.route('**/api/**', (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }),
   );
