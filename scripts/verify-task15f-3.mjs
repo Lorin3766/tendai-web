@@ -107,7 +107,8 @@ for (const width of ALL_WIDTHS) {
       assert.ok(hidden, `${tag}: Feed/Talk switch hidden on mobile`);
       for (const screen of ['feed', 'talk', 'services', 'profile']) {
         await page.evaluate((s) => window.switchView?.(s), screen);
-        await page.waitForTimeout(400);
+        // premium-motion.css gives buttons a 0.5s `transition: all`; read colors after it settles.
+        await page.waitForTimeout(1200);
         const info = await page.evaluate((s) => {
           const items = [...document.querySelectorAll('#bottomNav .nav-item')];
           const read = (el) => {

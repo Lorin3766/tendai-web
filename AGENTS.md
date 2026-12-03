@@ -45,6 +45,7 @@ Avoid these words/phrases in UI copy: stage, baseline, calibration, signals, Hum
 
 ## Serve and test
 
+- Do not use Live Server. Use only `npm run serve` for the app and the tests.
 - One server: `npm run serve` → `mobile-app` as web root on **http://127.0.0.1:5501**.
 - Tests read `OBRIUM_URL` (default `http://127.0.0.1:5501`). Do not depend on Live Server’s workspace root.
 - Live Server (if used): rooted at `/mobile-app`, port 5501 (see `.vscode/settings.json`).
