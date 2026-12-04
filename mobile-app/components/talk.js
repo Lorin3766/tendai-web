@@ -23,7 +23,7 @@ import {
   isProfileFieldSnoozedForSession,
 } from '../js/features/talk/profile-answer-parser.js';
 import { assembleTalkPayoff } from '../js/features/talk/talk-payoff.js';
-import { migrateTalkHistory } from '../js/features/talk/history-migrate.js';
+import { isAnswerReactionText, migrateTalkHistory } from '../js/features/talk/history-migrate.js';
 
 const TALK_OPENING_SESSION_KEY = 'tendai_talk_opening_shown_v1';
 /** First-ever Obrium intro sentence (persists across sessions). Cleared by Delete all local data. */
@@ -1670,6 +1670,7 @@ export class TalkComponent {
     if (!question) return;
     this._clarifyFailByPath = this._clarifyFailByPath || Object.create(null);
     this._clarifyFailByPath[question.path] = 0;
+    this.clearAnsweredControls(question.path);
 
     const areas = focusAreasForField(question.sectionKey, question.fieldKey);
     const before = Object.fromEntries(areas.map((id) => [id, this.cardSnapshot(id)]));
@@ -1734,16 +1735,22 @@ export class TalkComponent {
       return;
     }
 
-    // why-next already includes the next ask intent; still pin the next field on the bubble.
-    const el = this.addMessageToChat(
-      parts.join(' '),
-      'ai',
-      true,
-      null,
-      this.profilePromptChatOptions(next),
-    );
+    // The reaction is not a question: the next question gets its own bubble and its own controls.
+    const el = this.addMessageToChat(parts.join(' '), 'ai', true, null, { profileReaction: true });
     attachFeed(el);
-    this.attachProfileQuestionControls(el, next);
+    await this.askNextProfileQuestion(next);
+  }
+
+  /** Remove hint / chips / Rather not say from the question that was just answered or declined. */
+  clearAnsweredControls(path) {
+    if (!this.conversationArea || !path) return;
+    this.conversationArea
+      .querySelectorAll(`.message[data-profile-prompt-path="${CSS.escape(path)}"]`)
+      .forEach((msg) => {
+        msg
+          .querySelectorAll('.talk-clarify-taps, [data-talk-type-hint], [data-talk-rather]')
+          .forEach((n) => n.remove());
+      });
   }
 
   interpretPaceReply(text) {
@@ -1986,6 +1993,7 @@ export class TalkComponent {
           if (msg.profilePromptPath) return true;
           if (msg.talkPacePrompt) return true;
           if (msg.followUpRef) return true;
+          if (isAnswerReactionText(msg.text)) return true;
           return false;
         });
       }

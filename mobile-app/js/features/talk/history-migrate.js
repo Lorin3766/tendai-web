@@ -21,6 +21,14 @@ export function normalizeFollowUpText(text) {
   return raw;
 }
 
+/** Answer reactions from older builds carried the next question's path, so its controls showed under "Saved:". */
+const ANSWER_REACTION = /^(Saved: |Okay, skipped\.)/;
+
+/** True for the bot reply to a profile answer or decline ("Saved: …" / "Okay, skipped."). */
+export function isAnswerReactionText(text) {
+  return ANSWER_REACTION.test(String(text == null ? '' : text).trim());
+}
+
 function pendingKey(msg) {
   if (msg.profilePromptPath) return `prompt|${msg.profilePromptPath}`;
   if (msg.followUpRef) return `followup|${msg.followUpRef}`;
@@ -31,7 +39,9 @@ function pendingKey(msg) {
  * Migrate stored Talk history without deleting other history:
  *  - the same pending question (same prompt path, or same follow-up ref, with no user message in
  *    between) is kept once, the oldest copy;
- *  - capitalized follow-up labels from older builds are lowercased.
+ *  - capitalized follow-up labels from older builds are lowercased;
+ *  - an answer reaction ("Saved: …" / "Okay, skipped.") loses the question path older builds pinned on
+ *    it; its text is kept.
  * Idempotent.
  *
  * @param {Array<object>} history
@@ -42,10 +52,15 @@ export function migrateTalkHistory(history) {
   const out = [];
   let changed = false;
   let pending = new Set();
-  for (const msg of list) {
+  for (let msg of list) {
     if (!msg || typeof msg !== 'object') {
       out.push(msg);
       continue;
+    }
+    if (msg.type !== 'user' && msg.profilePromptPath && isAnswerReactionText(msg.text)) {
+      const { profilePromptPath: _drop, ...rest } = msg;
+      msg = rest;
+      changed = true;
     }
     const isUser = msg.type === 'user';
     if (isUser) {
