@@ -665,7 +665,7 @@ export class TalkComponent {
     const profilePromptPath = options.profilePromptPath ? String(options.profilePromptPath) : '';
     const isFollowUp = Boolean(options.followUp);
     const isFollowUpAck = Boolean(options.followUpAck);
-    const isLocalTemplate = isProfilePrompt || isFollowUp || isFollowUpAck;
+    const isLocalTemplate = isProfilePrompt || isFollowUp || isFollowUpAck || Boolean(options.profileReaction);
 
     if (timestamp === null) {
       timestamp = Date.now();
@@ -884,7 +884,6 @@ export class TalkComponent {
     if (!timeEl || messageContent.querySelector('.talk-quick-replies')) return;
     const host = messageContent.closest('.message');
     if (host && (host.getAttribute('data-profile-prompt-path') || host.getAttribute('data-follow-up-ref'))) return;
-    if (isAnswerReactionText(messageContent.querySelector('.message-text')?.textContent)) return;
     const wrap = document.createElement('div');
     wrap.className = 'talk-quick-replies';
     const replies = [
