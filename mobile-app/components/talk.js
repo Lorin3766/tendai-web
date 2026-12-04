@@ -884,6 +884,7 @@ export class TalkComponent {
     if (!timeEl || messageContent.querySelector('.talk-quick-replies')) return;
     const host = messageContent.closest('.message');
     if (host && (host.getAttribute('data-profile-prompt-path') || host.getAttribute('data-follow-up-ref'))) return;
+    if (isAnswerReactionText(messageContent.querySelector('.message-text')?.textContent)) return;
     const wrap = document.createElement('div');
     wrap.className = 'talk-quick-replies';
     const replies = [
