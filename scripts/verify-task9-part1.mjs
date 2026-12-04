@@ -231,8 +231,11 @@ if (process.env.OBRIUM_URL || process.env.TENDAI_URL || process.env.SERRON_URL) 
   await page.click('#sendBtn');
   await page.waitForTimeout(1200);
   const afterTalk = await page.evaluate(() => {
-    const bots = [...document.querySelectorAll('.talk-view .message.bot .message-text')];
-    const last = bots.length ? bots[bots.length - 1].innerText.replace(/\s+/g, ' ').trim() : '';
+    // 15h: the Saved reply is followed by the next question in its own bubble.
+    const bots = [...document.querySelectorAll('.talk-view .message.bot .message-text')]
+      .map((n) => n.innerText.replace(/\s+/g, ' ').trim())
+      .filter((t) => /^Saved: /.test(t));
+    const last = bots.length ? bots[bots.length - 1] : '';
     const btn = !!document.querySelector('.talk-see-feed');
     const step = document.getElementById('nextStepMobile')?.textContent?.trim() || '';
     const log = JSON.parse(localStorage.getItem('tendai_data_sent_log_v1') || '[]');
