@@ -13,6 +13,7 @@ import { getSelectedFocusAreaIds, getFocusAreaById } from '../js/features/human-
 import { getEntries } from '../js/features/feed/content-library.js';
 import { findUserAgentByFocusAreaId } from '../js/features/human-os/user-agents.js';
 import { focusAreasForField, visibleCardSnapshot, noteSignalSaved } from '../js/features/profile/focus-area-signals.js';
+import { focusAreaStyleVars } from '../js/features/human-os/focus-area-visuals.js';
 import {
   classifyProfileReply,
   applyProfileTalkAnswer,
@@ -912,6 +913,8 @@ export class TalkComponent {
     const timeEl = content.querySelector('.message-time');
     const wrap = document.createElement('div');
     wrap.className = 'talk-clarify-taps';
+    const areaVars = question ? focusAreaStyleVars(this.toneAreaForQuestion(question)) : '';
+    if (areaVars) wrap.style.cssText = areaVars;
     tapOptions.forEach((opt) => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -926,6 +929,13 @@ export class TalkComponent {
     });
     if (timeEl) content.insertBefore(wrap, timeEl);
     else content.appendChild(wrap);
+  }
+
+  /** One area tone per question: the user's own focus area this field feeds, else the first area it feeds. */
+  toneAreaForQuestion(question) {
+    const areas = focusAreasForField(question.sectionKey, question.fieldKey);
+    const selected = getSelectedFocusAreaIds();
+    return areas.find((id) => selected.includes(id)) || areas[0] || '';
   }
 
   /** Same chip rule as Feed 14c-3/14d-2 (choice/scale, all options) + Rather not say. */
@@ -1516,6 +1526,8 @@ export class TalkComponent {
     const timeEl = content.querySelector('.message-time');
     const wrap = document.createElement('div');
     wrap.className = 'talk-followup-actions';
+    const areaVars = focusAreaStyleVars(due.area);
+    if (areaVars) wrap.style.cssText = areaVars;
     for (const chip of due.chips || []) {
       const btn = document.createElement('button');
       btn.type = 'button';

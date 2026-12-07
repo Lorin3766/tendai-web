@@ -2799,13 +2799,13 @@ body.talk-header-secure-channel #tab-talk.center-tab[aria-selected="true"] {
   text-transform: none;
   letter-spacing: normal;
   border-radius: var(--radius-sm, 12px);
-  border: 1.5px solid var(--accent-ui, #2FD6C6);
+  border: 1.5px solid var(--area-tone, var(--fg-muted, #c9c2b8));
   background: rgba(255, 248, 235, 0.06);
   color: var(--fg, #f7f3ee);
 }
 .talk-clarify-taps .talk-clarify-tap:hover:not(:disabled),
 .talk-clarify-taps .talk-clarify-tap:focus-visible:not(:disabled) {
-  border-color: color-mix(in srgb, var(--accent-ui, #2FD6C6) 85%, #fff 15%);
+  border-color: color-mix(in srgb, var(--area-tone, var(--fg-muted, #c9c2b8)) 85%, #fff 15%);
   background: rgba(255, 248, 235, 0.06);
 }
 .talk-clarify-taps .talk-clarify-tap:active {
@@ -2847,9 +2847,9 @@ a.talk-inline-link,
 .talk-clarify-taps .talk-clarify-tap.is-selected,
 .talk-clarify-taps .talk-clarify-tap[aria-pressed="true"],
 .talk-followup-chip.is-selected {
-  border-color: var(--accent-ui, #2FD6C6);
-  color: var(--accent-ui, #2FD6C6);
-  background: var(--accent-ui-soft, rgba(47, 214, 198, 0.14));
+  border-color: var(--area-tone, var(--fg-muted, #c9c2b8));
+  color: var(--area-tone, var(--fg, #f7f3ee));
+  background: var(--area-fill, rgba(255, 248, 235, 0.1));
 }
 
 .talk-quick-replies {
@@ -4462,7 +4462,7 @@ a.talk-inline-link,
   font-size: 18px;
   font-weight: 650;
   line-height: 1.15;
-  color: var(--fg, #f7f3ee);
+  color: var(--area-tone, var(--fg, #f7f3ee));
   letter-spacing: -0.01em;
   margin-top: 1px;
 }
@@ -4494,7 +4494,7 @@ a.talk-inline-link,
   grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
-/* 15g-2: answer chips are the card's only turquoise group — 1.5px turquoise border, normal text.
+/* 15i: answer chips use the card's area tone — 1.5px tone border, normal text.
    Chromium floors 1.5px borders to 1px, so padding stays as in v11e-21 and layout is unchanged there. */
 .uac-chip {
   margin: 0;
@@ -4509,7 +4509,7 @@ a.talk-inline-link,
   align-items: center;
   justify-content: center;
   border-radius: 8px;
-  border: 1.5px solid var(--accent-ui, #2FD6C6);
+  border: 1.5px solid var(--area-tone, var(--fg-muted, #c9c2b8));
   background: transparent !important;
   color: var(--fg, #f7f3ee);
   font-family: var(--font-ui);
@@ -4525,20 +4525,20 @@ a.talk-inline-link,
   text-align: center;
 }
 .uac-chip:not(.uac-chip--talk):hover {
-  border-color: color-mix(in srgb, var(--accent-ui, #2FD6C6) 85%, #fff 15%);
+  border-color: color-mix(in srgb, var(--area-tone, var(--fg-muted, #c9c2b8)) 85%, #fff 15%);
 }
 .uac-chip.is-selected,
 .uac-chip[aria-pressed="true"] {
-  border-color: var(--accent-ui, #2FD6C6);
-  color: var(--accent-ui, #2FD6C6);
-  background: var(--accent-ui-soft, rgba(47, 214, 198, 0.14)) !important;
+  border-color: var(--area-tone, var(--fg-muted, #c9c2b8));
+  color: var(--area-tone, var(--fg, #f7f3ee));
+  background: var(--area-fill, rgba(255, 248, 235, 0.1)) !important;
   box-shadow: none !important;
 }
 .uac-chip.is-selected::before,
 .uac-chip[aria-pressed="true"]::before {
   content: '✓';
   margin-right: 6px;
-  color: var(--accent-ui, #2FD6C6);
+  color: var(--area-tone, var(--fg, #f7f3ee));
   font-weight: 700;
 }
 .uac-chip--talk {
@@ -4567,14 +4567,14 @@ a.talk-inline-link,
   color: var(--fg-soft, #e6dfd6);
   position: relative;
 }
-/* 14e: turquoise Saved check sits in the card gutter — no change to text wrap width. */
+/* 14e / 15i: Saved check in the card's area tone, in the card gutter — no change to text wrap width. */
 .uac-compact__payoff-inline:not([hidden])::before {
   content: '✓';
   position: absolute;
   left: -14px;
   top: 0;
   width: 12px;
-  color: var(--accent-ui, #2FD6C6);
+  color: var(--area-tone, var(--fg-soft, #e6dfd6));
   font-weight: 700;
   pointer-events: none;
 }
@@ -4605,7 +4605,7 @@ a.talk-inline-link,
 .uac-compact__library-block {
   margin: 0 0 8px;
 }
-/* 15d-5: TIP label above library lines (not questions / Today). Neutral muted, ≥14px, ≥4.5:1. */
+/* 15d-5 / 15i: TIP label above library lines (not questions / Today). Area tone, ≥14px, ≥4.5:1. */
 .uac-compact__tip-label {
   display: block;
   margin: 0 0 2px;
@@ -4616,7 +4616,7 @@ a.talk-inline-link,
   line-height: 1.2;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--fg-muted, #c9c2b8);
+  color: var(--area-tone, var(--fg-muted, #c9c2b8));
 }
 .uac-compact__library-source {
   margin: 0 0 6px;
@@ -12331,4 +12331,3 @@ body.stealth-mode .deploy-tile:not(.is-selected) .deploy-tile-check {
   outline: 2px solid #ff9900;
   outline-offset: 2px;
 }
-

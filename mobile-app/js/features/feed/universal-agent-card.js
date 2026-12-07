@@ -477,7 +477,11 @@ export function createUniversalAgentCard(props) {
   el.dataset.signalActive = props.signalActive ? '1' : '0';
   el.dataset.contentKind = slotKind;
   el.dataset.signalConfidence = String(Number(props.signalConfidencePct ?? props.integrityPct) || 0);
-  if (visual) el.style.setProperty('--area-color', visual.hex);
+  if (visual) {
+    el.style.setProperty('--area-color', visual.hex);
+    el.style.setProperty('--area-tone', visual.tone);
+    el.style.setProperty('--area-fill', visual.fill);
+  }
 
   const talkAction = calibrationSettings ? 'settings-city' : 'confidence-talk';
   const talkLabel = calibrationSettings ? 'Settings' : 'Talk';

@@ -1,7 +1,8 @@
 /**
  * Task 15g-1 / 15g-3 — gold is the identity: navigation and actions use the gold tokens.
  * Bottom tab bar, Feed/Talk switch, Talk pill, Answer in Talk, Next step link, Talk inline links → gold.
- * Chevrons stay neutral muted; "Rather not say" and TIP are --fg-muted; area colors stay on glyphs.
+ * Chevrons stay neutral muted; "Rather not say" is --fg-muted; TIP is the card's area tone (15i); glyphs keep
+ * their area color.
  * No filled gold button besides Log/Done, + Add Focus and the calendar Today button.
  * Widths 360/390/412/1280/1440/1920, browser and standalone.
  */
@@ -12,6 +13,7 @@ import { GOLD, PAGE_HELPERS, TURQ, pool, walkStates } from './lib/states15g.mjs'
 
 const FG_MUTED = [201, 194, 184];
 const AREA = { sleep: [107, 124, 255], move: [107, 207, 90], longevity: [212, 255, 90] };
+const TONE = { sleep: [120, 136, 255], move: [107, 207, 90], longevity: [212, 255, 90] };
 const FILLED_GOLD_OK = ['.today-block__btn--primary', '#agentFeedAddBtn', '.cal-today-btn'];
 
 const browser = await chromium.launch({ headless: true });
@@ -90,7 +92,10 @@ await pool(configs, 3, async ({ width, standalone }) => {
             talkPill: all('.uac-compact__talk').map(box),
             answerInTalk: all('.uac-chip--talk').map(box),
             rather: all('.uac-compact__rather, .talk-rather-not-say').map(box),
-            tip: all('.uac-compact__tip-label').map(box),
+            tip: all('.uac-compact__tip-label').map((el) => ({
+              ...box(el),
+              area: el.closest('.universal-agent-card')?.dataset.focusAreaId,
+            })),
             libLink: all('.uac-compact__library-link').map(box),
             seeFeed: all('.talk-see-feed').map(box),
             inlineLinks: all('.message-content a, a.talk-inline-link').map(box),
@@ -158,8 +163,9 @@ await pool(configs, 3, async ({ width, standalone }) => {
       // 6. Chevrons neutral muted.
       for (const c of r.chevrons) assert.ok(!isGold(c.c) && !isTurq(c.c), `${t}: chevron ${c.l} ${c.c}`);
       count('chevron', r.chevrons.length);
-      // 7. Rather not say + TIP: neutral muted.
-      for (const x of [...r.rather, ...r.tip]) assert.ok(isMuted(x.color), `${t}: muted text ${x.color}`);
+      // 7. Rather not say: neutral muted. TIP: the card's area tone (15i).
+      for (const x of r.rather) assert.ok(isMuted(x.color), `${t}: muted text ${x.color}`);
+      for (const x of r.tip) assert.deepEqual(x.color.slice(0, 3), TONE[x.area], `${t}: ${x.area} TIP ${x.color}`);
       count('rather', r.rather.length);
       count('tip', r.tip.length);
       // Area colors stay on the glyphs.

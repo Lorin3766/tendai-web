@@ -2,8 +2,8 @@
  * Task 15g-3 — color budget by pixel share, contrast, and text size.
  * Pixel share on viewport screenshots of Feed (empty, after a tap, with a TIP), Talk (pending, with a link)
  * and Profile at 390 and 1280 px, browser and standalone: turquoise ≤ 3%, gold ≤ 10%.
- * Contrast: gold text on card ≥ 7:1, gold-tint active switch text ≥ 7:1, chip border turquoise ≥ 3:1 on card,
- * main text (--fg) ≥ 7:1, every other visible text ≥ 4.5:1.
+ * Contrast: gold text on card ≥ 7:1, gold-tint active switch text ≥ 7:1, chip border (area tone, 15i) ≥ 3:1 on
+ * card, main text (--fg) ≥ 7:1, every other visible text (area-tone TIP / value / selected chip included) ≥ 4.5:1.
  * Text under 14 px: the v11e-21 sizes listed in KNOWN_UNDER_14 are reported (this task is colors-only, no
  * layout change); any other visible text under 14 px fails.
  */
@@ -137,7 +137,7 @@ for (const width of [390, 1280]) {
         };
         if (r.card) put('gold text on card surface', ratio(GOLD, r.card), 7);
         for (const s of r.sw) put('gold text on active switch tint', ratio(s.text, s.fill), 7);
-        for (const c of r.chips) put('chip border turquoise on card', ratio(c.border, c.bg), 3);
+        for (const c of r.chips) put('chip border area tone on card', ratio(c.border, c.bg), 3);
         for (const x of r.texts) {
           if (x.disabled) continue;
           const cr = ratio(x.fg, x.bg);
