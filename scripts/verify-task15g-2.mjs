@@ -63,7 +63,11 @@ await pool(configs, 3, async ({ width, standalone, deviceScaleFactor }) => {
             probe.remove();
             const selected = c.classList.contains('is-selected') || c.getAttribute('aria-pressed') === 'true';
             const border = parse(cs.borderTopColor);
-            if (!(same(border, tone) || c.matches(':hover')) || Math.abs(parseFloat(cs.borderTopWidth) - want) > 0.01) {
+            // Hover: color-mix(tone 85%, #fff 15%).
+            const mix = { r: tone.r * 0.85 + 38.25, g: tone.g * 0.85 + 38.25, b: tone.b * 0.85 + 38.25 };
+            const hoverMix =
+              c.matches(':hover') && border && ['r', 'g', 'b'].every((k) => Math.abs(border[k] - mix[k]) <= 1.5);
+            if (!(same(border, tone) || hoverMix) || Math.abs(parseFloat(cs.borderTopWidth) - want) > 0.01) {
               chipText.push(`${label(c)} border ${cs.borderTopWidth} ${cs.borderTopColor} (tone ${toneVar})`);
             }
             if (!selected && same(parse(cs.color), tone)) chipText.push(`${label(c)} unselected text is the tone`);
