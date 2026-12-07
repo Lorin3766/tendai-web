@@ -14,17 +14,29 @@ export const AREA_SURFACE = '#1c1a17';
 export const ACCENT_UI = '#2FD6C6';
 export const GOLD = '#f6c36a';
 
+/**
+ * Task 15i — `hex` is the glyph color; `tone` colors that card's chips, TIP, value, Saved check and
+ * selected picker state (≥4.5:1 on AREA_SURFACE and on its own fill); `fill` is the 14% selected tint.
+ */
+export const AREA_FILL_ALPHA = 0.14;
+
 export const FOCUS_AREA_COLORS = {
-  sleep: { hex: '#6B7CFF', label: 'indigo' },
-  move: { hex: '#6BCF5A', label: 'green' },
-  nutrition: { hex: '#FF8A2B', label: 'orange' },
-  labs: { hex: '#C9D1D9', label: 'silver' },
-  stress: { hex: '#3DA9FC', label: 'sky' },
-  longevity: { hex: '#D4FF5A', label: 'lime' },
-  skin: { hex: '#FF7AB8', label: 'pink' },
-  cardio: { hex: '#FF6B6B', label: 'coral' },
-  mental: { hex: '#F0ABFC', label: 'orchid' },
+  sleep: { hex: '#6B7CFF', tone: '#7888FF', label: 'indigo' },
+  move: { hex: '#6BCF5A', tone: '#6BCF5A', label: 'green' },
+  nutrition: { hex: '#FF7639', tone: '#FF7639', label: 'orange' },
+  labs: { hex: '#C9D1D9', tone: '#C9D1D9', label: 'silver' },
+  stress: { hex: '#3DA9FC', tone: '#3DA9FC', label: 'sky' },
+  longevity: { hex: '#D4FF5A', tone: '#D4FF5A', label: 'lime' },
+  skin: { hex: '#FF7AB8', tone: '#FF7AB8', label: 'pink' },
+  cardio: { hex: '#FF6B6B', tone: '#FF6B6B', label: 'coral' },
+  mental: { hex: '#F0ABFC', tone: '#F0ABFC', label: 'orchid' },
 };
+
+function fillFor(hex) {
+  const h = hex.replace('#', '');
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+  return `rgba(${r}, ${g}, ${b}, ${AREA_FILL_ALPHA})`;
+}
 
 const SVG = {
   sleep: '<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path fill="currentColor" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
@@ -42,13 +54,25 @@ const SVG = {
 
 /**
  * @param {string} areaId
- * @returns {{ id: string, hex: string, label: string, glyphSvg: string }}
+ * @returns {{ id: string, hex: string, tone: string, fill: string, label: string, glyphSvg: string }}
  */
 export function getFocusAreaVisual(areaId) {
   const id = String(areaId || '').trim().toLowerCase();
-  const color = FOCUS_AREA_COLORS[id] || { hex: '#C9C2B8', label: 'neutral' };
+  const color = FOCUS_AREA_COLORS[id] || { hex: '#C9C2B8', tone: '#C9C2B8', label: 'neutral' };
   const glyphSvg = SVG[id] || SVG.sleep;
-  return { id, hex: color.hex, label: color.label, glyphSvg };
+  return { id, hex: color.hex, tone: color.tone, fill: fillFor(color.hex), label: color.label, glyphSvg };
+}
+
+/**
+ * CSS custom properties for one area: glyph color, tone and fill. Empty string for unknown areas,
+ * so area-toned controls fall back to their neutral colors.
+ * @param {string} areaId
+ */
+export function focusAreaStyleVars(areaId) {
+  const id = String(areaId || '').trim().toLowerCase();
+  if (!FOCUS_AREA_COLORS[id]) return '';
+  const v = getFocusAreaVisual(id);
+  return `--area-color:${v.hex};--area-tone:${v.tone};--area-fill:${v.fill}`;
 }
 
 /** sRGB channel → linear. */

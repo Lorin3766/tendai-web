@@ -31,7 +31,7 @@
   --gold-aura: transparent;
   --neon-color: #F6C36A;
   --accent: #f6c36a;
-  /* Task 14e / 15e-B: interactive UI accent (selection, focus, active nav). Flat only. */
+  /* Task 14e / 15i: keyboard focus ring only. Flat only. */
   --accent-ui: #2FD6C6;
   --accent-ui-soft: rgba(47, 214, 198, 0.14); /* ~16% intent; 0.14 keeps selected-chip text ≥7:1 */
   /* Primary motion: viscous deceleration (snap → silky settle) */
@@ -50,13 +50,24 @@
   /* Focus Area identity colors (never good/bad). 14e: Labs/Move retuned; others nudged for CIEDE2000 ≥15 vs turquoise+gold. */
   --area-sleep: #6B7CFF;
   --area-move: #6BCF5A;
-  --area-nutrition: #FF8A2B;
+  --area-nutrition: #FF7639;
   --area-labs: #C9D1D9;
   --area-stress: #3DA9FC;
   --area-longevity: #D4FF5A;
   --area-skin: #FF7AB8;
   --area-cardio: #FF6B6B;
   --area-mental: #F0ABFC;
+  /* Task 15i: area tone (chips, TIP, value, Saved check, selected pickers) — ≥4.5:1 on card and on its 14% fill.
+     Same as the glyph color except Sleep. Elements get --area-tone / --area-fill inline (focusAreaStyleVars). */
+  --area-sleep-tone: #7888FF;
+  --area-move-tone: #6BCF5A;
+  --area-nutrition-tone: #FF7639;
+  --area-labs-tone: #C9D1D9;
+  --area-stress-tone: #3DA9FC;
+  --area-longevity-tone: #D4FF5A;
+  --area-skin-tone: #FF7AB8;
+  --area-cardio-tone: #FF6B6B;
+  --area-mental-tone: #F0ABFC;
   /* Soft companion controls — rounded, low-contrast chrome */
   --obrium-control-border-width: 1px;
   --obrium-control-radius: 14px;

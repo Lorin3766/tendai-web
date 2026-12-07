@@ -10,6 +10,7 @@ import { baseUrl } from './lib/base-url.mjs';
 import { deltaE2000 } from './lib/ciede2000.mjs';
 import {
   ACCENT_UI,
+  AREA_FILL_ALPHA,
   AREA_SURFACE,
   FOCUS_AREA_COLORS,
   GOLD,
@@ -105,6 +106,30 @@ for (let i = 0; i < keys.length; i++) {
     assert.ok(d >= 15, `CIEDE2000 ${keys[i]}↔${keys[j]} = ${d.toFixed(2)} < 15`);
   }
 }
+// --- 15i area tones: token lint, contrast on card and on own 14% fill, distinctness ---
+const toneTable = [];
+for (const [id, { hex, tone }] of Object.entries(FOCUS_AREA_COLORS)) {
+  assert.match(theme, new RegExp(`--area-${id}-tone:\\s*${tone}`, 'i'), `theme missing --area-${id}-tone: ${tone}`);
+  const onCard = contrastRatio(tone, AREA_SURFACE);
+  const onFill = contrastRatio(tone, blend(hex, AREA_SURFACE, AREA_FILL_ALPHA));
+  assert.ok(onCard >= 4.5, `${id} tone ${tone} on card ${onCard.toFixed(2)} < 4.5`);
+  assert.ok(onFill >= 4.5, `${id} tone ${tone} on its 14% fill ${onFill.toFixed(2)} < 4.5`);
+  toneTable.push({ id, tone, onCard: +onCard.toFixed(2), onFill: +onFill.toFixed(2), dEgold: +deltaE2000(tone, GOLD).toFixed(1) });
+}
+const tones = { ...Object.fromEntries(Object.entries(FOCUS_AREA_COLORS).map(([id, v]) => [id, v.tone])), turquoise: ACCENT_UI, gold: GOLD };
+const toneKeys = Object.keys(tones);
+for (let i = 0; i < toneKeys.length; i++) {
+  for (let j = i + 1; j < toneKeys.length; j++) {
+    const d = deltaE2000(tones[toneKeys[i]], tones[toneKeys[j]]);
+    assert.ok(d >= 15, `tone CIEDE2000 ${toneKeys[i]}↔${toneKeys[j]} = ${d.toFixed(2)} < 15`);
+  }
+}
+// Founder floors for the 15i Nutrition retune.
+const nutri = FOCUS_AREA_COLORS.nutrition.tone;
+assert.ok(deltaE2000(nutri, GOLD) >= 25, `nutrition ↔ gold ${deltaE2000(nutri, GOLD).toFixed(2)} < 25`);
+assert.ok(deltaE2000(nutri, FOCUS_AREA_COLORS.cardio.tone) >= 15, 'nutrition ↔ cardio < 15');
+console.log('TONE_TABLE', JSON.stringify(toneTable, null, 2));
+
 console.log('CONTRAST_TABLE', JSON.stringify(contrastTable, null, 2));
 console.log('PAIRWISE_MIN', Number(minD.toFixed(2)));
 console.log('PAIRWISE', JSON.stringify(pairwise.sort((x, y) => x.d - y.d).slice(0, 12)));
@@ -179,7 +204,7 @@ const ui = await page.evaluate(() => {
 assert.equal(ui.accent, '#2FD6C6');
 assert.ok(ui.talkColor === '#F6C36A', `Talk pill color ${ui.talkColor} (15g-1: gold)`);
 if (ui.tipColor) {
-  assert.notEqual(ui.tipColor, '#2FD6C6', 'TIP must stay neutral muted');
+  assert.notEqual(ui.tipColor, '#2FD6C6', 'TIP must not be turquoise (15i: area tone)');
 }
 if (ui.move) assert.equal(ui.move, '#6BCF5A', `move glyph ${ui.move}`);
 if (ui.labs) assert.equal(ui.labs, '#C9D1D9', `labs glyph ${ui.labs}`);
