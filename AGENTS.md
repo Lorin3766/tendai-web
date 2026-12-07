@@ -25,23 +25,24 @@ Avoid these words/phrases in UI copy: stage, baseline, calibration, signals, Hum
 
 - Warm graphite + gold (`--bg` / `--bg-elevated` / `--bg-panel` / `--gold` `#f6c36a`).
 - Gold is the identity: navigation and actions (active tab, Feed/Talk switch, Talk pill, Answer in Talk, links). Filled gold only for Log / Done, + Add Focus and Today. Profile “Obrium knows N things” bar stays gold.
-- Turquoise `--accent-ui` `#2FD6C6` means “answer me now / selected”, and is rare: answer chips on a card, selected state in area pickers, keyboard focus rings, the “Saved:” check. Nothing else. Flat only.
+- Turquoise `--accent-ui` `#2FD6C6` is the keyboard focus ring only. Nothing else. Flat only.
+- Area tone (`--area-*-tone`, table below) carries a card’s identity, one tone per card: TIP label, answer-chip borders, selected chip (14% area fill + tone text + check), scale 1–5 buttons, value/metrics, progress bars, the “Saved:” check. Titles, body text and source lines stay neutral. The same tone marks the selected state in the Add Focus wizard and My System pickers, and the answer taps in Talk (the user’s focus area the question feeds). Same tokens in Feed, Talk, Profile, My System and the Add Focus wizard.
 - No glow or gradients on cards and buttons (flat fills; separation via 1px borders).
 - Contrast: body text meets WCAG intent (`--fg`, `--fg-soft`, `--fg-muted` on elevated surfaces).
 - Tap targets at least **44 px**.
-- Focus-area colors (identity only, never good/bad):
+- Focus-area colors (identity only, never good/bad). Glyph = `--area-*`; tone = `--area-*-tone` (≥4.5:1 on `#1c1a17` and on its own fill); fill = glyph color at 14%:
 
-| Area | Token | Hex |
-| --- | --- | --- |
-| Sleep | `--area-sleep` | `#6B7CFF` |
-| Move | `--area-move` | `#6BCF5A` |
-| Nutrition | `--area-nutrition` | `#FF8A2B` |
-| Labs | `--area-labs` | `#C9D1D9` |
-| Stress | `--area-stress` | `#3DA9FC` |
-| Longevity | `--area-longevity` | `#D4FF5A` |
-| Skin | `--area-skin` | `#FF7AB8` |
-| Cardio | `--area-cardio` | `#FF6B6B` |
-| Mental | `--area-mental` | `#F0ABFC` |
+| Area | Glyph token | Glyph | Tone |
+| --- | --- | --- | --- |
+| Sleep | `--area-sleep` | `#6B7CFF` | `#7888FF` |
+| Move | `--area-move` | `#6BCF5A` | `#6BCF5A` |
+| Nutrition | `--area-nutrition` | `#FF7639` | `#FF7639` |
+| Labs | `--area-labs` | `#C9D1D9` | `#C9D1D9` |
+| Stress | `--area-stress` | `#3DA9FC` | `#3DA9FC` |
+| Longevity | `--area-longevity` | `#D4FF5A` | `#D4FF5A` |
+| Skin | `--area-skin` | `#FF7AB8` | `#FF7AB8` |
+| Cardio | `--area-cardio` | `#FF6B6B` | `#FF6B6B` |
+| Mental | `--area-mental` | `#F0ABFC` | `#F0ABFC` |
 
 ## Serve and test
 

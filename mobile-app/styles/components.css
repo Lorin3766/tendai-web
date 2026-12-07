@@ -7196,13 +7196,13 @@ button.sidebar-core-retry[hidden] {
   box-shadow: none;
 }
 .system-onboarding-focus-chip.is-selected {
-  border-color: var(--accent-ui, #2FD6C6);
-  background: var(--accent-ui-soft, rgba(47, 214, 198, 0.14));
-  color: var(--accent-ui, #2FD6C6);
+  border-color: var(--area-tone, var(--fg-muted, #c9c2b8));
+  background: var(--area-fill, rgba(255, 248, 235, 0.1));
+  color: var(--area-tone, var(--fg, #f7f3ee));
   box-shadow: none;
 }
 .system-onboarding-focus-chip.is-selected .system-onboarding-focus-check {
-  color: var(--accent-ui, #2FD6C6);
+  color: var(--area-tone, var(--fg, #f7f3ee));
 }
 .system-onboarding-focus-copy {
   display: flex;
@@ -12331,3 +12331,18 @@ body.stealth-mode .deploy-tile:not(.is-selected) .deploy-tile-check {
   outline: 2px solid #ff9900;
   outline-offset: 2px;
 }
+
+/* 15i: Add Focus wizard — a selected Focus Area tile uses that area's tone and 14% fill. Flat, no glow. */
+.deploy-tile[data-focus-area-id].is-selected,
+.deploy-tile[data-focus-area-id].is-selected:hover {
+  border-color: var(--area-tone, var(--fg-muted, #c9c2b8));
+  background: var(--area-fill, rgba(255, 248, 235, 0.1));
+  box-shadow: none;
+}
+body .deploy-tile[data-focus-area-id].is-selected .deploy-tile-check {
+  border: 1.5px solid var(--area-tone, var(--fg-muted, #c9c2b8)) !important;
+  background: transparent !important;
+  color: var(--area-tone, var(--fg, #f7f3ee)) !important;
+  box-shadow: none !important;
+}
+
