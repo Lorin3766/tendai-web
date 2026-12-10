@@ -86,17 +86,16 @@ async function check(vp) {
   }, vp.mobile);
 
   assert.equal(info.hasOnlineDoctor, false, `${vp.w}: Online doctor still visible`);
-  assert.ok(info.names.includes('Labs'), `${vp.w}: Labs missing`);
+  // SHOW_COMING_SOON_SERVICES = false: Labs / Coming soon row kept in code but not shown.
+  assert.equal(info.names.includes('Labs'), false, `${vp.w}: Labs should be hidden`);
   assert.ok(info.names.includes('Programs'), `${vp.w}: Programs missing`);
   assert.ok(info.names.includes('Focus Areas'), `${vp.w}: Focus Areas missing`);
-  assert.equal(info.rowCount, 3, `${vp.w}: expected 3 rows, got ${info.rowCount}`);
-  const labs = info.borders.find((b) => b.name === 'Labs');
-  assert.ok(labs?.soon, `${vp.w}: Labs should be Coming soon`);
+  assert.equal(info.rowCount, 2, `${vp.w}: expected 2 rows, got ${info.rowCount}`);
   for (const b of info.borders) {
     assert.ok(b.borderPx >= 0.5 && b.borderPx <= 1.5, `${vp.w}: ${b.name} border ${b.borderPx}`);
   }
   assert.equal(info.hasChevron, false, `${vp.w}: dropdown chevron still present`);
-  console.log(`15d-3 ${vp.w}:`, info.names.join(', '), labs.soon ? '(Labs soon)' : '');
+  console.log(`15d-3 ${vp.w}:`, info.names.join(', '));
   await context.close();
 }
 

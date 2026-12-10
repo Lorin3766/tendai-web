@@ -77,11 +77,12 @@ for (const w of [390, 1280]) {
     });
   }, w < 900);
 
-  assert.equal(info.length, 3, `${w}: row count`);
+  // SHOW_COMING_SOON_SERVICES = false: Labs row code kept but not rendered.
+  assert.equal(info.length, 2, `${w}: row count`);
   const labs = info.find((r) => r.name === 'Labs');
   const programs = info.find((r) => r.name === 'Programs');
   const focus = info.find((r) => r.name === 'Focus Areas');
-  assert.ok(labs?.soon && !labs.hasChevron, `${w}: Labs must be soon without chevron`);
+  assert.equal(labs, undefined, `${w}: Labs should be hidden`);
   assert.ok(programs && !programs.soon && programs.hasChevron && programs.chevron === '›', `${w}: Programs chevron`);
   assert.ok(focus && !focus.soon && focus.hasChevron && focus.chevron === '›', `${w}: Focus Areas chevron`);
   for (const r of info) {
