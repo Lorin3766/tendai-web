@@ -1,6 +1,8 @@
 /**
- * Verify Talk incomplete-profile greeting + first question.
+ * Verify Talk incomplete-profile greeting + first Stage 1 question.
  * Usage: OBRIUM_URL=http://127.0.0.1:50489 node scripts/verify-talk-profile-greeting.mjs
+ *
+ * Intentional Stage 1 update: first catalog ask is body.physicalActivity (not sexAtBirth).
  */
 import { chromium } from 'playwright';
 import { baseUrl } from './lib/base-url.mjs';
@@ -56,9 +58,9 @@ console.log('OPEN1_LEN:', firstText.length);
 console.log('OPEN1_TEXT:', firstText);
 console.log('OPEN1_PATH:', firstPath);
 console.log('OPEN1_LOCAL:', /\[LOCAL MODE\]|Identity: TendAI/i.test(firstText));
-console.log('OPEN1_ASKS_SEX:', /sex at birth|male or female|recorded male|assigned at birth/i.test(firstText));
+console.log('OPEN1_ASKS_ACTIVITY:', /physical activity|activity level|sedentary|moderate/i.test(firstText));
 
-await page.fill('#chatInput', 'Male');
+await page.fill('#chatInput', 'moderate');
 await page.click('#sendBtn');
 await page.waitForFunction(() => {
   const bots = document.querySelectorAll('.talk-view .message.bot:not(.typing-indicator)');
@@ -78,7 +80,7 @@ await page.evaluate(() => {
 await page.waitForFunction(() => {
   const bots = [...document.querySelectorAll('.talk-view .message.bot:not(.typing-indicator)')];
   const last = bots[bots.length - 1];
-  return last && last.getAttribute('data-profile-prompt-path') === 'body.genderIdentity';
+  return last && last.getAttribute('data-profile-prompt-path') === 'mind.stressLevel';
 }, { timeout: 45000 });
 await page.waitForTimeout(1500);
 const bots = page.locator('.talk-view .message.bot:not(.typing-indicator) .message-text');
@@ -88,12 +90,12 @@ const lastPath = await page.locator('.talk-view .message.bot:not(.typing-indicat
 console.log('REOPEN_BOT_COUNT:', count);
 console.log('REOPEN_LAST_TEXT:', lastText);
 console.log('REOPEN_LAST_PATH:', lastPath);
-console.log('REOPEN_SAME_FIELD:', lastPath === 'body.genderIdentity');
+console.log('REOPEN_SAME_FIELD:', lastPath === 'mind.stressLevel');
 
 await browser.close();
-if (firstPath !== 'body.sexAtBirth' || /\[LOCAL MODE\]|Identity: TendAI/i.test(firstText)) {
+if (firstPath !== 'body.physicalActivity' || /\[LOCAL MODE\]|Identity: TendAI/i.test(firstText)) {
   process.exit(2);
 }
-if (lastPath !== 'body.genderIdentity') {
+if (lastPath !== 'mind.stressLevel') {
   process.exit(3);
 }

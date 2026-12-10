@@ -1,6 +1,9 @@
 /**
- * Part 3 checkpoint: answer 2–3 Talk questions, confirm save + sidebar + next question.
+ * Part 3 checkpoint: answer 2–3 Stage 1 Talk questions, confirm save + sidebar + next question.
  * Usage: OBRIUM_URL=http://127.0.0.1:50489 node scripts/verify-talk-part3.mjs
+ *
+ * Intentional Stage 1 update: catalog walk starts at physicalActivity → stress → anxiety
+ * (not sexAtBirth → gender → age).
  */
 import { chromium } from 'playwright';
 import { baseUrl } from './lib/base-url.mjs';
@@ -90,12 +93,15 @@ const snapshot = async (label) => {
     const last = [...document.querySelectorAll('.talk-view .message.bot:not(.typing-indicator)')].pop();
     const bodyStatus = document.querySelector('#mobileProfileMenu [data-profile-status="body"]')
       || document.querySelector('[data-profile-status="body"]');
+    const mindStatus = document.querySelector('#mobileProfileMenu [data-profile-status="mind"]')
+      || document.querySelector('[data-profile-status="mind"]');
     return {
       path: last?.getAttribute('data-profile-prompt-path') || null,
       text: (last?.querySelector('.message-text')?.textContent || '').trim(),
       tendai: /TendAI/i.test(last?.innerText || ''),
       profile: JSON.parse(localStorage.getItem('tendai-profile-state') || '{}'),
       bodyStatus: bodyStatus?.textContent || '',
+      mindStatus: mindStatus?.textContent || '',
       integrity: (document.getElementById('profileCompletenessMobile')?.textContent || '').trim(),
     };
   });
@@ -103,10 +109,11 @@ const snapshot = async (label) => {
     path: data.path,
     text: data.text.slice(0, 140),
     tendai: data.tendai,
-    sex: data.profile?.body?.sexAtBirth,
-    gender: data.profile?.body?.genderIdentity,
-    age: data.profile?.body?.age,
+    activity: data.profile?.body?.physicalActivity,
+    stress: data.profile?.mind?.stressLevel,
+    anxiety: data.profile?.mind?.anxietyFrequency,
     bodyStatus: data.bodyStatus,
+    mindStatus: data.mindStatus,
     integrity: data.integrity,
   }));
   return data;
@@ -115,17 +122,17 @@ const snapshot = async (label) => {
 await snapshot('open');
 await shot('talk-part3-open-390.png');
 
-await sendTalk(page, 'Male');
-const after1 = await snapshot('after-sex');
-await shot('talk-part3-after-sex-390.png');
+await sendTalk(page, 'moderate');
+const after1 = await snapshot('after-activity');
+await shot('talk-part3-after-activity-390.png');
 
-await sendTalk(page, 'Man');
-const after2 = await snapshot('after-gender');
-await shot('talk-part3-after-gender-390.png');
+await sendTalk(page, '2');
+const after2 = await snapshot('after-stress');
+await shot('talk-part3-after-stress-390.png');
 
-await sendTalk(page, '43');
-const after3 = await snapshot('after-age');
-await shot('talk-part3-after-age-390.png');
+await sendTalk(page, 'rarely');
+const after3 = await snapshot('after-anxiety');
+await shot('talk-part3-after-anxiety-390.png');
 
 await page.evaluate(() => {
   if (typeof window.switchView === 'function') window.switchView('profile');
@@ -140,6 +147,7 @@ await shot('talk-part3-profile-sidebar-390.png');
 
 const sidebar = await page.evaluate(() => ({
   body: document.querySelector('#mobileProfileMenu [data-profile-status="body"]')?.textContent || '',
+  mind: document.querySelector('#mobileProfileMenu [data-profile-status="mind"]')?.textContent || '',
   integrity: (document.getElementById('profileCompletenessMobile')?.textContent || '').trim(),
 }));
 console.log('SIDEBAR', sidebar);
@@ -149,10 +157,8 @@ await page.evaluate(() => {
 });
 await page.waitForTimeout(700);
 const modal = await page.evaluate(() => {
-  const sex = document.querySelector('input[name="bodySexAtBirth"]:checked')?.value || null;
-  const gender = document.querySelector('input[name="bodyGenderIdentity"]:checked')?.value || null;
-  const age = document.getElementById('bodyAge')?.value || null;
-  return { sex, gender, age, title: document.getElementById('profileModalTitle')?.textContent || '' };
+  const activity = document.querySelector('input[name="bodyPhysicalActivity"]:checked')?.value || null;
+  return { activity, title: document.getElementById('profileModalTitle')?.textContent || '' };
 });
 console.log('MODAL', modal);
 await shot('talk-part3-body-modal-390.png');
@@ -160,17 +166,16 @@ await shot('talk-part3-body-modal-390.png');
 await browser.close();
 
 const ok =
-  after1.profile?.body?.sexAtBirth === 'male' &&
-  after2.profile?.body?.genderIdentity === 'man' &&
-  after3.profile?.body?.age === 43 &&
-  after1.path === 'body.genderIdentity' &&
-  after2.path === 'body.age' &&
+  after1.profile?.body?.physicalActivity === 'moderate' &&
+  after2.profile?.mind?.stressLevel === 2 &&
+  after3.profile?.mind?.anxietyFrequency === 'rarely' &&
+  after1.path === 'mind.stressLevel' &&
+  after2.path === 'mind.anxietyFrequency' &&
   !after3.path && /keep going/i.test(after3.text) &&
   !after1.tendai && !after2.tendai && !after3.tendai &&
-  modal.sex === 'male' &&
-  modal.gender === 'man' &&
-  Number(modal.age) === 43 &&
-  /3 of 11/.test(sidebar.body); // 15d-4: counts, not "In progress"
+  modal.activity === 'moderate' &&
+  /1 of 11/.test(sidebar.body) &&
+  /2 of 7/.test(sidebar.mind);
 
 if (!ok) {
   console.error('PART3_CHECKPOINT_FAILED');

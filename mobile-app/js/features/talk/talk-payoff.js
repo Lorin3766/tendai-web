@@ -8,7 +8,7 @@ import { getObriumCheckinHistory } from '../metrics/checkin-history.js';
 import {
   getProfileQuestionCatalog,
   isDeclinedProfileValue,
-  isProfileFieldAnswered,
+  isSectionFieldAnswered,
 } from '../profile/profile-schema.js';
 
 /** User-visible vocabulary that must never appear after Task 12b. */
@@ -156,7 +156,7 @@ export function countKnownProfileFacts(profile) {
     const sectionData = data[section.key] && typeof data[section.key] === 'object' ? data[section.key] : {};
     for (const field of section.fields) {
       const value = sectionData[field.key];
-      if (!isProfileFieldAnswered(value, field.key)) continue;
+      if (!isSectionFieldAnswered(data, section.key, field.key)) continue;
       if (isDeclinedProfileValue(value)) continue;
       n += 1;
     }

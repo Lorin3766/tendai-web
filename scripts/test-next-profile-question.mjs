@@ -1,11 +1,14 @@
 /**
- * Part 1 verification: getNextProfileQuestion() — data layer only.
+ * Part 1 verification: getNextProfileQuestion() — Stage 1 allowlist + explicit sentinels.
  * Usage: node scripts/test-next-profile-question.mjs
  */
 import {
   getProfileSchema,
   getProfileQuestionCatalog,
   getNextProfileQuestion,
+  isProfileFieldAnswered,
+  isSectionFieldAnswered,
+  STAGE1_TALK_FIELD_ALLOWLIST,
 } from '../mobile-app/js/features/profile/profile-schema.js';
 
 const results = [];
@@ -14,68 +17,36 @@ function record(name, passed, detail) {
   results.push({ name, passed, detail });
 }
 
-function filledBody() {
+function filledStage1() {
   return {
-    sexAtBirth: 'male',
-    genderIdentity: 'man',
-    age: 43,
-    height: 180,
-    weight: 82,
-    bodyBuild: 'average',
-    bloodType: 'O+',
-    physicalActivity: 'moderate',
-    regularDiscomfort: ['none'],
-    goalsFocus: 'maintenance',
-    goalsPriority: 4,
-  };
-}
-
-function filledHealth() {
-  return {
-    healthConditions: ['none'],
-    prescriptionMedications: 'no',
-    supplements: ['none'],
-    smoking: 'never',
-    alcohol: 'rarely',
-    lastCheckup: '6-12months',
-    goalsFocus: 'energy',
-    goalsPriority: 3,
-    goalsConstraints: ['short-answers'],
-  };
-}
-
-function filledMind() {
-  return {
-    stressLevel: 2,
-    mentalEnergy: 2,
-    anxietyFrequency: 'rarely',
-    moodChanges: 'stable',
-    wantToImproveFocus: 'yes',
-    goalsFocus: 'focus',
-    goalsPriority: 3,
-  };
-}
-
-function filledLifestyle() {
-  return {
-    eatingPattern: 'regular',
-    dietType: 'balanced',
-    enoughProtein: 'yes',
-    sugarSweets: 'moderate',
-    lateEating: 'rarely',
-    hydration: 'good',
-    sleepDuration: '7-8h',
-    sleepQuality: 4,
-    goalsFocus: 'sleep',
-    goalsPriority: 3,
-  };
-}
-
-function filledGoals() {
-  return {
-    primaryGoals: ['energy', 'longevity'],
-    motivationLevel: 4,
-    wantFromTendAI: ['gentle-guidance'],
+    body: { physicalActivity: 'moderate' },
+    mind: {
+      stressLevel: 2,
+      anxietyFrequency: 'rarely',
+    },
+    lifestyle: {
+      eatingPattern: 'regular',
+      dietType: 'balanced',
+      enoughProtein: 'yes',
+      sugarSweets: 'moderate',
+      lateEating: 'rarely',
+      hydration: 'good',
+      sleepDuration: '7-8h',
+      sleepQuality: 4,
+    },
+    explicit: {
+      'body.physicalActivity': true,
+      'mind.stressLevel': true,
+      'mind.anxietyFrequency': true,
+      'lifestyle.eatingPattern': true,
+      'lifestyle.dietType': true,
+      'lifestyle.enoughProtein': true,
+      'lifestyle.sugarSweets': true,
+      'lifestyle.lateEating': true,
+      'lifestyle.hydration': true,
+      'lifestyle.sleepDuration': true,
+      'lifestyle.sleepQuality': true,
+    },
   };
 }
 
@@ -92,7 +63,7 @@ function expectPath(name, profile, expected) {
     passed,
     passed
       ? actual === null
-        ? 'null (profile complete)'
+        ? 'null (stage 1 complete)'
         : `${q.sectionLabel} / ${q.fieldLabel} (${actual})`
       : `expected ${expected}, got ${actual}`,
   );
@@ -130,89 +101,87 @@ record(
   catalog.map((s) => s.label).join(' → '),
 );
 
-// --- required checkpoints ---
-expectPath('All fields empty (fresh user)', {}, 'body.sexAtBirth');
-expectPath('Empty object body/health/mind/lifestyle/goals', {
+record(
+  'STAGE1 allowlist is a single config constant',
+  Array.isArray(STAGE1_TALK_FIELD_ALLOWLIST) && STAGE1_TALK_FIELD_ALLOWLIST.length >= 4,
+  STAGE1_TALK_FIELD_ALLOWLIST.join(', '),
+);
+
+// --- Stage 1 catalog walk (no focus-area priority) ---
+expectPath('All fields empty (fresh user)', {}, 'body.physicalActivity');
+expectPath('Empty object sections', {
   body: {},
   health: {},
   mind: {},
   lifestyle: {},
   goals: {},
-}, 'body.sexAtBirth');
-expectPath('Omitted profile (undefined)', undefined, 'body.sexAtBirth');
+}, 'body.physicalActivity');
+expectPath('Omitted profile (undefined)', undefined, 'body.physicalActivity');
 
-expectPath('Partial: only sexAtBirth filled', {
+expectPath('After movement: stress next', {
+  body: { physicalActivity: 'moderate' },
+  explicit: { 'body.physicalActivity': true },
+}, 'mind.stressLevel');
+
+expectPath('Non-allowlist body fields do not block Stage 1', {
+  body: { sexAtBirth: 'male', genderIdentity: 'man', age: 43 },
+}, 'body.physicalActivity');
+
+expectPath('Stage 1 complete → null (goals/health stay stored, not asked)', filledStage1(), null);
+
+// Non-stage1 field filled does not change allowlist order
+expectPath('Filled sexAtBirth still asks physicalActivity first', {
   body: { sexAtBirth: 'female' },
-}, 'body.genderIdentity');
+}, 'body.physicalActivity');
 
-expectPath('Partial: Body complete, rest empty', {
-  body: filledBody(),
-}, 'health.healthConditions');
+// --- Explicit sentinel fields ---
+record(
+  'stressLevel 3 without explicit is unanswered',
+  isProfileFieldAnswered(3, 'stressLevel') === false,
+  'default sentinel',
+);
+record(
+  'stressLevel 3 with explicit is answered',
+  isProfileFieldAnswered(3, 'stressLevel', { explicit: true }) === true,
+  'user-set 3',
+);
+record(
+  'goalsPriority 2 without explicit is unanswered',
+  isProfileFieldAnswered(2, 'goalsPriority') === false,
+  'default sentinel',
+);
+record(
+  'goalsPriority 2 with explicit is answered',
+  isProfileFieldAnswered(2, 'goalsPriority', { explicit: true }) === true,
+  'user-set 2',
+);
+record(
+  'healthVsEnergy 3 without explicit is unanswered',
+  isProfileFieldAnswered(3, 'healthVsEnergy') === false,
+  'default sentinel',
+);
 
-expectPath('Partial: Body + Health complete', {
-  body: filledBody(),
-  health: filledHealth(),
+expectPath('stressLevel 3 without explicit stays next ask', {
+  body: { physicalActivity: 'moderate' },
+  mind: { stressLevel: 3 },
+  explicit: { 'body.physicalActivity': true },
 }, 'mind.stressLevel');
 
-expectPath('Partial: through Mind, Lifestyle next', {
-  body: filledBody(),
-  health: filledHealth(),
-  mind: filledMind(),
-}, 'lifestyle.eatingPattern');
+expectPath('stressLevel 3 with explicit advances past stress', {
+  body: { physicalActivity: 'moderate' },
+  mind: { stressLevel: 3 },
+  explicit: { 'body.physicalActivity': true, 'mind.stressLevel': true },
+}, 'mind.anxietyFrequency');
 
-expectPath('Partial: through Lifestyle, Goals next', {
-  body: filledBody(),
-  health: filledHealth(),
-  mind: filledMind(),
-  lifestyle: filledLifestyle(),
-}, 'goals.primaryGoals');
-
-expectPath('All fields filled (complete profile)', {
-  body: filledBody(),
-  health: filledHealth(),
-  mind: filledMind(),
-  lifestyle: filledLifestyle(),
-  goals: filledGoals(),
-}, null);
-
-// --- extra edge cases ---
-expectPath('Empty arrays do not count as answered', {
-  body: { ...filledBody(), regularDiscomfort: [] },
-}, 'body.regularDiscomfort');
-
-expectPath('Placeholder string is unanswered', {
-  body: { ...filledBody(), bloodType: 'Select...' },
-}, 'body.bloodType');
-
-expectPath('goalsPriority default 2 is unanswered', {
-  body: { ...filledBody(), goalsPriority: 2 },
-}, 'body.goalsPriority');
-
-expectPath('stressLevel default 3 is unanswered', {
-  body: filledBody(),
-  health: filledHealth(),
-  mind: { ...filledMind(), stressLevel: 3 },
-}, 'mind.stressLevel');
-
-expectPath('Whitespace-only string is unanswered', {
-  body: { ...filledBody(), bodyBuild: '   ' },
-}, 'body.bodyBuild');
-
-expectPath('Does not skip ahead to a later hole', {
-  body: { sexAtBirth: 'male', age: 43 },
-}, 'body.genderIdentity');
-
-expectPath('Last Goals field empty after everything else', {
-  body: filledBody(),
-  health: filledHealth(),
-  mind: filledMind(),
-  lifestyle: filledLifestyle(),
-  goals: { ...filledGoals(), wantFromTendAI: [] },
-}, 'goals.wantFromTendAI');
-
-expectPath('Legacy-only body fields do not satisfy modal catalog', {
-  body: { gender: 'male', goalFocus: 'weight-loss', intensity: 3 },
-}, 'body.sexAtBirth');
+record(
+  'isSectionFieldAnswered reads profile.explicit',
+  isSectionFieldAnswered(
+    { mind: { stressLevel: 3 }, explicit: { 'mind.stressLevel': true } },
+    'mind',
+    'stressLevel',
+  ) === true,
+  'explicit map',
+);
 
 const failed = results.filter((r) => !r.passed);
 console.log('\n=== Part 1 — getNextProfileQuestion() verification ===\n');

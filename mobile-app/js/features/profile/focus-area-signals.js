@@ -4,8 +4,8 @@
 
 import {
   isDeclinedProfileValue,
-  isProfileFieldAnswered,
   isProfileFieldAskable,
+  isSectionFieldAnswered,
 } from './profile-schema.js';
 import { getFocusAreaById, getSelectedFocusAreaIds } from '../human-os/focus-areas.js';
 import { sleepDurationDisplay } from './sleep-duration.js';
@@ -59,9 +59,7 @@ export function isSignalAnswered(profile, signal) {
     // GPS and IP lookup still fill this object for weather. Only a city or ZIP the user typed counts.
     return !!(loc && loc.type === 'manual' && (loc.city || loc.zip));
   }
-  const section = profile[signal.section];
-  const value = section && typeof section === 'object' ? section[signal.field] : undefined;
-  return isProfileFieldAnswered(value, signal.field);
+  return isSectionFieldAnswered(profile, signal.section, signal.field);
 }
 
 /** Answered and not declined — counts for "I know N things" / stage / calibration. */
@@ -221,7 +219,17 @@ export function compactAreaValueHeadline(profile, areaId) {
     return value.filter(Boolean).join(', ') || '';
   }
   if (value == null || value === '') return '';
-  if (typeof value === 'number' && Number.isFinite(value)) return String(value);
+  // Scale headlines: label from the card ask ("How stressed… (1–5)?", "…sleep quality (1–5)?").
+  const asScale = typeof value === 'number' && Number.isFinite(value)
+    ? value
+    : (/^[1-5]$/.test(String(value).trim()) ? Number(String(value).trim()) : null);
+  if (asScale != null) {
+    if (signal.section === 'mind' && signal.field === 'stressLevel') return `Stress: ${asScale}/5`;
+    if (signal.section === 'lifestyle' && signal.field === 'sleepQuality') {
+      return `Sleep quality: ${asScale}/5`;
+    }
+    return String(asScale);
+  }
   const raw = String(value).trim();
   if (!raw || isDeclinedProfileValue(raw)) return '';
   return raw.replace(/-/g, ' ');

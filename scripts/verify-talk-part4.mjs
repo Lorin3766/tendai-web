@@ -1,6 +1,9 @@
 /**
- * Part 4 checkpoint: after 3 answers, pause; Continue resumes; Another time backs off.
+ * Part 4 checkpoint: after 3 Stage 1 answers, pause; Continue resumes; Another time backs off.
  * Usage: OBRIUM_URL=http://127.0.0.1:50489 node scripts/verify-talk-part4.mjs
+ *
+ * Intentional Stage 1 update: answers are physicalActivity → stress → anxiety
+ * (not sex → gender → age). After continue, next is lifestyle.eatingPattern.
  */
 import { chromium } from 'playwright';
 import { baseUrl } from './lib/base-url.mjs';
@@ -95,9 +98,9 @@ const shot = async (name) => {
   assertWidth(file);
 };
 
-await sendTalk(page, 'Male');
-await sendTalk(page, 'Man');
-await sendTalk(page, '43');
+await sendTalk(page, 'moderate');
+await sendTalk(page, '2');
+await sendTalk(page, 'rarely');
 await page.waitForSelector('.talk-pace-continue', { timeout: 10000 });
 const pause1 = await lastBot(page);
 console.log('PAUSE1', pause1);
@@ -122,9 +125,9 @@ const afterContinue = await lastBot(page);
 console.log('AFTER_CONTINUE', afterContinue);
 await shot('talk-part4-after-continue-390.png');
 
-await sendTalk(page, '180');
-await sendTalk(page, '82');
-await sendTalk(page, 'average');
+await sendTalk(page, 'regular');
+await sendTalk(page, 'balanced');
+await sendTalk(page, 'yes');
 await page.waitForSelector('.talk-pace-continue', { timeout: 10000 });
 const pause2 = await lastBot(page);
 console.log('PAUSE2', pause2);
@@ -159,7 +162,7 @@ await browser.close();
 
 const ok =
   pause1.pace && pause1.hasContinue && pause1.hasLater && !pause1.path &&
-  afterContinue.path === 'body.height' &&
+  afterContinue.path === 'lifestyle.eatingPattern' &&
   pause2.pace && pause2.hasContinue && pause2.hasLater &&
   !afterStop.path && /next time|no rush|another time|ask me anything/i.test(afterStop.text) &&
   !afterFree.path && !afterFree.pace;

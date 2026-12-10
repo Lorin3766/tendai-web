@@ -2,6 +2,8 @@
  * Task 9.2 item 2: a real Talk message is not captured as a profile answer.
  * The two freeform cases POST /api/talk. This script fulfills those locally and counts them.
  * Usage: OBRIUM_URL=http://127.0.0.1:50490 node scripts/verify-task9-2-talk-reply.mjs
+ *
+ * Intentional Stage 1 update: first catalog ask is physicalActivity (not sexAtBirth).
  */
 import { chromium } from 'playwright';
 import { baseUrl } from './lib/base-url.mjs';
@@ -99,57 +101,63 @@ async function snapshot() {
       (el.textContent || '').replace(/\s+/g, ' ').trim(),
     );
     const profile = JSON.parse(localStorage.getItem('tendai-profile-state') || '{}');
-    return { bots, sex: profile.body?.sexAtBirth ?? null, age: profile.body?.age ?? null };
+    return {
+      bots,
+      activity: profile.body?.physicalActivity ?? null,
+      stress: profile.mind?.stressLevel ?? null,
+    };
   });
 }
 
-await boot(null);
-await waitForPrompt('male or female');
-let posts = await send('male');
-let snap = await snapshot();
-console.log('MALE posts', posts, 'sex', snap.sex, 'last', snap.bots[snap.bots.length - 1]);
-if (posts !== 0) fail(`male made ${posts} Talk requests`);
-if (snap.sex !== 'male') fail(`male was not saved (${snap.sex})`);
-if (/pick one of/i.test(snap.bots[snap.bots.length - 1])) fail('male got a clarifier');
+const ACTIVITY_PROMPT = 'how active|typical week|sedentary|light|moderate|very.?active|physical activity|activity level';
 
 await boot(null);
-await waitForPrompt('male or female');
+await waitForPrompt(ACTIVITY_PROMPT);
+let posts = await send('moderate');
+let snap = await snapshot();
+console.log('MODERATE posts', posts, 'activity', snap.activity, 'last', snap.bots[snap.bots.length - 1]);
+if (posts !== 0) fail(`moderate made ${posts} Talk requests`);
+if (snap.activity !== 'moderate') fail(`moderate was not saved (${snap.activity})`);
+if (/pick one of/i.test(snap.bots[snap.bots.length - 1])) fail('moderate got a clarifier');
+
+await boot(null);
+await waitForPrompt(ACTIVITY_PROMPT);
 posts = await send("I'd rather not say");
 snap = await snapshot();
-console.log('RATHER NOT posts', posts, 'sex', snap.sex, 'last', snap.bots[snap.bots.length - 1]);
+console.log('RATHER NOT posts', posts, 'activity', snap.activity, 'last', snap.bots[snap.bots.length - 1]);
 if (posts !== 0) fail(`rather-not made ${posts} Talk requests`);
-if (snap.sex !== 'prefer-not-say') fail(`rather-not was not saved (${snap.sex})`);
+if (snap.activity !== 'prefer-not-say') fail(`rather-not was not saved (${snap.activity})`);
 
 await boot(null);
-await waitForPrompt('male or female');
-const openingCount = (await snapshot()).bots.filter((text) => /male or female/i.test(text)).length;
+await waitForPrompt(ACTIVITY_PROMPT);
+const openingCount = (await snapshot()).bots.filter((text) => new RegExp(ACTIVITY_PROMPT, 'i').test(text)).length;
 posts = await send('I have a headache today');
 snap = await snapshot();
-const sexAsks = snap.bots.filter((text) => /male or female/i.test(text)).length;
-console.log('HEADACHE posts', posts, 'sex', snap.sex, 'asks', sexAsks, 'last', snap.bots[snap.bots.length - 1]);
+const activityAsks = snap.bots.filter((text) => new RegExp(ACTIVITY_PROMPT, 'i').test(text)).length;
+console.log('HEADACHE posts', posts, 'activity', snap.activity, 'asks', activityAsks, 'last', snap.bots[snap.bots.length - 1]);
 if (posts !== 1) fail(`headache made ${posts} Talk requests`);
-if (snap.sex != null) fail('headache saved a sex answer');
+if (snap.activity != null) fail('headache saved an activity answer');
 if (snap.bots[snap.bots.length - 1] !== STUB) fail('headache did not get the normal reply');
-if (sexAsks !== openingCount) fail('headache repeated the pending question');
+if (activityAsks !== openingCount) fail('headache repeated the pending question');
 if (/pick one of/i.test(snap.bots.join(' '))) fail('headache was clarified as a form answer');
 
 await boot(null);
-await waitForPrompt('male or female');
+await waitForPrompt(ACTIVITY_PROMPT);
 posts = await send('why do you ask?');
 snap = await snapshot();
-console.log('WHY posts', posts, 'sex', snap.sex, 'last', snap.bots[snap.bots.length - 1]);
+console.log('WHY posts', posts, 'activity', snap.activity, 'last', snap.bots[snap.bots.length - 1]);
 if (posts !== 1) fail(`why made ${posts} Talk requests`);
-if (snap.sex != null) fail('why saved a sex answer');
+if (snap.activity != null) fail('why saved an activity answer');
 if (snap.bots[snap.bots.length - 1] !== STUB) fail('why did not get the normal reply');
 if (/pick one of/i.test(snap.bots[snap.bots.length - 1])) fail('why repeated the question');
 
-await boot({ body: { sexAtBirth: 'male', genderIdentity: 'man' } });
-await waitForPrompt('how old are you');
-posts = await send('43');
+await boot({ body: { physicalActivity: 'moderate' }, explicit: { 'body.physicalActivity': true } });
+await waitForPrompt('stressed|1.?5|stress');
+posts = await send('2');
 snap = await snapshot();
-console.log('AGE posts', posts, 'age', snap.age, 'last', snap.bots[snap.bots.length - 1]);
-if (posts !== 0) fail(`age made ${posts} Talk requests`);
-if (snap.age !== 43) fail(`age was not saved (${snap.age})`);
+console.log('STRESS posts', posts, 'stress', snap.stress, 'last', snap.bots[snap.bots.length - 1]);
+if (posts !== 0) fail(`stress made ${posts} Talk requests`);
+if (snap.stress !== 2) fail(`stress was not saved (${snap.stress})`);
 
 console.log('TALK_POSTS_TOTAL', talkPosts.length);
 await browser.close();

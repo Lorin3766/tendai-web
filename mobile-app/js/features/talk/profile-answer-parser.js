@@ -2,7 +2,7 @@
 // Isolated from free-form chat. Simple matching only — ambiguous replies ask a follow-up.
 
 import { profileState } from '../../state.js';
-import { isProfileFieldAnswered } from '../profile/profile-schema.js';
+import { markProfileFieldExplicit } from '../profile/profile-schema.js';
 import { feetInToCm, lbToKg } from '../storage/units.js';
 import {
   hoursToSleepBucket,
@@ -142,7 +142,7 @@ const FIELD_SPECS = {
     'On a 1–4 scale, how important is that body goal right now? 1 is low, 4 is top priority.',
     1,
     4,
-    [2],
+    [],
     { low: 1, high: 4, top: 4, 'top priority': 4, important: 4 },
   ),
   'health.healthConditions': multi(
@@ -213,7 +213,7 @@ const FIELD_SPECS = {
     'On a 1–4 scale, how important is that health focus right now? 1 is low, 4 is top priority.',
     1,
     4,
-    [2],
+    [],
     { low: 1, high: 4, top: 4, 'top priority': 4 },
   ),
   'health.goalsConstraints': multi(
@@ -228,10 +228,11 @@ const FIELD_SPECS = {
     'On a 1–5 scale, how stressed do you feel lately? 1 is very calm, 5 is very stressed.',
     1,
     5,
-    [3],
+    [],
     {
       'very calm': 1, calm: 1, relaxed: 1, peaceful: 1,
       'pretty calm': 2, 'fairly calm': 2, low: 2,
+      medium: 3, moderate: 3, average: 3, ok: 3, okay: 3,
       'fairly stressed': 4, 'pretty stressed': 4, high: 4,
       'very stressed': 5, 'extremely stressed': 5, overwhelmed: 5,
     },
@@ -274,7 +275,7 @@ const FIELD_SPECS = {
     'On a 1–4 scale, how important is that mental focus right now? 1 is low, 4 is top priority.',
     1,
     4,
-    [2],
+    [],
     { low: 1, high: 4, top: 4, 'top priority': 4 },
   ),
   'lifestyle.eatingPattern': choice(
@@ -360,7 +361,7 @@ const FIELD_SPECS = {
     'On a 1–4 scale, how important is that lifestyle change right now? 1 is low, 4 is top priority.',
     1,
     4,
-    [2],
+    [],
     { low: 1, high: 4, top: 4, 'top priority': 4 },
   ),
   'goals.primaryGoals': multi(
@@ -744,12 +745,10 @@ function parseScale(spec, fieldKey, text, rawText = '') {
 }
 
 function forbiddenScaleClarify(spec, fieldKey) {
-  let clarify = `Could you give me a number from ${spec.min} to ${spec.max}, other than ${spec.forbidden.join(', ')}?`;
-  if (fieldKey === 'goalsPriority') {
-    clarify = 'This scale treats 2 as unset, so I don’t want to guess. Is it closer to 1 (low) or 3–4 (higher priority)?';
-  } else if (fieldKey === 'stressLevel') {
-    clarify = '3 is the default on this scale, so I don’t want to guess. Are you closer to 2 (fairly calm) or 4 (fairly stressed)?';
-  }
+  const forbidden = Array.isArray(spec.forbidden) ? spec.forbidden : [];
+  const clarify = forbidden.length
+    ? `Could you give me a number from ${spec.min} to ${spec.max}, other than ${forbidden.join(', ')}?`
+    : `Could you give me a number from ${spec.min} to ${spec.max}?`;
   return { ok: false, clarify };
 }
 
@@ -946,14 +945,6 @@ export function parseProfileAnswer(question, text) {
       result = { ok: false, clarify: getConversationalAsk(question) };
   }
 
-  if (result.ok && !isProfileFieldAnswered(result.value, question.fieldKey)) {
-    const fallback = forbiddenScaleClarify(spec, question.fieldKey);
-    return {
-      ok: false,
-      clarify: fallback.clarify || getConversationalAsk(question),
-      tapOptions: getClarifyTapOptions(question),
-    };
-  }
   if (result.ok && !result.echo) result.echo = raw;
   return result;
 }
@@ -976,6 +967,7 @@ export function applyProfileTalkAnswer(sectionKey, fieldKey, value) {
     if (normalized) stored = normalized;
   }
   profile[sectionKey][fieldKey] = stored;
+  markProfileFieldExplicit(profile, sectionKey, fieldKey);
   profileState.save(profile);
   if (typeof window !== 'undefined') {
     if (typeof window.updateProfileUI === 'function') window.updateProfileUI();

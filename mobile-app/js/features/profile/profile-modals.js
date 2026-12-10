@@ -37,7 +37,9 @@ import {
   getSectionSchema,
   getSectionKeys,
   getProfileQuestionCatalog,
-  isProfileFieldAnswered,
+  isSectionFieldAnswered,
+  markProfileFieldExplicit,
+  DEFAULT_SENTINEL_BY_FIELD,
   isDeclinedProfileValue,
 } from './profile-schema.js';
 import { getSliderConfig } from '../storage/slider-config.js';
@@ -117,12 +119,9 @@ function isMeaningfulValue(value, key) {
     }
   }
   
-  // Skip default numbers
+  // Skip untouched schema defaults (explicit user-set values count via isSectionFieldAnswered).
   if (typeof value === 'number') {
-    if ((key === 'stress' || key === 'stressLevel' || key === 'healthVsEnergy') && value === 3) {
-      return false;
-    }
-    if (key === 'goalsPriority' && value === 2) {
+    if (DEFAULT_SENTINEL_BY_FIELD[key] !== undefined && value === DEFAULT_SENTINEL_BY_FIELD[key]) {
       return false;
     }
     return true;
@@ -1549,7 +1548,10 @@ function countFilledFields(profile, structure) {
           
           if (bodyGoalsFocus) profileData.body.goalsFocus = bodyGoalsFocus.value;
           const bodyPriorityTouched = readTouchedSlider('bodyGoalsPriority');
-          if (bodyPriorityTouched !== undefined) profileData.body.goalsPriority = bodyPriorityTouched;
+          if (bodyPriorityTouched !== undefined) {
+            profileData.body.goalsPriority = bodyPriorityTouched;
+            markProfileFieldExplicit(profileData, 'body', 'goalsPriority');
+          }
           break;
 
         case 'health':
@@ -1590,7 +1592,10 @@ function countFilledFields(profile, structure) {
           
           if (healthGoalsFocus) profileData.health.goalsFocus = healthGoalsFocus.value;
           const healthPriorityTouched = readTouchedSlider('healthGoalsPriority');
-          if (healthPriorityTouched !== undefined) profileData.health.goalsPriority = healthPriorityTouched;
+          if (healthPriorityTouched !== undefined) {
+            profileData.health.goalsPriority = healthPriorityTouched;
+            markProfileFieldExplicit(profileData, 'health', 'goalsPriority');
+          }
           if (healthGoalsConstraints) profileData.health.goalsConstraints = healthGoalsConstraints;
           if (healthGoalsNotes) profileData.health.goalsNotes = healthGoalsNotes.value || '';
           
@@ -1615,7 +1620,10 @@ function countFilledFields(profile, structure) {
           const moodChanges = document.querySelector('input[name="mindMoodChanges"]:checked');
           const wantToImproveFocus = document.querySelector('input[name="mindWantToImproveFocus"]:checked');
           
-          if (mindStressLevel !== undefined) profileData.mind.stressLevel = mindStressLevel;
+          if (mindStressLevel !== undefined) {
+            profileData.mind.stressLevel = mindStressLevel;
+            markProfileFieldExplicit(profileData, 'mind', 'stressLevel');
+          }
           if (mindMentalEnergy !== undefined) profileData.mind.mentalEnergy = mindMentalEnergy;
           if (anxietyFrequency) profileData.mind.anxietyFrequency = anxietyFrequency.value;
           if (moodChanges) profileData.mind.moodChanges = moodChanges.value;
@@ -1626,7 +1634,10 @@ function countFilledFields(profile, structure) {
           
           if (mindGoalsFocus) profileData.mind.goalsFocus = mindGoalsFocus.value;
           const mindPriorityTouched = readTouchedSlider('mindGoalsPriority');
-          if (mindPriorityTouched !== undefined) profileData.mind.goalsPriority = mindPriorityTouched;
+          if (mindPriorityTouched !== undefined) {
+            profileData.mind.goalsPriority = mindPriorityTouched;
+            markProfileFieldExplicit(profileData, 'mind', 'goalsPriority');
+          }
           
           // Legacy fields for backward compatibility
           const mindCalmness = document.getElementById('mindCalmness');
@@ -1641,7 +1652,10 @@ function countFilledFields(profile, structure) {
             profileData.mind.stressTriggers = Array.from(mindStressTriggers).map(cb => cb.value);
           }
           if (mindMood) profileData.mind.mood = mindMood.value || null;
-          if (mindStress && mindStress.dataset.userTouched === '1') profileData.mind.stress = parseInt(mindStress.value, 10);
+          if (mindStress && mindStress.dataset.userTouched === '1') {
+            profileData.mind.stress = parseInt(mindStress.value, 10);
+            markProfileFieldExplicit(profileData, 'mind', 'stress');
+          }
           break;
 
         case 'lifestyle':
@@ -1670,7 +1684,10 @@ function countFilledFields(profile, structure) {
           
           if (lifestyleGoalsFocus) profileData.lifestyle.goalsFocus = lifestyleGoalsFocus.value;
           const lifestylePriorityTouched = readTouchedSlider('lifestyleGoalsPriority');
-          if (lifestylePriorityTouched !== undefined) profileData.lifestyle.goalsPriority = lifestylePriorityTouched;
+          if (lifestylePriorityTouched !== undefined) {
+            profileData.lifestyle.goalsPriority = lifestylePriorityTouched;
+            markProfileFieldExplicit(profileData, 'lifestyle', 'goalsPriority');
+          }
           
           // Legacy fields for backward compatibility
           const lifestyleSleep = document.querySelector('input[name="lifestyleSleep"]:checked');
@@ -1715,7 +1732,10 @@ function countFilledFields(profile, structure) {
           if (goalsPriority && goalsPriority.dataset.userTouched === '1') {
             if (!profileData.goals) profileData.goals = {};
             const priority = parseInt(goalsPriority.value, 10);
-            if (Number.isFinite(priority)) profileData.goals.healthVsEnergy = priority;
+            if (Number.isFinite(priority)) {
+              profileData.goals.healthVsEnergy = priority;
+              markProfileFieldExplicit(profileData, 'goals', 'healthVsEnergy');
+            }
           }
           if (goalsSuccess) {
             if (!profileData.goals) profileData.goals = {};
@@ -1808,7 +1828,7 @@ function countFilledFields(profile, structure) {
       const totalFields = section.fields.length;
       const knownFields = section.fields.filter((field) => {
         const value = sectionData[field.key];
-        return isProfileFieldAnswered(value, field.key) && !isDeclinedProfileValue(value);
+        return isSectionFieldAnswered(profileData, section.key, field.key) && !isDeclinedProfileValue(value);
       }).length;
 
       const statusElements = document.querySelectorAll(`[data-profile-status="${section.key}"]`);

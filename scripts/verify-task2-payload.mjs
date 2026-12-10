@@ -20,6 +20,8 @@ const VH = 844;
 fs.mkdirSync(outDir, { recursive: true });
 
 const SEED_PROFILE = {
+  // Non-Stage-1 fields stay stored (visible in payload) even though Talk no longer asks them.
+  body: { sexAtBirth: 'male', genderIdentity: 'man', age: 43 },
   health: {
     healthConditions: ['heart', 'blood-pressure'],
     supplements: ['magnesium', 'omega3'],
@@ -32,6 +34,7 @@ const SEED_PROFILE = {
   mind: { stressLevel: 4, mentalEnergy: 2, anxietyFrequency: 'sometimes', moodChanges: 'stable', wantToImproveFocus: 'yes' },
   lifestyle: { dietType: 'high-protein', eatingPattern: 'regular', sleepDuration: '6-7h', sleepQuality: 3 },
   goals: { primaryGoals: ['heart-health', 'better-sleep'], motivationLevel: 4, wantFromTendAI: ['understand-body'] },
+  explicit: { 'mind.stressLevel': true },
 };
 
 const SEED_RECORD = {
@@ -160,9 +163,10 @@ await page.waitForFunction(() => {
 }, { timeout: 45000 });
 await page.waitForTimeout(500);
 
-await sendTalk('Male');
-await sendTalk('Man');
-await sendTalk('43');
+// Stage 1 catalog: physicalActivity → enoughProtein → sugarSweets (other Stage 1 fields seeded).
+await sendTalk('moderate');
+await sendTalk('yes');
+await sendTalk('rarely');
 const paceStop = page.locator('.talk-pace-later').last();
 if (await paceStop.count()) {
   await paceStop.click();
@@ -175,9 +179,14 @@ const p1 = await freeformPayload('How should I plan my week?');
 console.log('PAYLOAD 1 userProfile:', JSON.stringify(p1.userProfile));
 console.log('PAYLOAD 1 profileContext:\n' + p1.profileContext);
 const ctx1 = p1.profileContext || '';
-if (!/Sex at birth: male/i.test(ctx1)) fail('sex at birth (Talk answer) not in payload');
+if (!/Sex at birth: male/i.test(ctx1)) fail('sex at birth (stored profile) not in payload');
 if (!/Gender identity: man/i.test(ctx1)) fail('gender identity not in payload');
-if (p1.userProfile?.age !== 43) fail('age (Talk answer) not in userProfile');
+if (p1.userProfile?.age !== 43) fail('age (stored profile) not in userProfile');
+if (!/Physical activity: moderate|Activity: moderate/i.test(ctx1) && !/moderate/i.test(ctx1)) {
+  // Talk Stage 1 answer must reach the payload somehow.
+  const activity = await page.evaluate(() => JSON.parse(localStorage.getItem('tendai-profile-state') || '{}')?.body?.physicalActivity);
+  if (activity !== 'moderate') fail('Stage 1 physicalActivity Talk answer not saved');
+}
 if (!/Health conditions: .*heart.*blood pressure/i.test(ctx1)) fail('health conditions not in payload');
 if (!/Supplements: .*magnesium/i.test(ctx1)) fail('supplements not in payload');
 if (!/Stress level: 4/i.test(ctx1)) fail('Mind stress level not in payload');

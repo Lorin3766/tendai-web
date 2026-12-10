@@ -65,11 +65,16 @@ await page.addInitScript(() => {
     'tendai-profile-state',
     JSON.stringify({ lifestyle: { sleepDuration: 'prefer-not-say' } }),
   );
+  // Declined follow-ups are due only for offset 1–7 days; pin "seen" to local yesterday
+  // (not UTC — toISOString can land on "today" after evening in US timezones).
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  const yesterday = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   localStorage.setItem(
     'tendai_followups_v1',
     JSON.stringify({
       answers: [],
-      seen: [{ path: 'lifestyle.sleepDuration', value: 'prefer-not-say', on: '2026-11-30' }],
+      seen: [{ path: 'lifestyle.sleepDuration', value: 'prefer-not-say', on: yesterday }],
       deferrals: [],
     }),
   );
@@ -187,11 +192,14 @@ await page3.addInitScript(() => {
     'tendai-profile-state',
     JSON.stringify({ lifestyle: { sleepDuration: 'prefer-not-say' } }),
   );
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  const yesterday = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   localStorage.setItem(
     'tendai_followups_v1',
     JSON.stringify({
       answers: [],
-      seen: [{ path: 'lifestyle.sleepDuration', value: 'prefer-not-say', on: '2026-11-30' }],
+      seen: [{ path: 'lifestyle.sleepDuration', value: 'prefer-not-say', on: yesterday }],
       deferrals: [],
     }),
   );

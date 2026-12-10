@@ -4567,11 +4567,12 @@ a.talk-inline-link,
   color: var(--fg-soft, #e6dfd6);
   position: relative;
 }
-/* 14e / 15i: Saved check in the card's area tone, in the card gutter — no change to text wrap width. */
+/* 14e / 15i / task2: Saved ✓ in area tone. Card inner padding is 10px; left:-8px keeps
+   the glyph inside overflow:hidden (was -14px and clipped ~4px). Text wrap unchanged. */
 .uac-compact__payoff-inline:not([hidden])::before {
   content: '✓';
   position: absolute;
-  left: -14px;
+  left: -8px;
   top: 0;
   width: 12px;
   color: var(--area-tone, var(--fg-soft, #e6dfd6));

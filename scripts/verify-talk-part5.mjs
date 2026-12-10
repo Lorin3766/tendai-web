@@ -1,6 +1,8 @@
 /**
- * Part 5 checkpoint: complete profile → passive welcome; last field auto-stops questions.
+ * Part 5 checkpoint: Stage 1 complete → passive welcome; last Stage 1 field auto-stops questions.
  * Usage: OBRIUM_URL=http://127.0.0.1:50489 node scripts/verify-talk-part5.mjs
+ *
+ * Intentional Stage 1 update: Talk completion is allowlist-complete (not goals.wantFromTendAI).
  */
 import { chromium } from 'playwright';
 import { baseUrl } from './lib/base-url.mjs';
@@ -8,6 +10,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import fs from 'fs';
 import { PNG } from 'pngjs';
+import { STAGE1_TALK_FIELD_ALLOWLIST } from '../mobile-app/js/features/profile/profile-schema.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const outDir = path.join(__dirname, '..', 'mobile-app', '_audit', 'accent-review');
@@ -20,6 +23,39 @@ function assertWidth(file) {
   const png = PNG.sync.read(fs.readFileSync(file));
   console.log(`DIM ${path.basename(file)} => ${png.width}x${png.height}`);
   if (png.width !== VW) throw new Error(`Expected width ${VW}, got ${png.width}`);
+}
+
+function stage1Explicit(omitPath) {
+  const map = {};
+  for (const p of STAGE1_TALK_FIELD_ALLOWLIST) {
+    if (p === omitPath) continue;
+    map[p] = true;
+  }
+  return map;
+}
+
+function filledStage1MinusLast() {
+  return {
+    body: { physicalActivity: 'moderate' },
+    mind: { stressLevel: 2, anxietyFrequency: 'rarely' },
+    lifestyle: {
+      eatingPattern: 'regular',
+      dietType: 'balanced',
+      enoughProtein: 'yes',
+      sugarSweets: 'moderate',
+      lateEating: 'rarely',
+      hydration: 'good',
+      sleepDuration: '7-8h',
+    },
+    explicit: stage1Explicit('lifestyle.sleepQuality'),
+  };
+}
+
+function filledStage1() {
+  const p = filledStage1MinusLast();
+  p.lifestyle.sleepQuality = 4;
+  p.explicit = stage1Explicit();
+  return p;
 }
 
 function filledBody() {
@@ -75,13 +111,6 @@ function filledLifestyle() {
     goalsPriority: 3,
   };
 }
-function filledGoalsMinusLast() {
-  return {
-    primaryGoals: ['energy', 'longevity'],
-    motivationLevel: 4,
-    wantFromTendAI: [],
-  };
-}
 function filledGoals() {
   return {
     primaryGoals: ['energy', 'longevity'],
@@ -120,7 +149,7 @@ async function boot(page, profile) {
 
 const browser = await chromium.launch({ headless: true });
 
-// --- A: last remaining field answered in Talk → completion, then Welcome on empty history ---
+// --- A: last remaining Stage 1 field answered in Talk → completion, then Welcome on empty history ---
 const contextA = await browser.newContext({
   viewport: { width: VW, height: VH },
   deviceScaleFactor: 1,
@@ -128,13 +157,7 @@ const contextA = await browser.newContext({
   hasTouch: true,
 });
 const pageA = await contextA.newPage();
-await boot(pageA, {
-  body: filledBody(),
-  health: filledHealth(),
-  mind: filledMind(),
-  lifestyle: filledLifestyle(),
-  goals: filledGoalsMinusLast(),
-});
+await boot(pageA, filledStage1MinusLast());
 
 const nextOnBoot = await pageA.evaluate(() => window.getNextProfileQuestion
   ? window.getNextProfileQuestion(JSON.parse(localStorage.getItem('tendai-profile-state') || '{}'))
@@ -155,7 +178,7 @@ const lastFieldAsk = await pageA.evaluate(() => {
 console.log('LAST_FIELD_ASK', lastFieldAsk);
 
 const before = await pageA.locator('.talk-view .message.bot:not(.typing-indicator)').count();
-await pageA.fill('#chatInput', 'gentle guidance');
+await pageA.fill('#chatInput', '4');
 await pageA.click('#sendBtn');
 await pageA.waitForFunction((prev) => {
   const typing = document.querySelector('.talk-view .typing-indicator');
@@ -173,7 +196,7 @@ const afterLast = await pageA.evaluate(() => {
     path: last?.getAttribute('data-profile-prompt-path') || null,
     text: (last?.querySelector('.message-text')?.textContent || '').trim(),
     next,
-    want: JSON.parse(localStorage.getItem('tendai-profile-state') || '{}')?.goals?.wantFromTendAI,
+    sleepQuality: JSON.parse(localStorage.getItem('tendai-profile-state') || '{}')?.lifestyle?.sleepQuality,
   };
 });
 console.log('AFTER_LAST_FIELD', afterLast);
@@ -222,7 +245,7 @@ const reopen = await pageA.evaluate(() => {
 console.log('REOPEN_COMPLETE', reopen);
 await contextA.close();
 
-// --- B: fully complete from first open → passive welcome, no question ---
+// --- B: Stage 1 complete from first open → passive welcome, no question ---
 const contextB = await browser.newContext({
   viewport: { width: VW, height: VH },
   deviceScaleFactor: 1,
@@ -231,11 +254,19 @@ const contextB = await browser.newContext({
 });
 const pageB = await contextB.newPage();
 await boot(pageB, {
-  body: filledBody(),
+  ...filledStage1(),
+  body: { ...filledBody() },
   health: filledHealth(),
   mind: filledMind(),
   lifestyle: filledLifestyle(),
   goals: filledGoals(),
+  explicit: {
+    ...stage1Explicit(),
+    'body.goalsPriority': true,
+    'health.goalsPriority': true,
+    'mind.goalsPriority': true,
+    'lifestyle.goalsPriority': true,
+  },
 });
 await pageB.evaluate(() => {
   if (typeof window.switchView === 'function') window.switchView('talk');
@@ -287,17 +318,16 @@ assertWidth(sideFile);
 await browser.close();
 
 const ok =
-  lastFieldAsk.path === 'goals.wantFromTendAI' &&
+  lastFieldAsk.path === 'lifestyle.sleepQuality' &&
   !afterLast.path &&
   /everything I needed|ask me anything/i.test(afterLast.text) &&
   afterLast.next == null &&
-  Array.isArray(afterLast.want) && afterLast.want.includes('gentle-guidance') &&
+  afterLast.sleepQuality === 4 &&
   /Welcome/i.test(welcomeAfterClear.header) &&
   /Obrium v1\.0/i.test(welcomeAfterClear.text) &&
   !welcomeAfterClear.path &&
   !reopen.path && reopen.count === welcomeAfterClear.count && !reopen.tendai &&
   !freshComplete.path && freshComplete.next == null && /Welcome/i.test(freshComplete.header) && !freshComplete.tendai &&
-  // 15d-4: section status is "N of M" (no "Complete" / "In progress")
   statuses.body === '11 of 11' &&
   statuses.health === '9 of 9' &&
   statuses.mind === '7 of 7' &&

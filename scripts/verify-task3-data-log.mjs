@@ -75,9 +75,17 @@ await page.addInitScript(
     localStorage.setItem(
       'tendai-profile-state',
       JSON.stringify({
+        body: { sexAtBirth: 'male', genderIdentity: 'man', age: 43 },
         health: { healthConditions: ['blood-pressure'], supplements: ['magnesium'] },
         mind: { stressLevel: 4, anxietyFrequency: 'sometimes' },
+        lifestyle: {
+          eatingPattern: 'regular',
+          dietType: 'balanced',
+          sleepDuration: '7-8h',
+          sleepQuality: 4,
+        },
         goals: { primaryGoals: ['better-sleep'] },
+        explicit: { 'mind.stressLevel': true },
       }),
     );
     localStorage.setItem('common_ledger', JSON.stringify(ledger));
@@ -149,11 +157,11 @@ await page.waitForTimeout(400);
 const reqB = requests.find((r) => /opened Talk/.test(r.body.message || ''));
 if (reqB) fail('scripted profile opening still called Gemini');
 
-// Local profile answers (no network)
+// Local Stage 1 profile answers (no network): physicalActivity → enoughProtein → sugarSweets
 const beforeLocal = requests.length;
-await sendTalk('Male');
-await sendTalk('Man');
-await sendTalk('43');
+await sendTalk('moderate');
+await sendTalk('yes');
+await sendTalk('rarely');
 if (requests.length !== beforeLocal) fail('proactive profile answers made a network request');
 const stop = page.locator('.talk-pace-later').last();
 if (await stop.count()) {

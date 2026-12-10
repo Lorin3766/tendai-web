@@ -93,5 +93,6 @@ assertWidth(reopenFile);
 
 await browser.close();
 
-if (/TendAI/i.test(openText) || openPath !== 'body.sexAtBirth' || openCount !== 1) process.exit(2);
+// Stage 1 catalog walk starts at body.physicalActivity (not sexAtBirth).
+if (/TendAI/i.test(openText) || openPath !== 'body.physicalActivity' || openCount !== 1) process.exit(2);
 if (reopenText !== openText || reopenCount !== openCount) process.exit(3);

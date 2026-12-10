@@ -1273,8 +1273,12 @@ export class TalkComponent {
     this.clearStaleWelcomeMessagesForProactiveFlow();
 
     // A pending question is shown once. Reopening Talk re-renders its controls instead.
-    const pendingEl = this.findPendingPromptEl(question.path);
+    // Also skip when the last bot message is already this same prompt (path or ask text).
+    const pendingEl = this.findPendingPromptEl(question.path) || this.findLastBotMatchingPrompt(question);
     if (pendingEl) {
+      if (!pendingEl.getAttribute('data-profile-prompt-path') && question.path) {
+        pendingEl.setAttribute('data-profile-prompt-path', question.path);
+      }
       this.attachProfileQuestionControls(pendingEl, question);
       return;
     }
@@ -1369,13 +1373,14 @@ export class TalkComponent {
 
   getPendingProfileQuestion() {
     if (this._proactivePassiveThisSession) return null;
-    const next = getNextProfileQuestion(profileState.get());
-    if (!next) return null;
     const last = this.getLastBotMessageEl();
     if (!last) return null;
+    // Use the path on the pending prompt itself — not getNextProfileQuestion().
+    // After "Something changed", the field is still answered, so next-unanswered
+    // differs from the re-asked path and typed replies would miss applyProfileTalkAnswer.
     const path = last.getAttribute('data-profile-prompt-path');
-    if (path !== next.path) return null;
-    return next;
+    if (!path) return null;
+    return getProfileQuestionByPath(path);
   }
 
   appendSeeInFeed(messageDiv, areaId) {
@@ -1455,8 +1460,8 @@ export class TalkComponent {
       if (!el) return;
       const path = el.getAttribute('data-profile-prompt-path');
       if (path) {
-        const next = getNextProfileQuestion(profileState.get());
-        if (next && next.path === path) this.attachProfileQuestionControls(el, next);
+        const question = getProfileQuestionByPath(path);
+        if (question) this.attachProfileQuestionControls(el, question);
         return;
       }
       const ref = el.getAttribute('data-follow-up-ref') || '';
@@ -1470,8 +1475,11 @@ export class TalkComponent {
 
   async askNextProfileQuestion(question) {
     if (!question || isProfileFieldSnoozedForSession(question.path)) return;
-    const pendingEl = this.findPendingPromptEl(question.path);
+    const pendingEl = this.findPendingPromptEl(question.path) || this.findLastBotMatchingPrompt(question);
     if (pendingEl) {
+      if (!pendingEl.getAttribute('data-profile-prompt-path') && question.path) {
+        pendingEl.setAttribute('data-profile-prompt-path', question.path);
+      }
       this.attachProfileQuestionControls(pendingEl, question);
       this.scrollToBottom();
       return;
@@ -1479,6 +1487,25 @@ export class TalkComponent {
     const text = getConversationalAsk(question);
     const el = this.addMessageToChat(text, 'ai', true, null, this.profilePromptChatOptions(question));
     this.attachProfileQuestionControls(el, question);
+  }
+
+  /**
+   * Last bot message already carries this pending prompt (same path or same ask text).
+   * Prevents posting a duplicate on Talk load when history/path attributes are incomplete.
+   */
+  findLastBotMatchingPrompt(question) {
+    if (!question || !this.conversationArea) return null;
+    const msgs = this.conversationArea.querySelectorAll('.message:not(.typing-indicator)');
+    if (!msgs.length) return null;
+    const el = msgs[msgs.length - 1];
+    if (!el.classList.contains('bot')) return null;
+    const path = el.getAttribute('data-profile-prompt-path') || '';
+    if (path && path === question.path) return el;
+    const text = (el.querySelector('.message-text')?.textContent || '').trim();
+    const ask = getConversationalAsk(question);
+    if (!ask) return null;
+    if (text === ask || text.endsWith(ask)) return el;
+    return null;
   }
 
   showFollowUp(due) {

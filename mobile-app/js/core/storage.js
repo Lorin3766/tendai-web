@@ -75,7 +75,7 @@ const DIET_TYPE_OPTIONS = ['balanced', 'low-carb', 'high-protein', 'vegetarian',
 const PROFILE_SYNC_VERSION = 2;
 
 /** Schema defaults that are placeholders, not user answers (mirrors profile-schema isProfileFieldAnswered). */
-function isProvidedProfileValue(value, key) {
+function isProvidedProfileValue(value, key, explicit) {
   if (value === null || value === undefined) return false;
   if (typeof value === 'string') {
     const t = value.trim().toLowerCase();
@@ -83,8 +83,11 @@ function isProvidedProfileValue(value, key) {
   }
   if (typeof value === 'number') {
     if (!Number.isFinite(value)) return false;
-    if ((key === 'stressLevel' || key === 'stress') && value === 3) return false;
-    if (key === 'goalsPriority' && value === 2) return false;
+    // Untouched schema defaults stay out of the Master Record; explicit user-set values sync.
+    if (!explicit) {
+      if ((key === 'stressLevel' || key === 'stress' || key === 'healthVsEnergy') && value === 3) return false;
+      if (key === 'goalsPriority' && value === 2) return false;
+    }
     return true;
   }
   if (typeof value === 'boolean') return value === true;
@@ -461,7 +464,8 @@ export class StorageManager {
 
     const provided = (section, key) => {
       const value = (profile[section] || {})[key];
-      return isProvidedProfileValue(value, key) ? value : null;
+      const explicit = profile.explicit && profile.explicit[`${section}.${key}`] === true;
+      return isProvidedProfileValue(value, key, explicit) ? value : null;
     };
 
     this.updateRecord('Registry.name', typeof body.name === 'string' ? body.name.trim() : null);

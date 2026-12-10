@@ -253,12 +253,6 @@ export function isProfileFieldAskable(sectionKey, fieldKey) {
   return !!(section && section.fields.some((field) => field.key === fieldKey));
 }
 
-/**
- * Same “filled” rules as profile completeness / modal progress.
- * @param {*} value
- * @param {string} [key]
- * @returns {boolean}
- */
 /** Declined / skipped values are stored so we do not ask again, but are not knowledge. */
 export function isDeclinedProfileValue(value) {
   if (value == null) return false;
@@ -269,7 +263,74 @@ export function isDeclinedProfileValue(value) {
   return raw === 'prefer-not-say' || raw === 'prefer not to say' || raw === 'rather not say';
 }
 
-export function isProfileFieldAnswered(value, key) {
+/**
+ * Schema / UI defaults that used to look identical to a real answer.
+ * Until the user explicitly sets the field, these values count as unanswered.
+ * Paths use catalog keys; legacy `stress` / `healthVsEnergy` share the same rule.
+ */
+export const DEFAULT_SENTINEL_BY_FIELD = {
+  stress: 3,
+  stressLevel: 3,
+  healthVsEnergy: 3,
+  goalsPriority: 2,
+};
+
+/** Talk catalog paths that Stage 1 may ask proactively (sleep, stress, movement, eating). */
+export const STAGE1_TALK_FIELD_ALLOWLIST = Object.freeze([
+  'body.physicalActivity',
+  'mind.stressLevel',
+  'mind.anxietyFrequency',
+  'lifestyle.eatingPattern',
+  'lifestyle.dietType',
+  'lifestyle.enoughProtein',
+  'lifestyle.sugarSweets',
+  'lifestyle.lateEating',
+  'lifestyle.hydration',
+  'lifestyle.sleepDuration',
+  'lifestyle.sleepQuality',
+]);
+
+const STAGE1_TALK_FIELD_SET = new Set(STAGE1_TALK_FIELD_ALLOWLIST);
+
+export function isStage1TalkField(sectionKey, fieldKey) {
+  return STAGE1_TALK_FIELD_SET.has(`${sectionKey}.${fieldKey}`);
+}
+
+export function profileFieldPath(sectionKey, fieldKey) {
+  return `${sectionKey}.${fieldKey}`;
+}
+
+export function isProfileFieldExplicit(profile, sectionKey, fieldKey) {
+  const map = profile && typeof profile === 'object' ? profile.explicit : null;
+  if (!map || typeof map !== 'object') return false;
+  return map[profileFieldPath(sectionKey, fieldKey)] === true;
+}
+
+/** Non-destructive: mark a field as user-set. Does not clear other data. */
+export function markProfileFieldExplicit(profile, sectionKey, fieldKey) {
+  if (!profile || typeof profile !== 'object') return profile;
+  if (!profile.explicit || typeof profile.explicit !== 'object') profile.explicit = {};
+  profile.explicit[profileFieldPath(sectionKey, fieldKey)] = true;
+  return profile;
+}
+
+export function isDefaultSentinelValue(key, value) {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return false;
+  const sentinel = DEFAULT_SENTINEL_BY_FIELD[key];
+  return sentinel !== undefined && value === sentinel;
+}
+
+/**
+ * Same “filled” rules as profile completeness / modal progress.
+ * @param {*} value
+ * @param {string} [key]
+ * @param {boolean|{ explicit?: boolean }} [opts] - true / `{ explicit: true }` when the user set it
+ * @returns {boolean}
+ */
+export function isProfileFieldAnswered(value, key, opts) {
+  const explicit =
+    opts === true || (opts && typeof opts === 'object' && opts.explicit === true);
+
   if (value === null || value === undefined || value === '') {
     return false;
   }
@@ -286,10 +347,7 @@ export function isProfileFieldAnswered(value, key) {
   }
 
   if (typeof value === 'number') {
-    if ((key === 'stress' || key === 'stressLevel' || key === 'healthVsEnergy') && value === 3) {
-      return false;
-    }
-    if (key === 'goalsPriority' && value === 2) {
+    if (isDefaultSentinelValue(key, value) && !explicit) {
       return false;
     }
     return true;
@@ -308,6 +366,15 @@ export function isProfileFieldAnswered(value, key) {
   }
 
   return true;
+}
+
+/** Answered check that respects profile.explicit for default-sentinel fields. */
+export function isSectionFieldAnswered(profile, sectionKey, fieldKey) {
+  const section = profile && typeof profile === 'object' ? profile[sectionKey] : null;
+  const value = section && typeof section === 'object' ? section[fieldKey] : undefined;
+  return isProfileFieldAnswered(value, fieldKey, {
+    explicit: isProfileFieldExplicit(profile, sectionKey, fieldKey),
+  });
 }
 
 /**
@@ -355,13 +422,11 @@ export function getNextProfileQuestion(profileData) {
     }
   }
 
+  // Last selection step: Stage 1 allowlist only (other catalog fields stay stored, not asked).
   for (const section of PROFILE_QUESTION_CATALOG) {
-    const sectionData = profile[section.key] && typeof profile[section.key] === 'object'
-      ? profile[section.key]
-      : {};
-
     for (const field of section.fields) {
-      if (!isProfileFieldAnswered(sectionData[field.key], field.key)) {
+      if (!isStage1TalkField(section.key, field.key)) continue;
+      if (!isSectionFieldAnswered(profile, section.key, field.key)) {
         return {
           sectionKey: section.key,
           sectionLabel: PROFILE_SECTION_LABELS[section.key],

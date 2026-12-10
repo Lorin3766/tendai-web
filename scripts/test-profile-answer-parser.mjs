@@ -48,9 +48,9 @@ expectOk('discomfort none', q('body', 'regularDiscomfort', 'Regular discomfort')
 expectOk('discomfort back knees', q('body', 'regularDiscomfort', 'Regular discomfort'), 'back and knees', ['back', 'knees']);
 
 expectOk('stress 2', q('mind', 'stressLevel', 'Stress level'), '2', 2);
-expectClarify('stress default 3', q('mind', 'stressLevel', 'Stress level'), '3');
+expectOk('stress explicit 3', q('mind', 'stressLevel', 'Stress level'), '3', 3);
 expectOk('priority 4', q('body', 'goalsPriority', 'Priority level'), '4', 4);
-expectClarify('priority default 2', q('body', 'goalsPriority', 'Priority level'), '2');
+expectOk('priority explicit 2', q('body', 'goalsPriority', 'Priority level'), '2', 2);
 
 expectOk('conditions none', q('health', 'healthConditions'), 'none', ['none']);
 expectOk('sleep 7-8', q('lifestyle', 'sleepDuration'), 'about 7 to 8 hours', '7-8h');
@@ -82,7 +82,11 @@ const afterTwo = {
   body: { sexAtBirth: 'male', genderIdentity: 'man' },
 };
 const next = getNextProfileQuestion(afterTwo);
-record('resolver still age after two body fields', next?.path === 'body.age', next?.path || 'null');
+record(
+  'Stage 1 catalog asks physicalActivity (non-allowlist body fields skipped)',
+  next?.path === 'body.physicalActivity',
+  next?.path || 'null',
+);
 
 const failed = results.filter((r) => !r.passed);
 for (const r of results) {
