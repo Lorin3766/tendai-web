@@ -12,8 +12,8 @@ import { ALL_WIDTHS } from './lib/page15f.mjs';
 import { GOLD, PAGE_HELPERS, TURQ, pool, walkStates } from './lib/states15g.mjs';
 
 const FG_MUTED = [201, 194, 184];
-const AREA = { sleep: [107, 124, 255], move: [107, 207, 90], longevity: [212, 255, 90] };
-const TONE = { sleep: [120, 136, 255], move: [107, 207, 90], longevity: [212, 255, 90] };
+const AREA = { sleep: [107, 124, 255], move: [107, 207, 90], stress: [61, 169, 252] };
+const TONE = { sleep: [120, 136, 255], move: [107, 207, 90], stress: [61, 169, 252] };
 const FILLED_GOLD_OK = ['.today-block__btn--primary', '#agentFeedAddBtn', '.cal-today-btn'];
 
 const browser = await chromium.launch({ headless: true });
@@ -177,7 +177,10 @@ await pool(configs, 3, async ({ width, standalone }) => {
 
 await browser.close();
 console.table(seen);
-for (const k of ['bottom-tab', 'switch', 'talk-pill', 'answer-in-talk', 'talk-link', 'chevron', 'rather', 'tip']) {
+// Stage 1 (Task 4): Feed no longer shows multi-only areas (longevity), so
+// `.uac-chip--talk` / Answer in Talk is not required in the fixture. Gold talk
+// CTAs are still covered by the Talk pill and Talk links.
+for (const k of ['bottom-tab', 'switch', 'talk-pill', 'talk-link', 'chevron', 'rather', 'tip']) {
   assert.ok(seen[k] > 0, `never saw ${k} — fixture no longer covers it`);
 }
 console.log('OK verify-task15g-1');

@@ -8,8 +8,8 @@ import { openPage } from './page15f.mjs';
 export const TURQ = [47, 214, 198];
 export const GOLD = [246, 195, 106];
 
-/** Empty profile: Sleep + Move show chip rows, Longevity shows "Answer in Talk" (no chips). */
-export const SETUP_EMPTY = { profile: { body: { name: 'Alex' } }, focusAreas: ['sleep', 'move', 'longevity'] };
+/** Empty profile: Stage 1 Sleep + Move + Stress show chip rows (choice/scale). */
+export const SETUP_EMPTY = { profile: { body: { name: 'Alex' } }, focusAreas: ['sleep', 'move', 'stress'] };
 /** Sleep answered: Sleep shows a TIP line, Move keeps its chip row. */
 export const SETUP_TIP = {
   profile: { body: { name: 'Alex' }, lifestyle: { sleepDuration: '7-8h', sleepQuality: 4 } },

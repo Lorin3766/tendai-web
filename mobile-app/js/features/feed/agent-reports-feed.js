@@ -39,7 +39,8 @@ import {
   getFocusAreaByName,
   resolveFocusAreaTrackId,
   getBehaviorModeUserLabel,
-  getSelectedFocusAreaIds,
+  getVisibleFocusAreaIds,
+  isStage1FocusAreaId,
 } from '../human-os/focus-areas.js';
 import { tickModularAgents } from '../human-os/modular-agents-runtime.js';
 import { addMessage } from '../storage/message-queue.js';
@@ -558,17 +559,38 @@ function isSuccessInsight(row) {
   return /\boptimal\b/.test(st) || /\bsuccess\b/.test(st);
 }
 
+/** Resolve a ledger row to a Focus Area id when possible. */
+function focusAreaIdForFeedRow(row) {
+  const agent = String(row?.agent || '').trim();
+  if (!agent) return '';
+  const ua = findUserAgentByDisplayName(agent);
+  const fromUa = String(ua?.trackingLifeAreaId || '').trim().toLowerCase();
+  if (fromUa) return fromUa;
+  const byName = getFocusAreaByName(agent);
+  return byName ? byName.id : '';
+}
+
+/** Stage 1 Feed: hide non-Stage-1 cards; leave stored agents/ledger untouched. */
+function filterStage1FeedRows(rows) {
+  return (Array.isArray(rows) ? rows : []).filter((row) => {
+    const id = focusAreaIdForFeedRow(row);
+    if (id) return isStage1FocusAreaId(id);
+    // Modular / non-catalog cards (e.g. weather blueprint) stay visible.
+    return true;
+  });
+}
+
 function sortFeedRows(rows) {
   // Task 13a: card order follows the user's stored Focus Area selection order.
+  // Stage 1: order by visible (Stage 1) selection; storage may still hold others.
   let order = [];
   try {
-    order = getSelectedFocusAreaIds() || [];
+    order = getVisibleFocusAreaIds() || [];
   } catch (_) {
     order = [];
   }
   const indexOf = (row) => {
-    const ua = findUserAgentByDisplayName(String(row?.agent || '').trim());
-    const id = String(ua?.trackingLifeAreaId || '').trim();
+    const id = focusAreaIdForFeedRow(row);
     const i = id ? order.indexOf(id) : -1;
     if (i >= 0) return i;
     const zone = zoneFromAgentName(row?.agent);
@@ -1428,7 +1450,9 @@ export function renderAgentReportsSection() {
   const nextKeys = new Set();
 
   const ledger = getCommonLedger();
-  const raw = dedupeInsightsByFocusArea(filterRealInsightRows(ledger.agent_insights));
+  const raw = filterStage1FeedRows(
+    dedupeInsightsByFocusArea(filterRealInsightRows(ledger.agent_insights)),
+  );
   raw.forEach((r) => nextKeys.add(insightCardKey(r)));
 
   const sorted = sortFeedRows(raw);

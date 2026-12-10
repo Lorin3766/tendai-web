@@ -3,7 +3,7 @@
 // @role: ui
 // Flat Services rows (Labs / Programs / Focus Areas). Online doctor removed from UI (15d-3).
 
-import { openBlueprintStoreModal } from '../human-os/blueprint-store-modal.js';
+import { openUltimateAgentCreatorModalAfterPurge } from '../human-os/ultimate-agent-creator-modal.js';
 
 /**
  * Flat list: one 1px border per row. No nested card / chevron.
@@ -92,9 +92,9 @@ export function renderAllServicesDesktop(rightPanel) {
   fillServicesList(list);
 }
 
-/** Open the same Focus Area picker as the Feed "+ Add Focus" pill. */
+/** Open the same Focus Area picker as the Feed "+ Add Focus" pill (Stage 1 catalog). */
 export function openServicesFocusPicker() {
-  openBlueprintStoreModal(() => {
+  openUltimateAgentCreatorModalAfterPurge(() => {
     if (typeof window.renderAgentReportsSection === 'function') window.renderAgentReportsSection();
     if (typeof window.renderServices === 'function') window.renderServices();
     if (typeof window.updateFeedUI === 'function') window.updateFeedUI();

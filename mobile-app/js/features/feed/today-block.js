@@ -4,7 +4,7 @@
 // @role: ui
 
 import { dayState, profileState } from '../../state.js';
-import { getSelectedFocusAreaIds } from '../human-os/focus-areas.js';
+import { getVisibleFocusAreaIds } from '../human-os/focus-areas.js';
 import { obriumNow, localDateKey } from '../../core/obrium-clock.js';
 import { isContentPreviewEnabled } from './content-library.js';
 import {
@@ -28,7 +28,7 @@ function displayOptions() {
   return {
     now: obriumNow(),
     slotsPerDay: contactSlotsPerDay(),
-    areas: getSelectedFocusAreaIds(),
+    areas: getVisibleFocusAreaIds(),
     history: loadTodaySteps(),
     day: daySnapshot(),
     preview: isContentPreviewEnabled(),

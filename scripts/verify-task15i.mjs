@@ -1,6 +1,6 @@
 /**
  * Task 15i — area colors across card content. One area tone per card.
- * Feed (all 9 Focus Areas; chips, a selected chip, the Saved check, value, TIP), Talk answer taps,
+ * Feed (Stage 1 Focus Areas; chips, a selected chip, the Saved check, value, TIP), Talk answer taps,
  * My System Focus Area picker and the Add Focus wizard, at 390 and 1280 px.
  *  - Every chromatic color inside a card is that card's tone, its glyph color (glyph / tag only),
  *    or gold on the gold controls (Talk pill, Answer in Talk, View source). Nothing else: no turquoise,
@@ -15,8 +15,10 @@ import { baseUrl } from './lib/base-url.mjs';
 import { openPage } from './lib/page15f.mjs';
 import { PAGE_HELPERS, showFeed, showTalk } from './lib/states15g.mjs';
 import { AREA_FILL_ALPHA, FOCUS_AREA_COLORS } from '../mobile-app/js/features/human-os/focus-area-visuals.js';
+import { STAGE1_FOCUS_AREA_IDS } from '../mobile-app/js/features/human-os/focus-areas.js';
 
-const ALL = Object.keys(FOCUS_AREA_COLORS);
+/** Stage 1 Feed / picker offer list (Task 4). */
+const STAGE1 = [...STAGE1_FOCUS_AREA_IDS];
 const rgbOf = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const AREAS = Object.fromEntries(
   Object.entries(FOCUS_AREA_COLORS).map(([id, v]) => [id, { glyph: rgbOf(v.hex), tone: rgbOf(v.tone) }]),
@@ -107,10 +109,10 @@ const record = (where, res) => {
 for (const width of [390, 1280]) {
   // Feed, every area: chips, one chip marked selected, then a real tap (Saved check + value).
   {
-    const { context, page } = await openPage(browser, { width, profile: { body: { name: 'Alex' } }, focusAreas: ALL, extraStorage: { tendai_talk_intro_ever_v1: '1' } });
+    const { context, page } = await openPage(browser, { width, profile: { body: { name: 'Alex' } }, focusAreas: STAGE1, extraStorage: { tendai_talk_intro_ever_v1: '1' } });
     await showFeed(page);
     const n = await page.locator('.universal-agent-card').count();
-    assert.equal(n, ALL.length, `${width}: expected ${ALL.length} cards, got ${n}`);
+    assert.equal(n, STAGE1.length, `${width}: expected ${STAGE1.length} cards, got ${n}`);
     await page.evaluate(() => {
       for (const card of document.querySelectorAll('.universal-agent-card')) {
         card.querySelector('[data-uac-chip]')?.setAttribute('aria-pressed', 'true');
@@ -121,7 +123,7 @@ for (const width of [390, 1280]) {
     record(`${width} feed chips+selected`, await page.evaluate(auditCards, args));
 
     await page.evaluate(() => document.querySelectorAll('[data-uac-chip][aria-pressed]').forEach((c) => c.removeAttribute('aria-pressed')));
-    for (const id of ALL) {
+    for (const id of STAGE1) {
       const chip = page.locator(`.universal-agent-card[data-focus-area-id="${id}"] [data-uac-chip]`).first();
       if (await chip.count()) await chip.click();
       await page.waitForTimeout(250);
@@ -134,7 +136,7 @@ for (const width of [390, 1280]) {
 
   // Talk: answer taps take the tone of the user's focus area the question feeds.
   {
-    const { context, page } = await openPage(browser, { width, profile: { body: { name: 'Alex' } }, focusAreas: ['sleep', 'move', 'longevity'], extraStorage: { tendai_talk_intro_ever_v1: '1' } });
+    const { context, page } = await openPage(browser, { width, profile: { body: { name: 'Alex' } }, focusAreas: ['sleep', 'move', 'stress'], extraStorage: { tendai_talk_intro_ever_v1: '1' } });
     await showFeed(page);
     await showTalk(page);
     const talk = await page.evaluate(async ({ areas }) => {

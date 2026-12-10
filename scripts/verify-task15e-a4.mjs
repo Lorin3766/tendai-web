@@ -186,14 +186,29 @@ for (const width of [360, 390, 1280]) {
   await page.click('[data-plus-action="focus-area"]');
   await page.waitForTimeout(600);
   const focusPicker = await page.evaluate(() => {
-    const modal = document.getElementById('obrium-blueprint-store-overlay');
-    const visible = !!modal && modal.getBoundingClientRect().height > 0;
+    // Stage 1: same Add Focus wizard as Feed / My System (not the legacy blueprint store).
+    const modal = document.getElementById('obrium-ultimate-agent-creator-overlay');
+    const panel = modal?.querySelector('.obrium-modal-overlay, .deploy-cyan');
+    const visible = !!panel && panel.getBoundingClientRect().height > 0;
+    const tiles = [...(modal?.querySelectorAll('.deploy-tile[data-focus-area-id]') || [])].map((el) =>
+      el.getAttribute('data-focus-area-id'),
+    );
     return {
       visible,
+      tiles,
       log: localStorage.getItem('tendai_data_sent_log_v1') || '[]',
     };
   });
   assert.ok(focusPicker.visible, `Choose a focus area must open picker @${width}`);
+  const stage1 = ['sleep', 'move', 'nutrition', 'stress'];
+  assert.ok(
+    focusPicker.tiles.length >= 1 && focusPicker.tiles.every((id) => stage1.includes(id)),
+    `Stage 1 Add Focus tiles only @${width}: ${JSON.stringify(focusPicker.tiles)}`,
+  );
+  assert.ok(
+    !focusPicker.tiles.some((id) => ['labs', 'longevity', 'skin', 'cardio', 'mental'].includes(id)),
+    `non-Stage-1 tiles @${width}: ${JSON.stringify(focusPicker.tiles)}`,
+  );
   assert.equal(focusPicker.log, logBefore, `data-sent-log changed after focus picker @${width}`);
   assert.equal(geminiHits.length, 0, `Gemini requests from + menu @${width}: ${geminiHits.join(', ')}`);
 

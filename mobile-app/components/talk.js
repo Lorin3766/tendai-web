@@ -51,7 +51,7 @@ import { getUserMemory, learnFromUserMessage } from '../js/features/talk/user-me
 import { addMessage } from '../js/features/storage/message-queue.js';
 import { storageManager } from '../js/core/storage.js';
 import { publishBackendStatus } from '../js/core/backend-fetch.js';
-import { openBlueprintStoreModal } from '../js/features/human-os/blueprint-store-modal.js';
+import { openUltimateAgentCreatorModalAfterPurge } from '../js/features/human-os/ultimate-agent-creator-modal.js';
 
 /** Regex for [SIGNAL: XYZ] — TendAI secret sauce: offer to save to Feed/Profile */
 const SIGNAL_REGEX = /\[SIGNAL:\s*([^\]]+)\]/gi;
@@ -416,7 +416,7 @@ export class TalkComponent {
       return;
     }
     if (action === 'focus-area') {
-      openBlueprintStoreModal(() => {
+      openUltimateAgentCreatorModalAfterPurge(() => {
         if (typeof window.renderAgentReportsSection === 'function') window.renderAgentReportsSection();
         if (typeof window.renderServices === 'function') window.renderServices();
         if (typeof window.updateFeedUI === 'function') window.updateFeedUI();

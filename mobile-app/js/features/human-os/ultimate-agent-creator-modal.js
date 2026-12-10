@@ -14,7 +14,7 @@ import {
 import { writeAgentInsight, LEDGER_SOURCE_ULTIMATE_CREATOR } from './common-ledger.js';
 import { tickModularAgents } from './modular-agents-runtime.js';
 import {
-  STARTER_FOCUS_AREAS,
+  getStage1FocusAreas,
   getSelectedFocusAreaIds,
   getBehaviorModeUserLabel,
 } from './focus-areas.js';
@@ -640,8 +640,8 @@ export function openUltimateAgentCreatorModalAfterPurge(onDone) {
   };
 
   // "Focus Areas" is the user-facing name; internal model keeps `sector`/`agent`
-  // identifiers (see focus-areas.js tech debt note). Catalog is shared with onboarding.
-  const sectors = STARTER_FOCUS_AREAS;
+  // identifiers (see focus-areas.js tech debt note). Stage 1 offer list only.
+  const sectors = getStage1FocusAreas();
 
   // `name` stays short — it feeds internal agent display names and signatures.
   // `userLabel` is what the user sees on the behavior mode tiles.
@@ -854,7 +854,7 @@ export function openUltimateAgentCreatorModalAfterPurge(onDone) {
     const available = getAvailableFocusAreas();
     if (!available.length) {
       return `
-        <p class="deploy-instruction">All 9 Focus Areas are already active. Remove one from the sidebar to redeploy it.</p>
+        <p class="deploy-instruction">All ${sectors.length} Focus Areas are already active. Remove one from the sidebar to redeploy it.</p>
       `;
     }
     const tiles = available

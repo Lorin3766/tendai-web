@@ -14,6 +14,18 @@ export const FOCUS_AREAS_MIN = 1;
 export const FOCUS_AREAS_MAX = 3;
 
 /**
+ * Stage 1 offerable Focus Areas (onboarding, Add Focus, Feed visibility).
+ * Full STARTER_FOCUS_AREAS catalog stays for lookups and stored non-Stage-1 data.
+ */
+export const STAGE1_FOCUS_AREA_IDS = Object.freeze(['sleep', 'move', 'nutrition', 'stress']);
+
+const STAGE1_FOCUS_AREA_SET = new Set(STAGE1_FOCUS_AREA_IDS);
+
+export function isStage1FocusAreaId(id) {
+  return STAGE1_FOCUS_AREA_SET.has(String(id || '').trim().toLowerCase());
+}
+
+/**
  * Starter Focus Area catalog (exactly 9).
  * `init` maps each area onto the existing internal agent domains/types.
  */
@@ -83,8 +95,19 @@ export const STARTER_FOCUS_AREAS = [
   },
 ];
 
+/** Stage 1 subset of STARTER_FOCUS_AREAS (order matches STAGE1_FOCUS_AREA_IDS). */
+export function getStage1FocusAreas() {
+  return STAGE1_FOCUS_AREA_IDS.map((id) => STARTER_FOCUS_AREAS.find((a) => a.id === id)).filter(Boolean);
+}
+
+/** Keep Stage 1 ids only; does not mutate storage. */
+export function filterToStage1FocusAreaIds(ids) {
+  return [...new Set((ids || []).map(String))].filter((id) => isStage1FocusAreaId(id));
+}
+
 /**
  * Focus Area ids chosen at first setup. Empty array = never chosen.
+ * Returns the full stored selection (including non-Stage-1) so data is never dropped.
  * @returns {string[]}
  */
 export function getSelectedFocusAreaIds() {
@@ -98,6 +121,11 @@ export function getSelectedFocusAreaIds() {
   } catch (_) {
     return [];
   }
+}
+
+/** Selected ids visible in Stage 1 UI / Feed (storage unchanged). */
+export function getVisibleFocusAreaIds() {
+  return filterToStage1FocusAreaIds(getSelectedFocusAreaIds());
 }
 
 /**

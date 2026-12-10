@@ -5,11 +5,12 @@
 // Health forms (blood type, allergies, fitness devices) stay in Profile, not here.
 
 import {
-  STARTER_FOCUS_AREAS,
+  getStage1FocusAreas,
   FOCUS_AREAS_MIN,
   FOCUS_AREAS_MAX,
   saveSelectedFocusAreaIds,
   getSelectedFocusAreaIds,
+  getVisibleFocusAreaIds,
   getFocusAreaById,
 } from '../human-os/focus-areas.js';
 import { focusAreaGlyphHtml, focusAreaStyleVars } from '../human-os/focus-area-visuals.js';
@@ -188,7 +189,8 @@ async function finishOnboarding(answers) {
 export function ensureOnboardingFocusAreasInFeed() {
   try {
     if (!isOnboardingComplete()) return [];
-    const created = deployOnboardingFocusAreas(getSelectedFocusAreaIds());
+    // Stage 1: only heal visible areas; leave stored non-Stage-1 ids untouched.
+    const created = deployOnboardingFocusAreas(getVisibleFocusAreaIds());
     if (created.length) refreshFeedAndProfile();
     else if (typeof window !== 'undefined' && typeof window.updateProfileUI === 'function') {
       window.updateProfileUI();
@@ -241,7 +243,7 @@ export function initSystemOnboarding() {
       `;
       footer = `<button type="button" class="btn btn-initialize profile-modal-save" data-os-ack-ai>I understand</button>`;
     } else if (step === STEP_FOCUS) {
-      const chips = STARTER_FOCUS_AREAS.map((area) => {
+      const chips = getStage1FocusAreas().map((area) => {
         const selected = answers.focusAreaIds.includes(area.id);
         return `
           <button type="button" class="btn system-onboarding-focus-chip${selected ? ' is-selected' : ''}" data-os-focus-area="${area.id}" aria-pressed="${selected}" style="${focusAreaStyleVars(area.id)}">
