@@ -3,7 +3,7 @@
  * PNGs are literal 390px wide (deviceScaleFactor=1).
  * Usage: OBRIUM_URL=http://127.0.0.1:50489 node scripts/verify-talk-greeting-checkpoint.mjs
  */
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { baseUrl } from './lib/base-url.mjs';
 import path from 'path';
 import { fileURLToPath } from 'url';

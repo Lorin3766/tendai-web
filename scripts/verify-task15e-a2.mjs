@@ -2,7 +2,7 @@
  * Task 15e-A2 — Services: › on tappable rows only; rows ≥48px.
  */
 import assert from 'assert';
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { baseUrl } from './lib/base-url.mjs';
 
 function relLuminance(rgb) {
@@ -77,19 +77,19 @@ for (const w of [390, 1280]) {
     });
   }, w < 900);
 
-  // SHOW_COMING_SOON_SERVICES = false: Labs row code kept but not rendered.
-  assert.equal(info.length, 2, `${w}: row count`);
+  // SHOW_COMING_SOON_SERVICES / SHOW_PROGRAMS_SERVICE = false: Labs + Programs kept in code but not rendered.
+  assert.equal(info.length, 1, `${w}: row count`);
   const labs = info.find((r) => r.name === 'Labs');
   const programs = info.find((r) => r.name === 'Programs');
   const focus = info.find((r) => r.name === 'Focus Areas');
   assert.equal(labs, undefined, `${w}: Labs should be hidden`);
-  assert.ok(programs && !programs.soon && programs.hasChevron && programs.chevron === '›', `${w}: Programs chevron`);
+  assert.equal(programs, undefined, `${w}: Programs should be hidden`);
   assert.ok(focus && !focus.soon && focus.hasChevron && focus.chevron === '›', `${w}: Focus Areas chevron`);
   for (const r of info) {
     assert.ok(r.h >= 48, `${w}: ${r.name} height ${r.h}`);
     assert.ok(r.borderPx >= 0.5 && r.borderPx <= 1.5, `${w}: ${r.name} border`);
   }
-  const ratio = contrast(programs.chevronColor, programs.rowBg);
+  const ratio = contrast(focus.chevronColor, focus.rowBg);
   assert.ok(ratio >= 4.5, `${w}: chevron contrast ${ratio.toFixed(2)}`);
   console.log(`15e-A2 ${w}:`, info.map((r) => `${r.name}${r.hasChevron ? '›' : ''} ${r.h}px`).join(' | '), `contrast=${ratio.toFixed(2)}`);
   await context.close();

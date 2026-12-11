@@ -2,7 +2,7 @@
  * Task 15e-A4 — Talk "+" quick actions: 3 items, a11y, local-only, fits 360.
  */
 import assert from 'assert';
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { baseUrl } from './lib/base-url.mjs';
 
 const browser = await chromium.launch({ headless: true });

@@ -2,7 +2,7 @@
  * Task 14c follow-up — heights, intro key wipe, honest offline on non-localhost.
  */
 import assert from 'assert';
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { baseUrl } from './lib/base-url.mjs';
 import { LOCAL_STORAGE_INVENTORY } from '../mobile-app/js/core/local-storage-inventory.js';
 

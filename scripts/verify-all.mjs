@@ -46,23 +46,37 @@ function runOne(file) {
     child.stderr.on('data', (d) => {
       err += d.toString();
     });
+    let timedOut = false;
     const timer = setTimeout(() => {
-      child.kill('SIGTERM');
+      timedOut = true;
+      try {
+        child.kill('SIGTERM');
+      } catch (_) {}
+      // Windows: SIGTERM often leaves Playwright/Chromium orphans — force the tree.
+      if (process.platform === 'win32' && child.pid) {
+        try {
+          spawn('taskkill', ['/pid', String(child.pid), '/T', '/F'], {
+            stdio: 'ignore',
+            windowsHide: true,
+          });
+        } catch (_) {}
+      }
     }, 180000);
     child.on('close', (code) => {
       clearTimeout(timer);
       const ms = Date.now() - started;
-      if (code === 0) {
+      if (code === 0 && !timedOut) {
         resolve({ file, status: 'PASS', ms, error: '' });
         return;
       }
       const blob = `${err}\n${out}`;
-      const line =
-        blob
-          .split(/\r?\n/)
-          .map((l) => l.trim())
-          .find((l) => /Error|AssertionError|fail|FAIL|ENOENT|TypeError/i.test(l)) ||
-        `exit ${code}`;
+      const line = timedOut
+        ? `timeout after ${ms}ms`
+        : blob
+            .split(/\r?\n/)
+            .map((l) => l.trim())
+            .find((l) => /Error|AssertionError|fail|FAIL|ENOENT|TypeError/i.test(l)) ||
+          `exit ${code}`;
       resolve({ file, status: 'FAIL', ms, error: line.slice(0, 200) });
     });
   });

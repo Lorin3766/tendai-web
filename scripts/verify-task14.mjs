@@ -6,7 +6,7 @@ import assert from 'assert';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { baseUrl } from './lib/base-url.mjs';
 import {
   AREA_SURFACE,

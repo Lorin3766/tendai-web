@@ -3,7 +3,7 @@
  * Sidebar header (desktop) and profile screen header (mobile), with and without a name.
  */
 import assert from 'assert';
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { ALL_WIDTHS, openPage } from './lib/page15f.mjs';
 
 function parse(c) {

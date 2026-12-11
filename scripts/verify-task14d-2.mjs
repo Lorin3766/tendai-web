@@ -2,7 +2,7 @@
  * Task 14d-2 — every scale/choice field renders ALL options at 360 px (no slice).
  */
 import assert from 'assert';
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { baseUrl } from './lib/base-url.mjs';
 import {
   getClarifyTapOptions,

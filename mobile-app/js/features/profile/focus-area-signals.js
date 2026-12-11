@@ -6,8 +6,9 @@ import {
   isDeclinedProfileValue,
   isProfileFieldAskable,
   isSectionFieldAnswered,
+  isStage1TalkField,
 } from './profile-schema.js';
-import { getFocusAreaById, getSelectedFocusAreaIds } from '../human-os/focus-areas.js';
+import { getFocusAreaById, getVisibleFocusAreaIds } from '../human-os/focus-areas.js';
 import { sleepDurationDisplay } from './sleep-duration.js';
 
 /**
@@ -121,30 +122,47 @@ export function calibrationOpensSettings(areaId) {
  * Location signals are skipped (Settings city), same as Talk askability.
  * @returns {{ section: string, field: string, echo: string, focusArea: string } | null}
  */
+/** Stage 1 askable signals for an area (visible catalog ∩ Talk allowlist). */
+function stage1AskSignalsFor(areaId) {
+  return signalsFor(areaId).filter(
+    (signal) =>
+      signal &&
+      signal.section !== 'location' &&
+      isStage1TalkField(signal.section, signal.field) &&
+      isProfileFieldAskable(signal.section, signal.field),
+  );
+}
+
 export function nextUnansweredSignalForArea(profile, areaId) {
   if (!areaId) return null;
-  for (const signal of signalsFor(areaId)) {
-    if (signal.section === 'location') continue;
-    if (!isProfileFieldAskable(signal.section, signal.field)) continue;
+  for (const signal of stage1AskSignalsFor(areaId)) {
     if (!isSignalAnswered(profile, signal)) return { ...signal, focusArea: areaId };
   }
   return null;
 }
 
+/**
+ * First unanswered Stage 1 signal across visible Focus Areas only.
+ * Stored non-Stage-1 areas (e.g. longevity → supplements) are ignored for asks.
+ */
 export function nextFocusAreaSignal(profile) {
   let ids = [];
   try {
-    ids = getSelectedFocusAreaIds();
+    ids = getVisibleFocusAreaIds();
   } catch (_) {
     ids = [];
   }
   if (!ids.length) return null;
-  const incomplete = ids.some((id) => signalProgress(profile, id).n < 1 && signalsFor(id).some((s) => s.section !== 'location'));
+  const incomplete = ids.some((id) => {
+    const sigs = stage1AskSignalsFor(id);
+    return sigs.length > 0 && sigs.every((s) => !isSignalKnown(profile, s));
+  });
   if (!incomplete) return null;
   for (const id of ids) {
-    if (signalProgress(profile, id).n >= 1) continue;
-    for (const signal of signalsFor(id)) {
-      if (signal.section === 'location') continue;
+    const sigs = stage1AskSignalsFor(id);
+    if (!sigs.length) continue;
+    if (sigs.some((s) => isSignalKnown(profile, s))) continue;
+    for (const signal of sigs) {
       if (!isSignalAnswered(profile, signal)) return { ...signal, focusArea: id };
     }
   }

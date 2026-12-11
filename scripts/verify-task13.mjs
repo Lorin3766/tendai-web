@@ -6,7 +6,7 @@ import assert from 'assert';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { baseUrl } from './lib/base-url.mjs';
 import { BANNED_USER_VOCAB, findBannedVocab } from '../mobile-app/js/features/talk/talk-payoff.js';
 import { deriveStatusPillLabel } from '../mobile-app/js/features/feed/universal-agent-card.js';

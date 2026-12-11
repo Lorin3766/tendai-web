@@ -5,7 +5,7 @@
  * Intentional Stage 1 update: answers are physicalActivity → stress → anxiety
  * (not sex → gender → age). After continue, next is lifestyle.eatingPattern.
  */
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { baseUrl } from './lib/base-url.mjs';
 import path from 'path';
 import { fileURLToPath } from 'url';

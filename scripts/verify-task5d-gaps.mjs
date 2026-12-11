@@ -6,7 +6,7 @@
  *  4. Privacy policy "Your Rights" names where each thing is cleared
  * Usage: OBRIUM_URL=http://127.0.0.1:50490 node scripts/verify-task5d-gaps.mjs
  */
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { baseUrl } from './lib/base-url.mjs';
 
 const base = baseUrl;

@@ -2,7 +2,7 @@
  * Task 9.2 item 1: daily check-in stores a field only after that control is touched.
  * Usage: OBRIUM_URL=http://127.0.0.1:50490 node scripts/verify-task9-2-checkin.mjs
  */
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { baseUrl } from './lib/base-url.mjs';
 
 const base = baseUrl;

@@ -5,7 +5,7 @@
  *  - both back ON (no reload) -> B and C return
  * Usage: OBRIUM_URL=http://127.0.0.1:50490 node scripts/verify-task5a-auto-toggles.mjs
  */
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { baseUrl } from './lib/base-url.mjs';
 import path from 'path';
 import { fileURLToPath } from 'url';

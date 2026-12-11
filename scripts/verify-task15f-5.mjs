@@ -5,7 +5,7 @@
  * no row text is clipped.
  */
 import assert from 'assert';
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { ALL_WIDTHS, findClipped, openPage } from './lib/page15f.mjs';
 
 const FG_MUTED = 'rgb(201, 194, 184)';

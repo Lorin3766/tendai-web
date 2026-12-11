@@ -5,7 +5,7 @@ import assert from 'assert';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { baseUrl } from './lib/base-url.mjs';
 import { countKnownProfileFacts, BANNED_USER_VOCAB } from '../mobile-app/js/features/talk/talk-payoff.js';
 import { isDeclinedProfileValue } from '../mobile-app/js/features/profile/profile-schema.js';

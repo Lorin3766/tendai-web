@@ -2,7 +2,7 @@
  * Task 14d-4 — short payoff; filled+next-ask ≤ ~220 px at 390.
  */
 import assert from 'assert';
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { baseUrl } from './lib/base-url.mjs';
 import { assembleTalkPayoff } from '../mobile-app/js/features/talk/talk-payoff.js';
 import { nextCardQuestion } from '../mobile-app/js/features/feed/card-tap-answer.js';

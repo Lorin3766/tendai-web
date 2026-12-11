@@ -2,7 +2,7 @@
  * Task 14d-3 — declined answers are stored but are not knowledge.
  */
 import assert from 'assert';
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { baseUrl } from './lib/base-url.mjs';
 import { assembleTalkPayoff } from '../mobile-app/js/features/talk/talk-payoff.js';
 import {

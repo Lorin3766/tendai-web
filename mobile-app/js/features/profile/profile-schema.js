@@ -408,7 +408,8 @@ export function getNextProfileQuestion(profileData) {
   const profile = profileData && typeof profileData === 'object' ? profileData : {};
 
   const priority = nextFocusAreaSignal(profile);
-  if (priority) {
+  // Defensive: priority path must stay inside Stage 1 Talk allowlist.
+  if (priority && isStage1TalkField(priority.section, priority.field)) {
     const section = PROFILE_QUESTION_CATALOG.find((s) => s.key === priority.section);
     const field = section?.fields.find((f) => f.key === priority.field);
     if (field) {

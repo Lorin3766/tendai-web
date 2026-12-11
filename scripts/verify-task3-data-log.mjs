@@ -4,7 +4,7 @@
  *  - each produces a log entry with accurate categories; payload no longer carries the full ledger or Feed snippets.
  * Usage: OBRIUM_URL=http://127.0.0.1:50490 node scripts/verify-task3-data-log.mjs
  */
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { baseUrl } from './lib/base-url.mjs';
 import path from 'path';
 import { fileURLToPath } from 'url';

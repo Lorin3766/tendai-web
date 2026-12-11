@@ -6,7 +6,7 @@
  * Widths 360/390/412/1280/1440/1920, browser and standalone.
  */
 import assert from 'assert';
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { ALL_WIDTHS } from './lib/page15f.mjs';
 import { PAGE_HELPERS, TURQ, pool, walkStates } from './lib/states15g.mjs';
 

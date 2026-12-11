@@ -2,7 +2,7 @@
  * Combined Parts 2–5 flow at 390px. Fresh profile.
  * Usage: OBRIUM_URL=http://127.0.0.1:50489 node scripts/verify-talk-final-flow.mjs
  */
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { baseUrl } from './lib/base-url.mjs';
 import path from 'path';
 import { fileURLToPath } from 'url';

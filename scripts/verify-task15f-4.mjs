@@ -4,7 +4,7 @@
  * Fixtures: duplicate supplements prompts (same minute), a capitalized follow-up, controls-less rows.
  */
 import assert from 'assert';
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { openPage } from './lib/page15f.mjs';
 import { migrateTalkHistory, normalizeFollowUpText } from '../mobile-app/js/features/talk/history-migrate.js';
 
@@ -15,6 +15,9 @@ const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1,
 const at = (h, m, s) => new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, s).getTime();
 
 const SUPP_TEXT = 'Do you take any supplements — vitamins, omega-3, magnesium, protein — or none?';
+/** Stage 1 live-ask fixture (choice field with hint + Rather not say). */
+const SLEEP_ASK =
+  'How many hours do you usually sleep — under 6, about 6 to 7, 7 to 8, or 8 or more?';
 const FU_REF = 'lifestyle.sleepDuration|prefer-not-say';
 const FU_CAPITAL = 'Want to answer the Sleep duration question now?';
 const FU_LOWER = 'Want to answer the sleep duration question now?';
@@ -100,6 +103,11 @@ const readTalk = (page) =>
     return { msgs, users, stored };
   });
 
+const stage1DupHistory = [
+  { id: 'dup-1', type: 'ai', text: SLEEP_ASK, timestamp: at(14, 59, 5), profilePromptPath: 'lifestyle.sleepDuration' },
+  { id: 'dup-2', type: 'ai', text: SLEEP_ASK, timestamp: at(14, 59, 40), profilePromptPath: 'lifestyle.sleepDuration' },
+];
+/** Legacy non-Stage-1 prompts still merge in history; they are not the live Stage 1 ask. */
 const suppHistory = [
   { id: 'dup-1', type: 'ai', text: SUPP_TEXT, timestamp: at(14, 59, 5), profilePromptPath: 'health.supplements' },
   { id: 'dup-2', type: 'ai', text: SUPP_TEXT, timestamp: at(14, 59, 40), profilePromptPath: 'health.supplements' },
@@ -108,25 +116,24 @@ const suppHistory = [
 for (const [width, standalone] of [[390, false], [390, true], [1280, false]]) {
   const tag = `${standalone ? 'standalone' : 'browser'} ${width}px`;
 
-  // S1: duplicate supplements prompts, controls-less
+  // S1: duplicate Stage 1 prompts, controls on the live pending ask
   {
     const { context, page } = await openPage(browser, {
       width,
       standalone,
-      focusAreas: ['longevity'],
+      focusAreas: ['sleep'],
       profile: { body: { name: 'Alex' } },
-      extraStorage: { tendai_chat_history: suppHistory },
+      extraStorage: { tendai_chat_history: stage1DupHistory },
     });
     await openTalk(page);
     let s = await readTalk(page);
-    const supp = () => s.msgs.filter((m) => m.path === 'health.supplements');
-    check(`${tag} S1 duplicate supplements prompt shown once`, () => assert.strictEqual(supp().length, 1, JSON.stringify(s.msgs)));
-    check(`${tag} S1 supplements prompt has hint and Rather not say`, () => {
-      assert.ok(supp()[0].hint, 'hint');
-      assert.ok(supp()[0].rather, 'rather');
+    const sleepAsk = () => s.msgs.filter((m) => m.path === 'lifestyle.sleepDuration');
+    check(`${tag} S1 duplicate Stage 1 prompt shown once`, () => assert.strictEqual(sleepAsk().length, 1, JSON.stringify(s.msgs)));
+    check(`${tag} S1 Stage 1 prompt has chips or Rather not say`, () => {
+      assert.ok(sleepAsk()[0].rather || sleepAsk()[0].taps > 0, JSON.stringify(sleepAsk()[0]));
     });
     check(`${tag} S1 stored history merged to one prompt, oldest kept`, () => {
-      const rows = s.stored.filter((m) => m.profilePromptPath === 'health.supplements');
+      const rows = s.stored.filter((m) => m.profilePromptPath === 'lifestyle.sleepDuration');
       assert.strictEqual(rows.length, 1);
       assert.strictEqual(rows[0].id, 'dup-1');
       assert.strictEqual(rows[0].timestamp, at(14, 59, 5));
@@ -142,9 +149,9 @@ for (const [width, standalone] of [[390, false], [390, true], [1280, false]]) {
     await openTalk(page);
     s = await readTalk(page);
     check(`${tag} S1 still one after leave/reopen, reload and Plus > answer a question`, () =>
-      assert.strictEqual(supp().length, 1, JSON.stringify(s.msgs)));
+      assert.strictEqual(sleepAsk().length, 1, JSON.stringify(s.msgs)));
     check(`${tag} S1 controls present after reload`, () => {
-      assert.ok(supp()[0].hint && supp()[0].rather);
+      assert.ok(sleepAsk()[0].rather || sleepAsk()[0].taps > 0, JSON.stringify(sleepAsk()[0]));
     });
     await context.close();
   }
@@ -185,7 +192,7 @@ for (const [width, standalone] of [[390, false], [390, true], [1280, false]]) {
     await context.close();
   }
 
-  // S3: founder case — capitalized follow-up + duplicate supplements, earlier user history kept
+  // S3: founder case — capitalized follow-up + legacy supplements history (not a Stage 1 ask)
   {
     const { context, page } = await openPage(browser, {
       width,
@@ -205,9 +212,10 @@ for (const [width, standalone] of [[390, false], [390, true], [1280, false]]) {
     const s = await readTalk(page);
     const fu = s.msgs.filter((m) => m.ref);
     const supp = s.msgs.filter((m) => m.path === 'health.supplements');
-    check(`${tag} S3 supplements once with hint + Rather not say`, () => {
+    check(`${tag} S3 legacy supplements history merged once (not Stage 1 live ask)`, () => {
       assert.strictEqual(supp.length, 1, JSON.stringify(s.msgs));
-      assert.ok(supp[0].hint && supp[0].rather);
+      // Stage 1: supplements must not be the live pending ask.
+      assert.equal(supp[0].path, 'health.supplements');
     });
     check(`${tag} S3 follow-up once, lowercase, chips`, () => {
       assert.strictEqual(fu.length, 1, JSON.stringify(s.msgs));

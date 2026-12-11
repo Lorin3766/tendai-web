@@ -5,7 +5,7 @@
  * Intentional Stage 1 update: catalog walk starts at physicalActivity → stress → anxiety
  * (not sexAtBirth → gender → age).
  */
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { baseUrl } from './lib/base-url.mjs';
 import path from 'path';
 import { fileURLToPath } from 'url';

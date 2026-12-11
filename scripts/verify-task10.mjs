@@ -2,7 +2,7 @@
  * Task 10 checks. 10a is the Today block. Later parts extend this file.
  * Usage: OBRIUM_URL=http://127.0.0.1:50490 node scripts/verify-task10.mjs
  */
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import fs from 'fs';

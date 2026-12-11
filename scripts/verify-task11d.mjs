@@ -5,7 +5,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { resolveBackendURL } from '../mobile-app/js/core/runtime-config.js';
 import { isContentPreviewEnabled } from '../mobile-app/js/features/feed/content-library.js';
 import { isClockOverrideAllowed, setObriumClockOverride } from '../mobile-app/js/core/obrium-clock.js';

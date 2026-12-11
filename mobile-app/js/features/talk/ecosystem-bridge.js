@@ -55,6 +55,8 @@ const PLAN_TEMPLATES = {
  */
 export function startPlanGenerationFlow(talkComponent) {
   if (!talkComponent || !talkComponent.conversationArea) return;
+  // Duplicate guard: do not stack another set of strategy bars.
+  if (talkComponent.conversationArea.querySelector('.ecosystem-action-block')) return;
   const recovery = getRecoveryFromFeed();
   const name = getUserName();
   const greet = name ? `${name}, ` : '';

@@ -2,7 +2,7 @@
  * Verify Talk greeting fix: single proactive greeting, full question, no advice buttons.
  * Usage: OBRIUM_URL=http://127.0.0.1:50489 node scripts/verify-talk-greeting-fix.mjs
  */
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { baseUrl } from './lib/base-url.mjs';
 import path from 'path';
 import { fileURLToPath } from 'url';

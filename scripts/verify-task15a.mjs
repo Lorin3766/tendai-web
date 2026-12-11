@@ -1,7 +1,7 @@
 /**
  * Task 15a-3 — verified library shown in strict mode, sources on cards, Today rules.
  */
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';

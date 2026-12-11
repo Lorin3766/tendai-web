@@ -3,7 +3,7 @@
  * Measures at 360, 390, 412 and desktop; reports the smallest chip.
  */
 import assert from 'assert';
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { baseUrl } from './lib/base-url.mjs';
 
 async function seed(page) {

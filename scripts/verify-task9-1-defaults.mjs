@@ -2,7 +2,7 @@
  * Task 9.1 item 1: a lifestyle-modal save must not store an untouched slider default.
  * Usage: OBRIUM_URL=http://127.0.0.1:50490 node scripts/verify-task9-1-defaults.mjs
  */
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { baseUrl } from './lib/base-url.mjs';
 
 const browser = await chromium.launch({ headless: true });

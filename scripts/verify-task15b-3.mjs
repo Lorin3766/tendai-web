@@ -2,7 +2,7 @@
  * Task 15b-3 — real-app library checklist at 390 px (+ layout at 360/412).
  * Screenshots: mobile-app/_audit/accent-review/task15b-*.png
  */
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';

@@ -2,7 +2,7 @@
  * Task 14d-1 / 15c-1 — pinned + Add Focus pill above tab bar (no strip chrome).
  */
 import assert from 'assert';
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { baseUrl } from './lib/base-url.mjs';
 
 async function bootFeed(page) {

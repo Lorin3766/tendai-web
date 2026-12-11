@@ -6,7 +6,7 @@
  * Third-party responses are stubbed so the test never hits the real services.
  * Usage: OBRIUM_URL=http://127.0.0.1:50490 node scripts/verify-task7a-consent-gate.mjs
  */
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { baseUrl } from './lib/base-url.mjs';
 
 const base = baseUrl;

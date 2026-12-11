@@ -4,7 +4,7 @@
  * No glow or gradient. Bottom bar: gold icon + label, no filled background.
  */
 import assert from 'assert';
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { ALL_WIDTHS, openPage } from './lib/page15f.mjs';
 
 const parse = (c) => {

@@ -6,7 +6,7 @@
  *  - the check's prompt asks for non-alarming, non-diagnostic wording
  * Usage: OBRIUM_URL=http://127.0.0.1:50490 node scripts/verify-task6c-health-warning.mjs
  */
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { baseUrl } from './lib/base-url.mjs';
 import path from 'path';
 import { fileURLToPath } from 'url';

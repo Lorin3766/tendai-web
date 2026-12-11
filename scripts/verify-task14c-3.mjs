@@ -4,7 +4,7 @@
  * still classified statically; Feed UI proves Stage 1 hide + choice chips on sleep.
  */
 import assert from 'assert';
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { baseUrl } from './lib/base-url.mjs';
 import { FOCUS_AREA_SIGNALS } from '../mobile-app/js/features/profile/focus-area-signals.js';
 import { getProfileFieldSpec } from '../mobile-app/js/features/talk/profile-answer-parser.js';

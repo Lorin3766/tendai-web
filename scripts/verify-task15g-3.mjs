@@ -9,7 +9,7 @@
  */
 import assert from 'assert';
 import { PNG } from 'pngjs';
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { GOLD, PAGE_HELPERS, TURQ, walkStates } from './lib/states15g.mjs';
 
 const LIMIT = { turquoise: 3, gold: 10 };

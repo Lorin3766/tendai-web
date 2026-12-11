@@ -4,7 +4,7 @@
  *
  * Intentional Stage 1 update: Talk completion is allowlist-complete (not goals.wantFromTendAI).
  */
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { baseUrl } from './lib/base-url.mjs';
 import path from 'path';
 import { fileURLToPath } from 'url';

@@ -2,7 +2,7 @@
  * Task 15e-A3 — Talk follow-up chips, lowercase label, multi hint, history scrub.
  */
 import assert from 'assert';
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { baseUrl } from './lib/base-url.mjs';
 import {
   buildProfileFollowUp,

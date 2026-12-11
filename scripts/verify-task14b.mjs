@@ -5,7 +5,7 @@ import assert from 'assert';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { baseUrl } from './lib/base-url.mjs';
 import { feedGreetingFor } from '../mobile-app/js/features/feed/today-block.js';
 

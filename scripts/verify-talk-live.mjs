@@ -2,7 +2,7 @@
  * One-shot: load Talk, clear sticky offline, send a specific message, print reply + LOCAL badge.
  * Usage: OBRIUM_URL=http://127.0.0.1:50489 node scripts/verify-talk-live.mjs
  */
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { baseUrl } from './lib/base-url.mjs';
 
 const base = baseUrl;

@@ -5,12 +5,12 @@
  *  2. After lean 3-step onboarding (Welcome → AI consent → Focus Areas), Talk asks the
  *     same field the sidebar "Next step" names (getNextProfileQuestion).
  *  3. Profile saves move both Talk resolver and sidebar to the next field.
- * Usage: OBRIUM_URL=http://127.0.0.1:5500 node scripts/verify-onboarding-sync-fixes.mjs
+ * Usage: OBRIUM_URL=http://127.0.0.1:5501 node scripts/verify-onboarding-sync-fixes.mjs
  */
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { baseUrl } from './lib/base-url.mjs';
+import { baseUrl, neutralizeLiveReload } from './lib/base-url.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const outDir = path.join(__dirname, '..', 'mobile-app', '_audit', 'accent-review');
@@ -37,8 +37,11 @@ async function newPage(seed) {
     deviceScaleFactor: 1,
     isMobile: true,
     hasTouch: true,
+    // AGENTS.md: npm run serve only. Block SW + neutralize Live Server reload injection.
+    serviceWorkers: 'block',
   });
   const page = await context.newPage();
+  await neutralizeLiveReload(page);
   await page.route('**/api/**', (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }),
   );
@@ -132,12 +135,10 @@ const lastBotText = (page) =>
   if (!/how many hours do you usually sleep/i.test(talkText)) {
     fail('Talk is not asking the sleep-duration question');
   }
-  await page.screenshot({
-    path: path.join(outDir, 'sync-fix-fresh-talk-390.png'),
-    clip: { x: 0, y: 0, width: VW, height: VH },
-  });
 
   // A profile save (as Talk does after an answer) moves both to the next field.
+  // Screenshot is deferred until after this check: Live Server watches mobile-app/_audit
+  // and would reload the page mid-assertion if we wrote the PNG first.
   await page.evaluate(async () => {
     const { profileState } = await import('/js/state.js');
     const p = profileState.get();
@@ -177,6 +178,11 @@ const lastBotText = (page) =>
   if (unsnoozed.mobile !== 'Add your physical activity') {
     fail(`sidebar did not return to the profile question after snooze cleared: ${unsnoozed.mobile}`);
   }
+
+  await page.screenshot({
+    path: path.join(outDir, 'sync-fix-fresh-talk-390.png'),
+    clip: { x: 0, y: 0, width: VW, height: VH },
+  });
 
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(2500);

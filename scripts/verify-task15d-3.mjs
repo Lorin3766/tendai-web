@@ -5,7 +5,7 @@ import assert from 'assert';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { baseUrl } from './lib/base-url.mjs';
 import { BANNED_USER_VOCAB } from '../mobile-app/js/features/talk/talk-payoff.js';
 
@@ -86,11 +86,11 @@ async function check(vp) {
   }, vp.mobile);
 
   assert.equal(info.hasOnlineDoctor, false, `${vp.w}: Online doctor still visible`);
-  // SHOW_COMING_SOON_SERVICES = false: Labs / Coming soon row kept in code but not shown.
+  // SHOW_COMING_SOON_SERVICES / SHOW_PROGRAMS_SERVICE = false: rows kept in code but not shown.
   assert.equal(info.names.includes('Labs'), false, `${vp.w}: Labs should be hidden`);
-  assert.ok(info.names.includes('Programs'), `${vp.w}: Programs missing`);
+  assert.equal(info.names.includes('Programs'), false, `${vp.w}: Programs should be hidden`);
   assert.ok(info.names.includes('Focus Areas'), `${vp.w}: Focus Areas missing`);
-  assert.equal(info.rowCount, 2, `${vp.w}: expected 2 rows, got ${info.rowCount}`);
+  assert.equal(info.rowCount, 1, `${vp.w}: expected 1 row, got ${info.rowCount}`);
   for (const b of info.borders) {
     assert.ok(b.borderPx >= 0.5 && b.borderPx <= 1.5, `${vp.w}: ${b.name} border ${b.borderPx}`);
   }

@@ -986,7 +986,7 @@
       "id": "act-sleep-screens",
       "kind": "action",
       "focusArea": "sleep",
-      "text": "Tonight, try putting screens away 30 minutes before bed.",
+      "text": "Try putting screens away 30 minutes before bed tonight.",
       "sourceLabel": "AASM Sleep Education (Aug 2020); NIGMS Circadian Rhythms (reviewed Sept 2023)",
       "sourceVerified": true,
       "evidenceLevel": "observational",

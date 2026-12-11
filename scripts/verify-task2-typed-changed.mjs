@@ -2,7 +2,7 @@
  * Task 2 — typed reply after "Something changed" must hit applyProfileTalkAnswer.
  */
 import assert from 'assert';
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { baseUrl } from './lib/base-url.mjs';
 
 const browser = await chromium.launch({ headless: true });

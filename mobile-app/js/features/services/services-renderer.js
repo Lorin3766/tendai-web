@@ -8,6 +8,9 @@ import { openUltimateAgentCreatorModalAfterPurge } from '../human-os/ultimate-ag
 /** When false, hide "Labs / Coming soon" (and any other soon rows). Keep the row code. */
 const SHOW_COMING_SOON_SERVICES = false;
 
+/** When false, hide the Programs row. Keep the row code and plan-flow handler. */
+const SHOW_PROGRAMS_SERVICE = false;
+
 /**
  * Flat list: one 1px border per row. No nested card / chevron.
  * Labs → Coming soon (lab booking / partner flows are not live).
@@ -51,12 +54,14 @@ function fillServicesList(listEl) {
   if (SHOW_COMING_SOON_SERVICES) {
     listEl.appendChild(buildFlatRow({ name: 'Labs', soon: true }));
   }
-  listEl.appendChild(
-    buildFlatRow({
-      name: 'Programs',
-      attrs: { 'data-service': 'mini-program', 'data-program-id': 'create-my-plan' },
-    }),
-  );
+  if (SHOW_PROGRAMS_SERVICE) {
+    listEl.appendChild(
+      buildFlatRow({
+        name: 'Programs',
+        attrs: { 'data-service': 'mini-program', 'data-program-id': 'create-my-plan' },
+      }),
+    );
+  }
   listEl.appendChild(
     buildFlatRow({
       name: 'Focus Areas',

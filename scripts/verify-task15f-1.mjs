@@ -4,7 +4,7 @@
  * default name / long name, "Obrium knows N things" with N = 0, 1, 2 digits, 3 digits.
  */
 import assert from 'assert';
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { ALL_WIDTHS, openPage } from './lib/page15f.mjs';
 
 const LONG_NAME = 'Alexandra Maximilienne Montgomery-Smith';

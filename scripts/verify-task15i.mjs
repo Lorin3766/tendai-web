@@ -10,7 +10,7 @@
  *  - Pickers: the selected item's border, check and fill use that area's tone / fill.
  */
 import assert from 'assert';
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { baseUrl } from './lib/base-url.mjs';
 import { openPage } from './lib/page15f.mjs';
 import { PAGE_HELPERS, showFeed, showTalk } from './lib/states15g.mjs';

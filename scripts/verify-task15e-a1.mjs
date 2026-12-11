@@ -2,7 +2,7 @@
  * Task 15e-A1 — one "Your profile" title; silhouette avatar; no Guest/dash/◉.
  */
 import assert from 'assert';
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { baseUrl } from './lib/base-url.mjs';
 
 const browser = await chromium.launch({ headless: true });

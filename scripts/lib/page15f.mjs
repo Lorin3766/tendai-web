@@ -2,7 +2,7 @@
  * Shared page helper for Task 15f verifies and screenshots.
  * Widths: mobile 360/390/412, desktop 1280/1440/1920; browser or standalone.
  */
-import { baseUrl } from './base-url.mjs';
+import { baseUrl, neutralizeLiveReload } from './base-url.mjs';
 
 export const MOBILE_WIDTHS = [360, 390, 412];
 export const DESKTOP_WIDTHS = [1280, 1440, 1920];
@@ -33,6 +33,7 @@ export async function openPage(browser, opts = {}) {
     ...contextOptions,
   });
   const page = await context.newPage();
+  await neutralizeLiveReload(page);
   if (beforeGoto) await beforeGoto(page);
   await page.route('**/api/**', (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }),

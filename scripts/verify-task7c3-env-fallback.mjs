@@ -5,7 +5,7 @@
  *     bearer header and a real request to the override; legacy name warns exactly once.
  * Usage: OBRIUM_URL=http://127.0.0.1:50490 node scripts/verify-task7c3-env-fallback.mjs
  */
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { spawnSync } from 'child_process';
 import { baseUrl } from './lib/base-url.mjs';
 

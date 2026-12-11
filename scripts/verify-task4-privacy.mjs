@@ -7,7 +7,7 @@
  * Usage: OBRIUM_URL=http://127.0.0.1:50490 node scripts/verify-task4-privacy.mjs
  * Requires tendai-backend running on :3001 for the live 4d advice check.
  */
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { baseUrl } from './lib/base-url.mjs';
 import path from 'path';
 import { fileURLToPath } from 'url';

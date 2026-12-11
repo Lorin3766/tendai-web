@@ -2,7 +2,7 @@
  * Task 14d-5 — Talk Message field has one outline (no nested card border).
  */
 import assert from 'assert';
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { baseUrl } from './lib/base-url.mjs';
 
 async function probe(width) {

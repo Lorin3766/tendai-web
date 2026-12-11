@@ -3,7 +3,7 @@
  * Usage: OBRIUM_URL=http://127.0.0.1:5501 node scripts/verify-task3-stage1.mjs
  */
 import assert from 'assert';
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { baseUrl } from './lib/base-url.mjs';
 import {
   getNextProfileQuestion,

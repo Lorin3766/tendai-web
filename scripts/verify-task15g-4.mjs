@@ -9,7 +9,7 @@ import assert from 'assert';
 import { execSync } from 'child_process';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { ALL_WIDTHS, findClipped } from './lib/page15f.mjs';
 import { PAGE_HELPERS, pool, walkStates } from './lib/states15g.mjs';
 

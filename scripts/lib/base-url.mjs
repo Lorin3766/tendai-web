@@ -17,3 +17,49 @@ function resolveBaseUrl() {
 }
 
 export const baseUrl = resolveBaseUrl();
+
+/**
+ * AGENTS.md: use `npm run serve` only. If Live Server is still bound to 5501, it injects a
+ * WebSocket that reloads on any write under mobile-app/ (including audit screenshots).
+ * Call from page.addInitScript so tests keep a stable document.
+ */
+export function liveReloadNeutralizerSource() {
+  return `(() => {
+  try {
+    const Orig = window.WebSocket;
+    window.WebSocket = function (url, protocols) {
+      const href = String(url || '');
+      if (/\\/ws\\/?$/.test(href) || href.includes('/ws')) {
+        return {
+          readyState: 1,
+          bufferedAmount: 0,
+          extensions: '',
+          protocol: '',
+          url: href,
+          binaryType: 'blob',
+          close() {},
+          send() {},
+          addEventListener() {},
+          removeEventListener() {},
+          dispatchEvent() { return false; },
+          onopen: null,
+          onmessage: null,
+          onclose: null,
+          onerror: null,
+        };
+      }
+      return protocols !== undefined ? new Orig(url, protocols) : new Orig(url);
+    };
+    window.WebSocket.prototype = Orig.prototype;
+    window.WebSocket.CONNECTING = Orig.CONNECTING;
+    window.WebSocket.OPEN = Orig.OPEN;
+    window.WebSocket.CLOSING = Orig.CLOSING;
+    window.WebSocket.CLOSED = Orig.CLOSED;
+  } catch (_) {}
+})();`;
+}
+
+/** @param {import('playwright').Page} page */
+export async function neutralizeLiveReload(page) {
+  await page.addInitScript(liveReloadNeutralizerSource());
+}

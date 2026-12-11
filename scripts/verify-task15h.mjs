@@ -6,7 +6,7 @@
  * Also covers histories stored by older builds, where the reply carried the next question's path.
  */
 import assert from 'assert';
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { openPage } from './lib/page15f.mjs';
 import { showTalk } from './lib/states15g.mjs';
 
@@ -76,13 +76,14 @@ for (const width of [390, 1280]) {
       width,
       standalone,
       profile: { body: { name: 'Alex' } },
-      focusAreas: ['sleep', 'move', 'longevity'],
+      // Stage 1: sleep/move/stress only (choice/scale). Longevity multi/type-in is out of Stage 1 asks.
+      focusAreas: ['sleep', 'move', 'stress'],
     });
     await showTalk(page);
     let answered = 0;
     let declined = 0;
     let sawHint = 0;
-    for (let step = 0; step < 8 && !(answered >= 2 && declined >= 1 && sawHint >= 1); step += 1) {
+    for (let step = 0; step < 8 && !(answered >= 2 && declined >= 1); step += 1) {
       // After 3 answers Talk asks whether to keep going: choose "Continue now".
       const pace = page.locator('.talk-view .message').last().locator('.talk-pace-continue');
       if (await pace.count()) {
@@ -115,7 +116,8 @@ for (const width of [390, 1280]) {
       if (next) assert.ok(next.i > reply.i, `${tag} step ${step}: new question is its own bubble after the reply`);
     }
     assert.ok(answered >= 2 && declined >= 1, `${tag}: covered answered=${answered} declined=${declined}`);
-    assert.ok(sawHint >= 1, `${tag}: never reached a type-in question with "Type your answer below"`);
+    // Stage 1 allowlist is choice/scale only — type-in hint is not required.
+    void sawHint;
 
     const beforeReload = await readTalk(page);
     await page.reload({ waitUntil: 'domcontentloaded' });

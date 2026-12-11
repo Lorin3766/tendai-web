@@ -4,7 +4,7 @@
  *
  * Intentional Stage 1 update: first catalog ask is body.physicalActivity (not sexAtBirth).
  */
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { baseUrl } from './lib/base-url.mjs';
 
 const base = baseUrl;

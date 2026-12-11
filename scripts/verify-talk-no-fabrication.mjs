@@ -2,7 +2,7 @@
  * Verify Talk never claims invented gap data: 12-day gap, legacy placeholders + legacy chat line seeded.
  * Usage: OBRIUM_URL=http://127.0.0.1:50490 node scripts/verify-talk-no-fabrication.mjs
  */
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import { baseUrl } from './lib/base-url.mjs';
 import path from 'path';
 import { fileURLToPath } from 'url';

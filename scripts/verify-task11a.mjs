@@ -2,7 +2,7 @@
  * Task 11a: local day dates, missing stress, identity markers, legacy cleanup.
  * Usage: TZ=America/New_York OBRIUM_URL=http://127.0.0.1:50490 node scripts/verify-task11a.mjs
  */
-import { chromium } from 'playwright';
+import { chromium } from './lib/pw.mjs';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
