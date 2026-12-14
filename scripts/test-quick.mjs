@@ -16,6 +16,7 @@ const SCRIPTS = [
   'verify-task14b.mjs',
   'verify-task14d-1.mjs',
   'verify-task14c-render.mjs',
+  'verify-task-hide-focus.mjs',
 ];
 
 console.log(`[test:quick] base ${baseUrl}`);

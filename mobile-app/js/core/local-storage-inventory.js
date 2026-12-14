@@ -13,6 +13,7 @@ export const LOCAL_STORAGE_INVENTORY = [
   'tendai_quick_setup_v1',
   'tendai_ai_consent_v1',
   'tendai_focus_areas_v1',
+  'tendai_focus_areas_hidden_v1',
   'tendai_data_sent_log_v1',
   'tendai_followups_v1',
   'tendai_followup_muted_areas_v1',

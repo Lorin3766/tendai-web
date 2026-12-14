@@ -587,6 +587,9 @@ export function createUniversalAgentCard(props) {
               <span aria-hidden="true">...</span>
             </button>
             <div class="agent-card-menu" role="menu" hidden>
+              <button type="button" class="agent-card-menu__item" data-agent-menu="hide" role="menuitem">
+                <span class="agent-card-menu__text">Hide from Feed</span>
+              </button>
               <button type="button" class="agent-card-menu__item" data-agent-menu="status" role="menuitem">
                 <span class="agent-card-menu__text agent-card-menu__text--status">Pause focus area</span>
               </button>

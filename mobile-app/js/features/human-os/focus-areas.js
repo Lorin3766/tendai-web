@@ -9,6 +9,8 @@
 // so it is deferred. New code should read/write focus areas through this module.
 
 const FOCUS_AREAS_KEY = 'tendai_focus_areas_v1';
+/** Ids hidden from Feed / Talk asks; selection + facts stay. Cleared by Delete all local data. */
+const FOCUS_AREAS_HIDDEN_KEY = 'tendai_focus_areas_hidden_v1';
 
 export const FOCUS_AREAS_MIN = 1;
 export const FOCUS_AREAS_MAX = 3;
@@ -123,9 +125,82 @@ export function getSelectedFocusAreaIds() {
   }
 }
 
-/** Selected ids visible in Stage 1 UI / Feed (storage unchanged). */
+/**
+ * Focus Area ids the user hid from Feed (still in selection; facts kept).
+ * @returns {string[]}
+ */
+export function getHiddenFocusAreaIds() {
+  try {
+    const raw = localStorage.getItem(FOCUS_AREAS_HIDDEN_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const valid = new Set(STARTER_FOCUS_AREAS.map((a) => a.id));
+    return [...new Set(parsed.map(String).filter((id) => valid.has(id)))];
+  } catch (_) {
+    return [];
+  }
+}
+
+/**
+ * @param {string[]} ids
+ * @returns {string[]}
+ */
+export function saveHiddenFocusAreaIds(ids) {
+  try {
+    const valid = new Set(STARTER_FOCUS_AREAS.map((a) => a.id));
+    const clean = [...new Set((ids || []).map(String))].filter((id) => valid.has(id));
+    if (!clean.length) localStorage.removeItem(FOCUS_AREAS_HIDDEN_KEY);
+    else localStorage.setItem(FOCUS_AREAS_HIDDEN_KEY, JSON.stringify(clean));
+    return clean;
+  } catch (_) {
+    return [];
+  }
+}
+
+/** @param {string} id */
+export function isFocusAreaHidden(id) {
+  const want = String(id || '').trim().toLowerCase();
+  if (!want) return false;
+  return getHiddenFocusAreaIds().includes(want);
+}
+
+/**
+ * Hide from Feed / Talk asks. Does not change selection or delete facts.
+ * @param {string} id
+ * @returns {{ ok: true, hidden: string[] } | { ok: false, reason: 'last' | 'invalid' }}
+ */
+export function hideFocusAreaId(id) {
+  const want = String(id || '').trim().toLowerCase();
+  if (!want || !getFocusAreaById(want) || !isStage1FocusAreaId(want)) {
+    return { ok: false, reason: 'invalid' };
+  }
+  if (isFocusAreaHidden(want)) {
+    return { ok: true, hidden: getHiddenFocusAreaIds() };
+  }
+  const visible = getVisibleFocusAreaIds();
+  if (visible.includes(want) && visible.length <= 1) {
+    return { ok: false, reason: 'last' };
+  }
+  const next = [...new Set([...getHiddenFocusAreaIds(), want])];
+  return { ok: true, hidden: saveHiddenFocusAreaIds(next) };
+}
+
+/**
+ * Restore a hidden Focus Area to Feed (facts/answers unchanged).
+ * @param {string} id
+ * @returns {string[]} remaining hidden ids
+ */
+export function unhideFocusAreaId(id) {
+  const want = String(id || '').trim().toLowerCase();
+  if (!want) return getHiddenFocusAreaIds();
+  return saveHiddenFocusAreaIds(getHiddenFocusAreaIds().filter((x) => x !== want));
+}
+
+/** Selected Stage 1 ids not currently hidden — Feed / Talk asks / Next step. */
 export function getVisibleFocusAreaIds() {
-  return filterToStage1FocusAreaIds(getSelectedFocusAreaIds());
+  const hidden = new Set(getHiddenFocusAreaIds());
+  return filterToStage1FocusAreaIds(getSelectedFocusAreaIds()).filter((id) => !hidden.has(id));
 }
 
 /**

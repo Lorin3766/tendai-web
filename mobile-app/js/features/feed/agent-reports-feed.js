@@ -41,6 +41,9 @@ import {
   getBehaviorModeUserLabel,
   getVisibleFocusAreaIds,
   isStage1FocusAreaId,
+  isFocusAreaHidden,
+  hideFocusAreaId,
+  unhideFocusAreaId,
 } from '../human-os/focus-areas.js';
 import { tickModularAgents } from '../human-os/modular-agents-runtime.js';
 import { addMessage } from '../storage/message-queue.js';
@@ -570,14 +573,78 @@ function focusAreaIdForFeedRow(row) {
   return byName ? byName.id : '';
 }
 
-/** Stage 1 Feed: hide non-Stage-1 cards; leave stored agents/ledger untouched. */
+/** Stage 1 Feed: hide non-Stage-1 and user-hidden cards; leave stored agents/ledger untouched. */
 function filterStage1FeedRows(rows) {
   return (Array.isArray(rows) ? rows : []).filter((row) => {
     const id = focusAreaIdForFeedRow(row);
-    if (id) return isStage1FocusAreaId(id);
+    if (id) return isStage1FocusAreaId(id) && !isFocusAreaHidden(id);
     // Modular / non-catalog cards (e.g. weather blueprint) stay visible.
     return true;
   });
+}
+
+const HIDE_TOAST_MS = 6000;
+const LAST_VISIBLE_MSG = 'Keep at least one focus area on your Feed.';
+
+/** Toast: "Hidden · Undo" (~6s). */
+function showHideFocusAreaToast(areaId, areaName) {
+  const prev = document.getElementById('obrium-hide-focus-toast');
+  if (prev) prev.remove();
+  const el = document.createElement('div');
+  el.id = 'obrium-hide-focus-toast';
+  el.className = 'feed-hide-toast';
+  el.setAttribute('role', 'status');
+  const label = document.createElement('span');
+  label.className = 'feed-hide-toast__label';
+  label.textContent = 'Hidden';
+  const sep = document.createElement('span');
+  sep.className = 'feed-hide-toast__sep';
+  sep.setAttribute('aria-hidden', 'true');
+  sep.textContent = '·';
+  const undo = document.createElement('button');
+  undo.type = 'button';
+  undo.className = 'feed-hide-toast__undo';
+  undo.textContent = 'Undo';
+  undo.setAttribute('aria-label', `Undo hide ${areaName || areaId}`);
+  el.appendChild(label);
+  el.appendChild(sep);
+  el.appendChild(undo);
+  document.body.appendChild(el);
+  requestAnimationFrame(() => el.classList.add('is-visible'));
+
+  let closed = false;
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    el.classList.remove('is-visible');
+    setTimeout(() => el.remove(), 200);
+  };
+  const timer = setTimeout(close, HIDE_TOAST_MS);
+  undo.addEventListener('click', (e) => {
+    e.preventDefault();
+    clearTimeout(timer);
+    unhideFocusAreaId(areaId);
+    close();
+    renderAgentReportsSection();
+    if (typeof window.updateNextStepDisplay === 'function') window.updateNextStepDisplay();
+    if (typeof window.renderServices === 'function') window.renderServices();
+  });
+}
+
+function showFeedBriefMessage(text) {
+  const prev = document.getElementById('obrium-hide-focus-toast');
+  if (prev) prev.remove();
+  const el = document.createElement('div');
+  el.id = 'obrium-hide-focus-toast';
+  el.className = 'feed-hide-toast';
+  el.setAttribute('role', 'status');
+  el.textContent = text;
+  document.body.appendChild(el);
+  requestAnimationFrame(() => el.classList.add('is-visible'));
+  setTimeout(() => {
+    el.classList.remove('is-visible');
+    setTimeout(() => el.remove(), 200);
+  }, HIDE_TOAST_MS);
 }
 
 function sortFeedRows(rows) {
@@ -1371,6 +1438,27 @@ function bindAgentCardControlMenu(cardEl, agent) {
   });
 
   menu.addEventListener('click', (e) => e.stopPropagation());
+
+  menu.querySelector('[data-agent-menu="hide"]')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    closeAnyOpenAgentCardMenu();
+    const areaId =
+      cardEl.getAttribute('data-focus-area-id') ||
+      focusAreaIdForFeedRow({ agent }) ||
+      getFocusAreaByName(agent)?.id ||
+      '';
+    const area = getFocusAreaById(areaId);
+    const result = hideFocusAreaId(areaId);
+    if (!result.ok) {
+      if (result.reason === 'last') showFeedBriefMessage(LAST_VISIBLE_MSG);
+      return;
+    }
+    renderAgentReportsSection();
+    updateSystemIntegrityDots();
+    if (typeof window.updateNextStepDisplay === 'function') window.updateNextStepDisplay();
+    if (typeof window.renderServices === 'function') window.renderServices();
+    showHideFocusAreaToast(areaId, area?.name || agent);
+  });
 
   menu.querySelector('[data-agent-menu="delete"]')?.addEventListener('click', (e) => {
     e.preventDefault();

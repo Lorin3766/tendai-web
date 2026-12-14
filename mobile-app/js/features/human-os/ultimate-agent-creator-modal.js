@@ -16,6 +16,9 @@ import { tickModularAgents } from './modular-agents-runtime.js';
 import {
   getStage1FocusAreas,
   getSelectedFocusAreaIds,
+  getHiddenFocusAreaIds,
+  isFocusAreaHidden,
+  unhideFocusAreaId,
   getBehaviorModeUserLabel,
 } from './focus-areas.js';
 import { focusAreaGlyphHtml, focusAreaStyleVars } from './focus-area-visuals.js';
@@ -695,14 +698,51 @@ export function openUltimateAgentCreatorModalAfterPurge(onDone) {
   ];
 
   /**
-   * Focus Areas still available to add in Phase 00 (one active module per area).
-   * The user's first-setup picks (getSelectedFocusAreaIds) sort first.
+   * Focus Areas still available to add in Phase 00 (one active module per area),
+   * plus hidden areas (label + restore on tap). First-setup picks sort first.
+   * @returns {Array<{ area: object, hidden: boolean }>}
    */
-  function getAvailableFocusAreas() {
+  function getFocusAreaPickerEntries() {
     const preferred = new Set(getSelectedFocusAreaIds());
-    return sectors
-      .filter((s) => !findUserAgentByFocusAreaId(s.id))
-      .sort((a, b) => Number(preferred.has(b.id)) - Number(preferred.has(a.id)));
+    const hiddenIds = new Set(getHiddenFocusAreaIds());
+    const entries = [];
+    for (const area of sectors) {
+      if (hiddenIds.has(area.id)) {
+        entries.push({ area, hidden: true });
+        continue;
+      }
+      if (findUserAgentByFocusAreaId(area.id)) continue;
+      entries.push({ area, hidden: false });
+    }
+    return entries.sort((a, b) => {
+      if (a.hidden !== b.hidden) return a.hidden ? 1 : -1;
+      return Number(preferred.has(b.area.id)) - Number(preferred.has(a.area.id));
+    });
+  }
+
+  function getAvailableFocusAreas() {
+    return getFocusAreaPickerEntries()
+      .filter((e) => !e.hidden)
+      .map((e) => e.area);
+  }
+
+  function restoreHiddenFocusArea(areaId) {
+    unhideFocusAreaId(areaId);
+    try {
+      if (typeof window.renderAgentReportsSection === 'function') {
+        window.renderAgentReportsSection();
+      }
+      if (typeof window.updateNextStepDisplay === 'function') {
+        window.updateNextStepDisplay();
+      }
+      if (typeof window.renderServices === 'function') window.renderServices();
+    } catch (_) {}
+    if (typeof onDone === 'function') {
+      try {
+        onDone();
+      } catch (_) {}
+    }
+    dismissWizard();
   }
 
   const state = {
@@ -851,27 +891,31 @@ export function openUltimateAgentCreatorModalAfterPurge(onDone) {
   }
 
   function renderFocusAreaStep() {
-    const available = getAvailableFocusAreas();
-    if (!available.length) {
+    const entries = getFocusAreaPickerEntries();
+    if (!entries.length) {
       return `
-        <p class="deploy-instruction">All ${sectors.length} Focus Areas are already active. Remove one from the sidebar to redeploy it.</p>
+        <p class="deploy-instruction">All ${sectors.length} Focus Areas are already on your Feed.</p>
       `;
     }
-    const tiles = available
-      .map((area) => {
-        const selected = state.selectedSectorIds.has(area.id);
+    const tiles = entries
+      .map(({ area, hidden }) => {
+        const selected = !hidden && state.selectedSectorIds.has(area.id);
+        const hiddenLabel = hidden
+          ? `<span class="deploy-tile-hidden-label">Hidden</span>`
+          : '';
         return `
           <button
             type="button"
-            class="deploy-tile${selected ? ' is-selected' : ''}"
+            class="deploy-tile${selected ? ' is-selected' : ''}${hidden ? ' deploy-tile--hidden' : ''}"
             data-focus-area-id="${esc(area.id)}"
+            ${hidden ? 'data-focus-area-restore="1"' : ''}
             style="${focusAreaStyleVars(area.id)}"
           >
             <span class="deploy-tile-check" aria-hidden="true">${selected ? '✓' : ''}</span>
             ${focusAreaGlyphHtml(area.id, 'deploy-tile-glyph')}
             <span class="deploy-tile-body">
-              <span class="deploy-tile-title">${esc(area.name)}</span>
-              <span class="deploy-tile-desc">${esc(area.desc)}</span>
+              <span class="deploy-tile-title">${esc(area.name)}${hiddenLabel}</span>
+              <span class="deploy-tile-desc">${esc(hidden ? 'Tap to bring this back to your Feed.' : area.desc)}</span>
             </span>
           </button>
         `;
@@ -1175,6 +1219,10 @@ export function openUltimateAgentCreatorModalAfterPurge(onDone) {
         cardEl.addEventListener('click', () => {
           const id = cardEl.getAttribute('data-focus-area-id');
           if (!id || state.isBusy) return;
+          if (cardEl.getAttribute('data-focus-area-restore') === '1' || isFocusAreaHidden(id)) {
+            restoreHiddenFocusArea(id);
+            return;
+          }
           // Single-select: picking a tile replaces the previous pick; re-click deselects.
           if (state.selectedSectorIds.has(id)) state.selectedSectorIds.clear();
           else state.selectedSectorIds = new Set([id]);

@@ -9,7 +9,8 @@
 //   - Any other profile-related logic
 // ============================================================
 
-import { nextFocusAreaSignal } from './focus-area-signals.js';
+import { focusAreasForField, nextFocusAreaSignal } from './focus-area-signals.js';
+import { getVisibleFocusAreaIds } from '../human-os/focus-areas.js';
 
 /**
  * Get profile schema - the single source of truth for profile structure
@@ -424,9 +425,22 @@ export function getNextProfileQuestion(profileData) {
   }
 
   // Last selection step: Stage 1 allowlist only (other catalog fields stay stored, not asked).
+  // When the user has visible Focus Areas, skip fields that belong only to hidden ones.
+  let visibleIds = [];
+  try {
+    visibleIds = getVisibleFocusAreaIds();
+  } catch (_) {
+    visibleIds = [];
+  }
+  const visibleSet = new Set(visibleIds);
+
   for (const section of PROFILE_QUESTION_CATALOG) {
     for (const field of section.fields) {
       if (!isStage1TalkField(section.key, field.key)) continue;
+      if (visibleIds.length) {
+        const owners = focusAreasForField(section.key, field.key);
+        if (owners.length && !owners.some((id) => visibleSet.has(id))) continue;
+      }
       if (!isSectionFieldAnswered(profile, section.key, field.key)) {
         return {
           sectionKey: section.key,
