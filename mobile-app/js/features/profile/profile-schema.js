@@ -11,6 +11,7 @@
 
 import { focusAreasForField, nextFocusAreaSignal } from './focus-area-signals.js';
 import { getVisibleFocusAreaIds } from '../human-os/focus-areas.js';
+import { applyKnownFactsToProfile } from '../facts/facts-read.js';
 
 /**
  * Get profile schema - the single source of truth for profile structure
@@ -406,7 +407,10 @@ export function getProfileQuestionByPath(path) {
  * @returns {{ sectionKey: string, sectionLabel: string, fieldKey: string, fieldLabel: string, path: string } | null}
  */
 export function getNextProfileQuestion(profileData) {
-  const profile = profileData && typeof profileData === 'object' ? profileData : {};
+  // One read point: overlay known facts (profile + structured ledger) before asking.
+  const profile = applyKnownFactsToProfile(
+    profileData && typeof profileData === 'object' ? profileData : {},
+  );
 
   const priority = nextFocusAreaSignal(profile);
   // Defensive: priority path must stay inside Stage 1 Talk allowlist.

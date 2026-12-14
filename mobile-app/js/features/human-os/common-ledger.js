@@ -30,6 +30,11 @@ function normalizeInsightRow(row, fallbackTs) {
   const source = String(row.source || '').trim() || undefined;
   const o = { agent, status, priority, done, updatedAt, ...(source ? { source } : {}) };
   if (paused) o.paused = true;
+  // Optional structured facts (facts-read merge). Not written by current UI; preserved if present.
+  if (Array.isArray(row.facts) && row.facts.length) o.facts = row.facts;
+  const path = row.path != null ? String(row.path).trim() : '';
+  if (path) o.path = path;
+  if (row.value !== undefined) o.value = row.value;
   return o;
 }
 

@@ -201,7 +201,7 @@ export function updateSystemIntegrityDisplay() {
   const percentage = Math.min(100, Math.max(0, score));
   const filledSegments = Math.min(10, Math.round((percentage / 100) * 10));
   // 15d-4: plain wording from known facts (declined excluded); bar stays gold/segments.
-  const known = countKnownProfileFacts(profileState.get());
+  const known = countKnownProfileFacts();
   const readoutText = formatKnowsReadout(known);
 
   [ { badge: 'profileCompletenessDesktop', details: 'profileCompletenessDetailsDesktop', bar: 'dataIntegrityBarDesktop' },

@@ -9,6 +9,7 @@ import {
   isStage1TalkField,
 } from './profile-schema.js';
 import { getFocusAreaById, getVisibleFocusAreaIds } from '../human-os/focus-areas.js';
+import { applyKnownFactsToProfile } from '../facts/facts-read.js';
 import { sleepDurationDisplay } from './sleep-duration.js';
 
 /**
@@ -146,6 +147,7 @@ export function nextUnansweredSignalForArea(profile, areaId) {
  * Stored non-Stage-1 areas (e.g. longevity → supplements) are ignored for asks.
  */
 export function nextFocusAreaSignal(profile) {
+  const data = applyKnownFactsToProfile(profile && typeof profile === 'object' ? profile : {});
   let ids = [];
   try {
     ids = getVisibleFocusAreaIds();
@@ -155,15 +157,15 @@ export function nextFocusAreaSignal(profile) {
   if (!ids.length) return null;
   const incomplete = ids.some((id) => {
     const sigs = stage1AskSignalsFor(id);
-    return sigs.length > 0 && sigs.every((s) => !isSignalKnown(profile, s));
+    return sigs.length > 0 && sigs.every((s) => !isSignalKnown(data, s));
   });
   if (!incomplete) return null;
   for (const id of ids) {
     const sigs = stage1AskSignalsFor(id);
     if (!sigs.length) continue;
-    if (sigs.some((s) => isSignalKnown(profile, s))) continue;
+    if (sigs.some((s) => isSignalKnown(data, s))) continue;
     for (const signal of sigs) {
-      if (!isSignalAnswered(profile, signal)) return { ...signal, focusArea: id };
+      if (!isSignalAnswered(data, signal)) return { ...signal, focusArea: id };
     }
   }
   return null;

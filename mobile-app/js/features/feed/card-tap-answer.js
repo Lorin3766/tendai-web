@@ -21,6 +21,7 @@ import {
 } from '../talk/profile-answer-parser.js';
 import { assembleTalkPayoff, whyNextLine } from '../talk/talk-payoff.js';
 import { getFocusAreaById } from '../human-os/focus-areas.js';
+import { applyKnownFactsToProfile } from '../facts/facts-read.js';
 import { profileState } from '../../state.js';
 
 /**
@@ -38,6 +39,7 @@ import { profileState } from '../../state.js';
  */
 export function nextCardQuestion(profile, areaId) {
   if (!areaId) return null;
+  profile = applyKnownFactsToProfile(profile && typeof profile === 'object' ? profile : {});
   if (calibrationOpensSettings(areaId)) {
     return {
       section: 'location',
