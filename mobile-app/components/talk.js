@@ -56,6 +56,7 @@ import { addMessage } from '../js/features/storage/message-queue.js';
 import { storageManager } from '../js/core/storage.js';
 import { publishBackendStatus } from '../js/core/backend-fetch.js';
 import { openUltimateAgentCreatorModalAfterPurge } from '../js/features/human-os/ultimate-agent-creator-modal.js';
+import { t } from '../js/i18n/index.js';
 
 /** Regex for [SIGNAL: XYZ] — TendAI secret sauce: offer to save to Feed/Profile */
 const SIGNAL_REGEX = /\[SIGNAL:\s*([^\]]+)\]/gi;
@@ -142,15 +143,15 @@ export class TalkComponent {
       this.chatInput = document.createElement('textarea');
       this.chatInput.id = 'chatInput';
       this.chatInput.className = 'input chat-textarea';
-      this.chatInput.placeholder = 'Message';
-      this.chatInput.setAttribute('aria-label', 'Type a message');
+      this.chatInput.placeholder = t('talk.message');
+      this.chatInput.setAttribute('aria-label', t('talk.typeMessage'));
       this.chatInput.rows = 1;
 
       this.sendBtn = document.createElement('button');
       this.sendBtn.type = 'button';
       this.sendBtn.id = 'sendBtn';
       this.sendBtn.className = 'btn talk-input-send';
-      this.sendBtn.textContent = 'Send';
+      this.sendBtn.textContent = t('talk.send');
 
       inputPill.appendChild(this.plusBtn);
       inputPill.appendChild(this.chatInput);
@@ -432,7 +433,7 @@ export class TalkComponent {
       this._proactivePassiveThisSession = false;
       const question = this.getNextUnsnoozedProfileQuestion(profileState.get());
       if (!question) {
-        this.addMessageToChat("You're caught up — no pending questions right now.", 'ai', true);
+        this.addMessageToChat(t('talk.caughtUp'), 'ai', true);
         return;
       }
       await this.askNextProfileQuestion(question);
@@ -455,7 +456,7 @@ export class TalkComponent {
     const updateDeleteBtn = () => {
       const n = this.container.querySelectorAll('.message.talk-selectable.selected').length;
       deleteBtn.disabled = n === 0;
-      deleteBtn.textContent = 'Delete (' + n + ')';
+      deleteBtn.textContent = t('talk.deleteN', { n });
     };
     this.conversationArea.querySelectorAll('.message').forEach((el) => {
       if (el.classList.contains('sleep-flow-message') || el.hasAttribute('data-sleep-checkin-id') || el.classList.contains('typing-indicator')) return;
@@ -700,7 +701,7 @@ export class TalkComponent {
     if (isSystem) {
       const sysHeader = document.createElement('div');
       sysHeader.className = 'message-system-header';
-      sysHeader.textContent = 'System note';
+      sysHeader.textContent = t('talk.systemNote');
       messageContent.appendChild(sysHeader);
     }
 
@@ -959,7 +960,7 @@ export class TalkComponent {
       const hint = document.createElement('p');
       hint.className = 'talk-type-answer-hint';
       hint.setAttribute('data-talk-type-hint', '1');
-      hint.textContent = 'Type your answer below.';
+      hint.textContent = t('talk.typeBelow');
       if (timeEl) content.insertBefore(hint, timeEl);
       else content.appendChild(hint);
     }
@@ -969,10 +970,11 @@ export class TalkComponent {
     rather.type = 'button';
     rather.className = 'talk-rather-not-say';
     rather.setAttribute('data-talk-rather', '1');
-    rather.textContent = 'Rather not say';
+    rather.textContent = t('talk.ratherNot');
     rather.addEventListener('click', () => {
-      this.addMessageToChat('Rather not say', 'user');
-      void this.commitProactiveProfileAnswer(question, 'prefer-not-say', 'Rather not say');
+      const label = t('talk.ratherNot');
+      this.addMessageToChat(label, 'user');
+      void this.commitProactiveProfileAnswer(question, 'prefer-not-say', label);
     });
     if (timeEl) content.insertBefore(rather, timeEl);
     else content.appendChild(rather);
@@ -1013,7 +1015,7 @@ export class TalkComponent {
 
       if (advisoryText && this.conversationArea) {
         this.addSystemMessage(
-          'Got it',
+          t('talk.gotIt'),
           advisoryText,
           true,
           true,
@@ -1149,8 +1151,8 @@ export class TalkComponent {
     }
     const hasText = Boolean(String(this.chatInput.value || '').trim());
     this.sendBtn.disabled = !hasText;
-    if (this.sendBtn.textContent !== 'Sending...' && this.sendBtn.textContent !== '...') {
-      this.sendBtn.textContent = 'Send';
+    if (this.sendBtn.textContent !== t('talk.sending') && this.sendBtn.textContent !== '...') {
+      this.sendBtn.textContent = t('talk.send');
     }
   }
 
@@ -1183,7 +1185,7 @@ export class TalkComponent {
 
     const sysHeader = document.createElement('div');
     sysHeader.className = 'message-system-header';
-    sysHeader.textContent = 'Welcome';
+    sysHeader.textContent = t('talk.welcome');
     messageContent.appendChild(sysHeader);
 
     const textP = document.createElement('p');
@@ -1394,7 +1396,7 @@ export class TalkComponent {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'btn talk-see-feed';
-    btn.textContent = 'See it in Feed';
+    btn.textContent = t('talk.seeFeed');
     btn.addEventListener('click', () => {
       if (typeof window.highlightFocusAreaCard === 'function') window.highlightFocusAreaCard(areaId);
     });
@@ -1826,20 +1828,20 @@ export class TalkComponent {
     const continueBtn = document.createElement('button');
     continueBtn.type = 'button';
     continueBtn.className = 'btn talk-pace-continue';
-    continueBtn.textContent = 'Continue now';
+    continueBtn.textContent = t('talk.continueNow');
     continueBtn.addEventListener('click', () => {
       if (!this._awaitingPaceChoice) return;
-      this.addMessageToChat('Continue now', 'user');
+      this.addMessageToChat(t('talk.continueNow'), 'user');
       void this.resolvePaceChoice('continue');
     });
 
     const laterBtn = document.createElement('button');
     laterBtn.type = 'button';
     laterBtn.className = 'btn talk-pace-later';
-    laterBtn.textContent = 'Another time';
+    laterBtn.textContent = t('talk.anotherTime');
     laterBtn.addEventListener('click', () => {
       if (!this._awaitingPaceChoice) return;
-      this.addMessageToChat('Another time', 'user');
+      this.addMessageToChat(t('talk.anotherTime'), 'user');
       void this.resolvePaceChoice('stop');
     });
 
@@ -2108,7 +2110,7 @@ export class TalkComponent {
         
         const sysHeader = document.createElement('div');
         sysHeader.className = 'message-system-header';
-        sysHeader.textContent = 'Welcome';
+        sysHeader.textContent = t('talk.welcome');
         messageContent.appendChild(sysHeader);
         
         const textP = document.createElement('p');
@@ -2150,7 +2152,7 @@ export class TalkComponent {
 
     this.chatInput.disabled = true;
     this.sendBtn.disabled = true;
-    this.sendBtn.textContent = 'Sending...';
+    this.sendBtn.textContent = t('talk.sending');
 
     try {
       // Add user message
@@ -2275,7 +2277,7 @@ export class TalkComponent {
       setTimeout(() => this.scrollToBottom(), 100);
     } finally {
       this.chatInput.disabled = false;
-      this.sendBtn.textContent = 'Send';
+      this.sendBtn.textContent = t('talk.send');
       this.syncSendButtonState();
       this.chatInput.focus();
     }
@@ -2286,13 +2288,13 @@ export class TalkComponent {
     if (!this.chatInput || !this.sendBtn) return;
     if (active) {
       this.chatInput.disabled = true;
-      this.chatInput.placeholder = 'Processing...';
+      this.chatInput.placeholder = t('talk.processing');
       this.sendBtn.disabled = true;
       this.sendBtn.textContent = '...';
     } else {
       this.chatInput.disabled = false;
-      this.chatInput.placeholder = 'Message';
-      this.sendBtn.textContent = 'Send';
+      this.chatInput.placeholder = t('talk.message');
+      this.sendBtn.textContent = t('talk.send');
       this.syncSendButtonState();
     }
   }

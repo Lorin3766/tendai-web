@@ -2,6 +2,7 @@
 // @owner: feed
 // @role: logic
 
+import { t } from '../../i18n/index.js';
 import { actionEntries, factForAction, isContentPreviewEnabled, shortSourceLabel } from './content-library.js';
 import { localDateKey, slotForTime } from '../../core/obrium-clock.js';
 import { persistCompletedStep } from '../metrics/local-metrics.js';
@@ -10,9 +11,15 @@ export const TODAY_STEPS_KEY = 'tendai_today_steps_v1';
 export const CONTACT_FREQUENCY_KEY = 'tendai_contact_frequency_v1';
 
 const CHECKIN = {
-  'checkin-sleep': { text: 'Log how you slept · 1 min', area: 'sleep', focus: 'checkinSleep' },
-  'checkin-day': { text: 'Log your day · 1 min', area: 'day', focus: 'checkinEnergy' },
+  'checkin-sleep': { area: 'sleep', focus: 'checkinSleep' },
+  'checkin-day': { area: 'day', focus: 'checkinEnergy' },
 };
+
+function checkinStepText(id) {
+  if (id === 'checkin-sleep') return t('feed.today.logSleep');
+  if (id === 'checkin-day') return t('feed.today.logDay');
+  return '';
+}
 
 function hashString(input) {
   let h = 2166136261;
@@ -55,11 +62,26 @@ function checkinStep(slot, day) {
   const energyMissing = day?.energy == null || day?.energy === '';
   const stressMissing = day?.stressLevel == null || day?.stressLevel === '';
   if (slot === 'morning' && sleepMissing) {
-    return { kind: 'checkin', id: 'checkin-sleep', ...CHECKIN['checkin-sleep'], slot, effort: 'low' };
+    return {
+      kind: 'checkin',
+      id: 'checkin-sleep',
+      ...CHECKIN['checkin-sleep'],
+      text: checkinStepText('checkin-sleep'),
+      slot,
+      effort: 'low',
+    };
   }
   if (slot === 'evening' && (energyMissing || stressMissing)) {
     const focus = energyMissing ? 'checkinEnergy' : 'checkinStress';
-    return { kind: 'checkin', id: 'checkin-day', ...CHECKIN['checkin-day'], focus, slot, effort: 'low' };
+    return {
+      kind: 'checkin',
+      id: 'checkin-day',
+      ...CHECKIN['checkin-day'],
+      text: checkinStepText('checkin-day'),
+      focus,
+      slot,
+      effort: 'low',
+    };
   }
   return null;
 }
@@ -156,7 +178,7 @@ export function selectTodayStep(opts) {
 
 export function stepTextForRecord(record, entries) {
   if (!record) return '';
-  if (record.actionId && CHECKIN[record.actionId]) return CHECKIN[record.actionId].text;
+  if (record.actionId && CHECKIN[record.actionId]) return checkinStepText(record.actionId);
   const found = (entries || actionEntries()).find((entry) => entry.id === record.actionId);
   return found?.text || '';
 }

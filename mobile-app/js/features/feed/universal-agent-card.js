@@ -3,6 +3,7 @@
 // @role: ui
 
 import { focusAreaGlyphHtml, getFocusAreaVisual } from '../human-os/focus-area-visuals.js';
+import { t } from '../../i18n/index.js';
 
 export const UNIVERSAL_AGENT_SEARCHING = '[ SEARCHING FOR SIGNAL... ]';
 
@@ -484,7 +485,7 @@ export function createUniversalAgentCard(props) {
   }
 
   const talkAction = calibrationSettings ? 'settings-city' : 'confidence-talk';
-  const talkLabel = calibrationSettings ? 'Settings' : 'Talk';
+  const talkLabel = calibrationSettings ? t('feed.card.settings') : t('feed.card.talk');
 
   const chipsHtml = (nextQ?.chips || [])
     .map(
@@ -499,15 +500,15 @@ export function createUniversalAgentCard(props) {
         <p class="uac-compact__ask-text" data-uac-ask>${universalEsc(nextQ.ask)}</p>
         ${
           nextQ.settingsCity
-            ? `<button type="button" class="uac-chip uac-chip--talk" data-uac-action="settings-city" data-uac-calibration-settings>Open Settings</button>`
+            ? `<button type="button" class="uac-chip uac-chip--talk" data-uac-action="settings-city" data-uac-calibration-settings>${universalEsc(t('feed.card.openSettings'))}</button>`
             : nextQ.talkOnly
-              ? `<button type="button" class="uac-chip uac-chip--talk" data-uac-action="confidence-talk" data-uac-calibration-talk>Answer in Talk</button>`
+              ? `<button type="button" class="uac-chip uac-chip--talk" data-uac-action="confidence-talk" data-uac-calibration-talk>${universalEsc(t('feed.card.answerTalk'))}</button>`
               : `<div class="${chipsClass}" data-uac-chips>${chipsHtml}</div>`
         }
         ${
           nextQ.settingsCity
             ? ''
-            : `<button type="button" class="uac-compact__rather" data-uac-rather>Rather not say</button>`
+            : `<button type="button" class="uac-compact__rather" data-uac-rather>${universalEsc(t('feed.card.ratherNot'))}</button>`
         }
       </div>`
     : '';
@@ -520,13 +521,13 @@ export function createUniversalAgentCard(props) {
 
   const libraryBody = !noFact ? (payoffContext || slotBody) : '';
   const libraryShort = slotShortSource;
-  const tipLabel = `<span class="uac-compact__tip-label" data-uac-tip-label>TIP</span>`;
+  const tipLabel = `<span class="uac-compact__tip-label" data-uac-tip-label>${universalEsc(t('feed.card.tip'))}</span>`;
   const libraryCollapsed =
     libraryBody && libraryShort && !nextQ
       ? `<div class="uac-compact__library-block" data-uac-library-block>
           ${tipLabel}
           <p class="uac-compact__library" data-uac-content-slot>${universalEsc(libraryBody)}</p>
-          <p class="uac-compact__library-source" data-uac-library-source>Source: ${universalEsc(libraryShort)}</p>
+          <p class="uac-compact__library-source" data-uac-library-source>${universalEsc(t('feed.today.source', { source: libraryShort }))}</p>
         </div>`
       : '';
   const libraryExpanded =
@@ -534,13 +535,13 @@ export function createUniversalAgentCard(props) {
       ? `<div class="uac-compact__library-block uac-compact__library-block--expand" data-uac-library-expand>
           ${tipLabel}
           <p class="uac-compact__library" data-uac-payoff-context data-uac-content-slot>${universalEsc(libraryBody)}</p>
-          <p class="uac-compact__library-source" data-uac-library-source>Source: ${universalEsc(libraryShort)}</p>
+          <p class="uac-compact__library-source" data-uac-library-source>${universalEsc(t('feed.today.source', { source: libraryShort }))}</p>
           ${
             slotSourceUrl
-              ? `<a class="uac-compact__library-link" data-uac-library-link href="${universalEsc(slotSourceUrl)}" target="_blank" rel="noopener">View source</a>`
+              ? `<a class="uac-compact__library-link" data-uac-library-link href="${universalEsc(slotSourceUrl)}" target="_blank" rel="noopener">${universalEsc(t('feed.card.viewSource'))}</a>`
               : ''
           }
-          <p class="uac-compact__library-disclaimer" data-uac-library-disclaimer>General guidance, not medical advice.</p>
+          <p class="uac-compact__library-disclaimer" data-uac-library-disclaimer>${universalEsc(t('feed.today.disclaimer'))}</p>
         </div>`
       : '';
 
@@ -580,21 +581,21 @@ export function createUniversalAgentCard(props) {
       >
         ${libraryExpanded}
         <div class="uac-compact__actions heart-agent-module__actions">
-          <button type="button" class="heart-agent-module__btn heart-agent-module__btn--switch" data-uac-action="discuss">Discuss</button>
-          <button type="button" class="heart-agent-module__btn heart-agent-module__btn--switch" data-uac-action="remind">Remind</button>
+          <button type="button" class="heart-agent-module__btn heart-agent-module__btn--switch" data-uac-action="discuss">${universalEsc(t('feed.card.discuss'))}</button>
+          <button type="button" class="heart-agent-module__btn heart-agent-module__btn--switch" data-uac-action="remind">${universalEsc(t('feed.card.remind'))}</button>
           <div class="agent-card-menu-anchor uac-compact__menu-anchor">
-            <button type="button" class="agent-card-menu-trigger" aria-expanded="false" aria-label="Focus area menu">
+            <button type="button" class="agent-card-menu-trigger" aria-expanded="false" aria-label="${universalEsc(t('feed.card.menu'))}">
               <span aria-hidden="true">...</span>
             </button>
             <div class="agent-card-menu" role="menu" hidden>
               <button type="button" class="agent-card-menu__item" data-agent-menu="hide" role="menuitem">
-                <span class="agent-card-menu__text">Hide from Feed</span>
+                <span class="agent-card-menu__text">${universalEsc(t('feed.card.hide'))}</span>
               </button>
               <button type="button" class="agent-card-menu__item" data-agent-menu="status" role="menuitem">
-                <span class="agent-card-menu__text agent-card-menu__text--status">Pause focus area</span>
+                <span class="agent-card-menu__text agent-card-menu__text--status">${universalEsc(t('feed.card.pause'))}</span>
               </button>
               <button type="button" class="agent-card-menu__item agent-card-menu__item--danger" data-agent-menu="delete" role="menuitem">
-                <span class="agent-card-menu__text">Delete focus area</span>
+                <span class="agent-card-menu__text">${universalEsc(t('feed.card.delete'))}</span>
               </button>
             </div>
           </div>

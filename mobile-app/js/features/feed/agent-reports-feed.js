@@ -44,7 +44,9 @@ import {
   isFocusAreaHidden,
   hideFocusAreaId,
   unhideFocusAreaId,
+  displayFocusAreaName,
 } from '../human-os/focus-areas.js';
+import { t } from '../../i18n/index.js';
 import { tickModularAgents } from '../human-os/modular-agents-runtime.js';
 import { addMessage } from '../storage/message-queue.js';
 import {
@@ -584,7 +586,7 @@ function filterStage1FeedRows(rows) {
 }
 
 const HIDE_TOAST_MS = 6000;
-const LAST_VISIBLE_MSG = 'Keep at least one focus area on your Feed.';
+const LAST_VISIBLE_MSG = () => t('feed.hide.keepOne');
 
 /** Toast: "Hidden · Undo" (~6s). */
 function showHideFocusAreaToast(areaId, areaName) {
@@ -596,7 +598,7 @@ function showHideFocusAreaToast(areaId, areaName) {
   el.setAttribute('role', 'status');
   const label = document.createElement('span');
   label.className = 'feed-hide-toast__label';
-  label.textContent = 'Hidden';
+  label.textContent = t('feed.hide.hidden');
   const sep = document.createElement('span');
   sep.className = 'feed-hide-toast__sep';
   sep.setAttribute('aria-hidden', 'true');
@@ -604,8 +606,8 @@ function showHideFocusAreaToast(areaId, areaName) {
   const undo = document.createElement('button');
   undo.type = 'button';
   undo.className = 'feed-hide-toast__undo';
-  undo.textContent = 'Undo';
-  undo.setAttribute('aria-label', `Undo hide ${areaName || areaId}`);
+  undo.textContent = t('feed.hide.undo');
+  undo.setAttribute('aria-label', t('feed.hide.undoAria', { name: areaName || areaId }));
   el.appendChild(label);
   el.appendChild(sep);
   el.appendChild(undo);
@@ -806,16 +808,16 @@ const TRACK_DISPLAY_TITLES = {
  */
 function resolveFocusAreaCardTitle(displayName, trackId, uaRow) {
   const byId = getFocusAreaById(uaRow?.trackingLifeAreaId);
-  if (byId?.name) return byId.name;
+  if (byId?.name) return displayFocusAreaName(byId.id) || byId.name;
   const byName = getFocusAreaByName(displayName);
-  if (byName?.name) return byName.name;
+  if (byName?.name) return displayFocusAreaName(byName.id) || byName.name;
   // Strip legacy "NAME_ANALYZER" / "NAME_MONITOR" suffixes from older deploys.
   const cleaned = String(displayName || '')
     .replace(/_(MONITOR|ANALYZER|ASSISTANT|DATA\s*LOGGER)\b/i, '')
     .replace(/\s*\(\d+\)\s*$/, '')
     .trim();
   const byCleaned = getFocusAreaByName(cleaned);
-  if (byCleaned?.name) return byCleaned.name;
+  if (byCleaned?.name) return displayFocusAreaName(byCleaned.id) || byCleaned.name;
   return (
     TRACK_DISPLAY_TITLES[/** @type {keyof typeof TRACK_DISPLAY_TITLES} */ (trackId)] ||
     cleaned ||
@@ -1450,7 +1452,7 @@ function bindAgentCardControlMenu(cardEl, agent) {
     const area = getFocusAreaById(areaId);
     const result = hideFocusAreaId(areaId);
     if (!result.ok) {
-      if (result.reason === 'last') showFeedBriefMessage(LAST_VISIBLE_MSG);
+      if (result.reason === 'last') showFeedBriefMessage(LAST_VISIBLE_MSG());
       return;
     }
     renderAgentReportsSection();
@@ -1550,7 +1552,7 @@ export function renderAgentReportsSection() {
     section = document.createElement('section');
     section.id = 'agentReportsSection';
     section.className = 'agent-reports-section agent-reports-section--cyber';
-    section.setAttribute('aria-label', 'Your focus areas');
+    section.setAttribute('aria-label', t('feed.focus.heading'));
     const today = feedView.querySelector('#todayBlock');
     const stack = feedView.querySelector('#feedCoreStack');
     const anchor = today || stack;
@@ -1564,14 +1566,14 @@ export function renderAgentReportsSection() {
   section.innerHTML = `
     <div class="agent-reports-panel">
       <div class="agent-reports-header agent-reports-header--cyber">
-        <h3 class="agent-reports-title agent-reports-title--cyber">Your focus areas</h3>
+        <h3 class="agent-reports-title agent-reports-title--cyber">${t('feed.focus.heading')}</h3>
       </div>
       <div class="agent-reports-list" id="agentReportsList">
         <div class="agent-reports-grid agent-reports-grid--panels" id="agentReportsGrid"></div>
       </div>
       <div class="agent-feed-add-strip" id="agentFeedAddStrip" data-uac-add-strip>
-        <button type="button" class="agent-feed-add-panel add-agent-button" id="agentFeedAddBtn" aria-label="Add new focus area">
-          <span class="agent-feed-add-panel__label">+ Add Focus</span>
+        <button type="button" class="agent-feed-add-panel add-agent-button" id="agentFeedAddBtn" aria-label="${t('feed.focus.addAria')}">
+          <span class="agent-feed-add-panel__label">${t('feed.focus.add')}</span>
         </button>
       </div>
     </div>
@@ -2437,12 +2439,12 @@ function renderAskBlockHtml(nextQ) {
     <p class="uac-compact__ask-text" data-uac-ask>${universalEsc(nextQ.ask)}</p>
     ${
       nextQ.settingsCity
-        ? `<button type="button" class="uac-chip uac-chip--talk" data-uac-action="settings-city" data-uac-calibration-settings>Open Settings</button>`
+        ? `<button type="button" class="uac-chip uac-chip--talk" data-uac-action="settings-city" data-uac-calibration-settings>${t('feed.card.openSettings')}</button>`
         : nextQ.talkOnly
-          ? `<button type="button" class="uac-chip uac-chip--talk" data-uac-action="confidence-talk" data-uac-calibration-talk>Answer in Talk</button>`
+          ? `<button type="button" class="uac-chip uac-chip--talk" data-uac-action="confidence-talk" data-uac-calibration-talk>${t('feed.card.answerTalk')}</button>`
           : `<div class="${chipsRowClass(nextQ.chips)}" data-uac-chips>${chipsHtml}</div>`
       }
-    ${nextQ.settingsCity ? '' : `<button type="button" class="uac-compact__rather" data-uac-rather>Rather not say</button>`}
+    ${nextQ.settingsCity ? '' : `<button type="button" class="uac-compact__rather" data-uac-rather>${t('feed.card.ratherNot')}</button>`}
   </div>`;
 }
 
@@ -2521,7 +2523,7 @@ function syncFocusCardsFromProfile() {
           const tip = document.createElement('span');
           tip.className = 'uac-compact__tip-label';
           tip.dataset.uacTipLabel = '';
-          tip.textContent = 'TIP';
+          tip.textContent = t('feed.card.tip');
           lib = document.createElement('p');
           lib.className = 'uac-compact__library';
           lib.dataset.uacPayoffContext = '';
@@ -2539,20 +2541,20 @@ function syncFocusCardsFromProfile() {
             a.href = fact.sourceUrl;
             a.target = '_blank';
             a.rel = 'noopener';
-            a.textContent = 'View source';
+            a.textContent = t('feed.card.viewSource');
             libBlock.appendChild(a);
           }
           const disc = document.createElement('p');
           disc.className = 'uac-compact__library-disclaimer';
           disc.dataset.uacLibraryDisclaimer = '';
-          disc.textContent = 'General guidance, not medical advice.';
+          disc.textContent = t('feed.today.disclaimer');
           libBlock.appendChild(disc);
           panel.insertBefore(libBlock, panel.firstChild);
         }
       }
       if (lib) lib.textContent = fact.text;
       const srcEl = libBlock?.querySelector('[data-uac-library-source]');
-      if (srcEl && short) srcEl.textContent = `Source: ${short}`;
+      if (srcEl && short) srcEl.textContent = t('feed.today.source', { source: short });
     } else if (lib && lib.classList.contains('uac-compact__library')) {
       if (lib.hasAttribute('data-uac-payoff-context')) {
         if (libBlock) libBlock.remove();
@@ -2564,7 +2566,7 @@ function syncFocusCardsFromProfile() {
     if (talkBtn) {
       const action = settingsCta ? 'settings-city' : 'confidence-talk';
       talkBtn.dataset.uacAction = action;
-      talkBtn.textContent = settingsCta ? 'Settings' : 'Talk';
+      talkBtn.textContent = settingsCta ? t('feed.card.settings') : t('feed.card.talk');
       if (settingsCta) {
         talkBtn.setAttribute('data-uac-calibration-settings', '');
         talkBtn.removeAttribute('data-uac-calibration-talk');
@@ -2632,7 +2634,7 @@ function installCardChipDelegation() {
     const nextQ = card._uacNextQuestion;
     if (!nextQ) return;
     if (rather) {
-      handleCardTapAnswer(card, 'prefer-not-say', 'Rather not say');
+      handleCardTapAnswer(card, 'prefer-not-say', t('feed.card.ratherNot'));
       return;
     }
     const idx = Number(chip.getAttribute('data-chip-index'));

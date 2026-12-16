@@ -2269,7 +2269,7 @@ function countFilledFields(profile, structure) {
       btn.type = 'button';
       btn.className = 'btn settings-followup-unmute';
       btn.dataset.followupUnmute = id;
-      btn.textContent = 'Ask again';
+      btn.textContent = (window.__obriumI18n && window.__obriumI18n.t) ? window.__obriumI18n.t('settings.askAgain') : 'Ask again';
       row.append(name, btn);
       list.appendChild(row);
     });
@@ -2333,13 +2333,16 @@ function countFilledFields(profile, structure) {
     if (locationStatus) {
       if (location && location.type === 'manual') {
         const locationStr = location.city || location.zip || '';
-        locationStatus.textContent = `Current: ${locationStr}${location.country ? `, ${location.country}` : ''}`;
+        const place = `${locationStr}${location.country ? `, ${location.country}` : ''}`;
+        locationStatus.textContent = (window.__obriumI18n && window.__obriumI18n.t)
+          ? window.__obriumI18n.t('settings.locationCurrent', { place })
+          : `Current: ${place}`;
         locationStatus.style.color = 'var(--gold)';
       } else if (location && location.type === 'geo') {
-        locationStatus.textContent = 'Using browser location';
+        locationStatus.textContent = (window.__obriumI18n && window.__obriumI18n.t) ? window.__obriumI18n.t('settings.locationGeo') : 'Using browser location';
         locationStatus.style.color = 'var(--fg-soft)';
       } else {
-        locationStatus.textContent = 'No location set';
+        locationStatus.textContent = (window.__obriumI18n && window.__obriumI18n.t) ? window.__obriumI18n.t('settings.locationNone') : 'No location set';
         locationStatus.style.color = 'var(--fg-muted)';
       }
     }

@@ -2,6 +2,7 @@
 // @owner: talk
 // @role: utils
 
+import { t } from '../../i18n/index.js';
 import { getCommonLedger } from '../human-os/common-ledger.js';
 import { getUserMemory } from './user-memory.js';
 import { fetchBackend, publishBackendStatus } from '../../core/backend-fetch.js';
@@ -130,6 +131,9 @@ function dispatchLocalMockUpdateAgentFromInput(userInput) {
   return dispatched;
 }
 
+export function honestOfflineReply() {
+  return t('talk.offline');
+}
 export const HONEST_OFFLINE_REPLY = "Obrium can't reach its server right now. Try again later.";
 
 /** Dev-only simulator: localhost + explicit window.__OBRIUM_DEV_LOCAL_SIM === true. */
@@ -153,7 +157,7 @@ export function offlineReplyForHostname(hostname, { forceDevSimFlag = false } = 
   if (forceDevSimFlag && isLoopback) {
     return '[TEST REPLY] (dev simulator would run on localhost only)';
   }
-  return HONEST_OFFLINE_REPLY;
+  return honestOfflineReply();
 }
 
 function localFallbackResponse(opts = {}) {
@@ -199,7 +203,7 @@ function localFallbackResponse(opts = {}) {
 
 function offlineOrDevReply(opts = {}) {
   if (allowDevLocalSim()) return localFallbackResponse(opts);
-  return HONEST_OFFLINE_REPLY;
+  return honestOfflineReply();
 }
 
 /**
@@ -507,11 +511,11 @@ function logTalkError(phase, err, extra = {}) {
 export async function sendMessageToLLM(text, context) {
   // Validate input
   if (!text || typeof text !== 'string' || text.trim().length === 0) {
-    throw new Error('Message cannot be empty');
+    throw new Error(t('talk.emptyMessage'));
   }
 
   if (text.length > 2000) {
-    throw new Error('Message is too long (max 2000 characters)');
+    throw new Error(t('talk.tooLong'));
   }
 
   const BACKEND_URL = getBackendURL();
@@ -635,7 +639,7 @@ export async function sendMessageToLLM(text, context) {
           status: response.status,
           code,
         });
-        throw new Error('Obrium is busy, try again later');
+        throw new Error(t('talk.busy'));
       }
 
       logTalkError('http-error', new Error(errorMessage), {
@@ -689,7 +693,7 @@ export async function sendMessageToLLM(text, context) {
         timeoutMs: TALK_FETCH_TIMEOUT_MS,
         retries: TALK_FETCH_MAX_RETRIES,
       });
-      throw new Error('The request took too long. Please try again.');
+      throw new Error(t('talk.timeout'));
     }
 
     const msg = String(error.message || '');
@@ -745,7 +749,7 @@ export async function sendMessageToLLM(text, context) {
     }
 
     logTalkError('unknown', error, { API_URL, backendBase: BACKEND_URL });
-    throw new Error('Something went wrong. Please try again in a moment.');
+    throw new Error(t('talk.genericError'));
   }
 }
 

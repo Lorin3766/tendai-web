@@ -8,6 +8,8 @@
 // persisted model would break existing localStorage records and signatures,
 // so it is deferred. New code should read/write focus areas through this module.
 
+import { tOr } from '../../i18n/index.js';
+
 const FOCUS_AREAS_KEY = 'tendai_focus_areas_v1';
 /** Ids hidden from Feed / Talk asks; selection + facts stay. Cleared by Delete all local data. */
 const FOCUS_AREAS_HIDDEN_KEY = 'tendai_focus_areas_hidden_v1';
@@ -96,6 +98,20 @@ export const STARTER_FOCUS_AREAS = [
     init: { domainId: 'routine', typeId: 'focus', goalLabel: 'Support mental health and clarity' },
   },
 ];
+
+/** Display name for UI. Stored agent / ledger names stay the catalog English. */
+export function displayFocusAreaName(id) {
+  const area = STARTER_FOCUS_AREAS.find((a) => a.id === String(id || '').trim().toLowerCase());
+  if (!area) return String(id || '');
+  return tOr(`area.${area.id}.name`, area.name);
+}
+
+/** Display description for UI. Catalog `desc` stays English for stored instructions. */
+export function displayFocusAreaDesc(id) {
+  const area = STARTER_FOCUS_AREAS.find((a) => a.id === String(id || '').trim().toLowerCase());
+  if (!area) return '';
+  return tOr(`area.${area.id}.desc`, area.desc);
+}
 
 /** Stage 1 subset of STARTER_FOCUS_AREAS (order matches STAGE1_FOCUS_AREA_IDS). */
 export function getStage1FocusAreas() {

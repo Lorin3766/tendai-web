@@ -1,0 +1,1393 @@
+{
+  "clock": "2026-11-18T09:30:00",
+  "widths": {
+    "360": {
+      "feed": {
+        "#feed-view": {
+          "texts": [
+            "Recovery: no sensor data",
+            "Activity: no data",
+            "Screen: no data",
+            "Pulse: no data",
+            "Good morning.",
+            "Today",
+            "Log how you slept · 1 min",
+            "Log",
+            "Your focus areas",
+            "Sleep & Recovery",
+            "Answer a quick question in Talk to personalize this.",
+            "Talk",
+            "How long do you usually sleep?",
+            "<6h",
+            "6–7h",
+            "7–8h",
+            "8h+",
+            "Rather not say",
+            "Movement & Load",
+            "Answer a quick question in Talk to personalize this.",
+            "Talk",
+            "How active is a typical week?",
+            "Sedentary",
+            "Light",
+            "Moderate",
+            "Very active",
+            "Rather not say",
+            "Nutrition & Metabolism",
+            "Answer a quick question in Talk to personalize this.",
+            "Talk",
+            "What diet type is closest?",
+            "Balanced",
+            "Low-carb",
+            "High-protein",
+            "Vegetarian",
+            "Vegan",
+            "Not sure",
+            "Rather not say",
+            "Stress & Nervous System",
+            "Answer a quick question in Talk to personalize this.",
+            "Talk",
+            "How stressed do you feel (1–5)?",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "Rather not say",
+            "+ Add Focus"
+          ],
+          "attrs": [
+            "aria-label:Your focus areas",
+            "aria-label:Add new focus area"
+          ]
+        },
+        "#bottomNav": {
+          "texts": [
+            "Feed",
+            "Talk",
+            "Services",
+            "Profile"
+          ],
+          "attrs": [
+            "aria-label:Feed",
+            "aria-label:Talk",
+            "aria-label:Services",
+            "aria-label:Profile"
+          ]
+        },
+        "htmlLang": "en",
+        "languageOptions": [
+          {
+            "value": "en",
+            "label": "English"
+          },
+          {
+            "value": "ru",
+            "label": "Русский"
+          },
+          {
+            "value": "uk",
+            "label": "Українська"
+          },
+          {
+            "value": "es",
+            "label": "Español"
+          }
+        ]
+      },
+      "talk": {
+        "#talk-view": {
+          "texts": [
+            "⋯",
+            "Today",
+            "How many hours do you usually sleep — under 6, 6–7, 7–8, or 8+?",
+            "<6h",
+            "6–7h",
+            "7–8h",
+            "8h+",
+            "Rather not say",
+            "TIME",
+            "+",
+            "Send"
+          ],
+          "attrs": [
+            "aria-label:Talk options",
+            "aria-label:More options",
+            "aria-label:Quick actions",
+            "aria-label:Type a message",
+            "placeholder:Message"
+          ]
+        },
+        "#bottomNav": {
+          "texts": [
+            "Feed",
+            "Talk",
+            "Services",
+            "Profile"
+          ],
+          "attrs": [
+            "aria-label:Feed",
+            "aria-label:Talk",
+            "aria-label:Services",
+            "aria-label:Profile"
+          ]
+        },
+        "htmlLang": "en",
+        "languageOptions": [
+          {
+            "value": "en",
+            "label": "English"
+          },
+          {
+            "value": "ru",
+            "label": "Русский"
+          },
+          {
+            "value": "uk",
+            "label": "Українська"
+          },
+          {
+            "value": "es",
+            "label": "Español"
+          }
+        ]
+      },
+      "settings": {
+        "#profile-view": {
+          "texts": [
+            "A",
+            "Alex",
+            "Obrium knows 0 things",
+            "Next step:",
+            "Add your sleep duration",
+            "Your Body",
+            "Your Health",
+            "Your Mind",
+            "Lifestyle & Habits",
+            "Goals & Intent",
+            "Settings & Theme"
+          ],
+          "attrs": [
+            "aria-label:Open settings",
+            "title:Settings",
+            "title:How completely Obrium understands you",
+            "aria-label:Show or hide profile details"
+          ]
+        },
+        "#bottomNav": {
+          "texts": [
+            "Feed",
+            "Talk",
+            "Services",
+            "Profile"
+          ],
+          "attrs": [
+            "aria-label:Feed",
+            "aria-label:Talk",
+            "aria-label:Services",
+            "aria-label:Profile"
+          ]
+        },
+        "#settingsModalOverlay.is-active, #settingsModalOverlay[style*=\"flex\"], #settingsModal": {
+          "texts": [
+            "Settings",
+            "×",
+            "App & Preferences",
+            "Language",
+            "Daily check-ins",
+            "Short morning and evening questions about your wellbeing.",
+            "Reminders & tips",
+            "Allow Obrium to remind you about check-ins and programs.",
+            "Developer Demo Mode",
+            "Simulate live sensor data and system status.",
+            "Graphite",
+            "INTERFACE GLOW (AURA MODE)",
+            "Neon rim lighting on tiles and controls. Off for a flat monolith look.",
+            "CORE: LOCAL",
+            "RECONNECT",
+            "Your Data",
+            "Edit profile data",
+            "Age, body, health, mind, lifestyle.",
+            "→",
+            "Notes Obrium has inferred about you",
+            "Guessed from what you type and tap — not written by you. Sent with Talk requests.",
+            "→",
+            "Connect health sources",
+            "Google Fit, Apple Health (coming soon).",
+            "→",
+            "Coming soon",
+            "Privacy & Security",
+            "Ask me profile questions automatically when I open Talk",
+            "On: Talk asks the next profile question, and a follow-up about a step you tried or something you already stated, from a fixed script on this device, without sending it to Google. Off: Talk won't ask profile questions or those follow-ups on its own; you can still fill in your profile via Edit profile data or ask Talk directly.",
+            "Run automatic health checks on new biometric data",
+            "On: newly logged steps or sleep are sent to Google's Gemini API to check for a significant shortfall. Off: nothing is sent; values still save on this device, and nothing checks them for shortfalls.",
+            "Generate advice on my Feed using AI",
+            "On: when the app or Feed opens and after a check-in, your age, goals, diet, habits and today's logged values are sent to Google's Gemini API to write the \"Today's advice\" card. Off: nothing is sent and the card is hidden.",
+            "Privacy Policy",
+            "→",
+            "Terms of Use",
+            "→",
+            "Your data is stored on your device. To write Talk replies and Feed advice and run health checks, your messages and relevant profile and health data are sent to Google's Gemini API, sometimes automatically (when you open Talk or Feed, or when new steps or sleep are logged — each of these can be switched off above) — see the Privacy Policy. Obrium is not a medical service.",
+            "Delete all local data",
+            "→",
+            "About Obrium",
+            "Obrium is a personal wellbeing assistant.",
+            "It helps you understand your body, mind and habits step by step.",
+            "Version",
+            "v1.0.0 (PWA)",
+            "Build id",
+            "BUILD",
+            "CHECK",
+            "CHECK",
+            "Privacy",
+            "·",
+            "Terms",
+            "·",
+            "CHECK",
+            "Contact details will appear here once the founder publishes a contact address.",
+            "Location",
+            "Country (optional)",
+            "City or ZIP",
+            "Save Location",
+            "Use my location",
+            "Using browser location",
+            "Send feedback",
+            "→",
+            "Send Log to Dev",
+            "Bug report or UX thoughts from the app.",
+            "→",
+            "Rate app",
+            "Google Play (coming soon).",
+            "→"
+          ],
+          "attrs": [
+            "aria-label:Close",
+            "aria-label:Interface glow (aura mode)",
+            "aria-label:Obrium running in local mode",
+            "title:Obrium relay not connected. Your data is stored on this device; Talk connects to the relay when it needs the AI.",
+            "title:meta=BUILD css=BUILD js=BUILD sw=BUILD",
+            "aria-label:Legal and contact",
+            "placeholder:e.g., USA",
+            "placeholder:e.g., New York or 10001"
+          ]
+        },
+        "htmlLang": "en",
+        "languageOptions": [
+          {
+            "value": "en",
+            "label": "English"
+          },
+          {
+            "value": "ru",
+            "label": "Русский"
+          },
+          {
+            "value": "uk",
+            "label": "Українська"
+          },
+          {
+            "value": "es",
+            "label": "Español"
+          }
+        ]
+      },
+      "settingsPanel": {
+        "selector": "#settingsModal",
+        "texts": [
+          "Settings",
+          "×",
+          "App & Preferences",
+          "Language",
+          "Daily check-ins",
+          "Short morning and evening questions about your wellbeing.",
+          "Reminders & tips",
+          "Allow Obrium to remind you about check-ins and programs.",
+          "Developer Demo Mode",
+          "Simulate live sensor data and system status.",
+          "Graphite",
+          "INTERFACE GLOW (AURA MODE)",
+          "Neon rim lighting on tiles and controls. Off for a flat monolith look.",
+          "CORE: LOCAL",
+          "RECONNECT",
+          "Your Data",
+          "Edit profile data",
+          "Age, body, health, mind, lifestyle.",
+          "→",
+          "Notes Obrium has inferred about you",
+          "Guessed from what you type and tap — not written by you. Sent with Talk requests.",
+          "→",
+          "Connect health sources",
+          "Google Fit, Apple Health (coming soon).",
+          "→",
+          "Coming soon",
+          "Privacy & Security",
+          "Ask me profile questions automatically when I open Talk",
+          "On: Talk asks the next profile question, and a follow-up about a step you tried or something you already stated, from a fixed script on this device, without sending it to Google. Off: Talk won't ask profile questions or those follow-ups on its own; you can still fill in your profile via Edit profile data or ask Talk directly.",
+          "Run automatic health checks on new biometric data",
+          "On: newly logged steps or sleep are sent to Google's Gemini API to check for a significant shortfall. Off: nothing is sent; values still save on this device, and nothing checks them for shortfalls.",
+          "Generate advice on my Feed using AI",
+          "On: when the app or Feed opens and after a check-in, your age, goals, diet, habits and today's logged values are sent to Google's Gemini API to write the \"Today's advice\" card. Off: nothing is sent and the card is hidden.",
+          "Privacy Policy",
+          "→",
+          "Terms of Use",
+          "→",
+          "Your data is stored on your device. To write Talk replies and Feed advice and run health checks, your messages and relevant profile and health data are sent to Google's Gemini API, sometimes automatically (when you open Talk or Feed, or when new steps or sleep are logged — each of these can be switched off above) — see the Privacy Policy. Obrium is not a medical service.",
+          "Delete all local data",
+          "→",
+          "About Obrium",
+          "Obrium is a personal wellbeing assistant.",
+          "It helps you understand your body, mind and habits step by step.",
+          "Version",
+          "v1.0.0 (PWA)",
+          "Build id",
+          "BUILD",
+          "CHECK",
+          "CHECK",
+          "Privacy",
+          "·",
+          "Terms",
+          "·",
+          "CHECK",
+          "Contact details will appear here once the founder publishes a contact address.",
+          "Location",
+          "Country (optional)",
+          "City or ZIP",
+          "Save Location",
+          "Use my location",
+          "Using browser location",
+          "Send feedback",
+          "→",
+          "Send Log to Dev",
+          "Bug report or UX thoughts from the app.",
+          "→",
+          "Rate app",
+          "Google Play (coming soon).",
+          "→"
+        ],
+        "attrs": [
+          "aria-label:Close",
+          "aria-label:Interface glow (aura mode)",
+          "aria-label:Obrium running in local mode",
+          "title:Obrium relay not connected. Your data is stored on this device; Talk connects to the relay when it needs the AI.",
+          "title:meta=BUILD css=BUILD js=BUILD sw=BUILD",
+          "aria-label:Legal and contact",
+          "placeholder:e.g., USA",
+          "placeholder:e.g., New York or 10001"
+        ]
+      },
+      "addFocus": {
+        "selector": "#obrium-ultimate-agent-creator-overlay",
+        "texts": [
+          "Which Focus Area are you adding?",
+          "All 4 Focus Areas are already on your Feed.",
+          "Continue"
+        ],
+        "attrs": [
+          "aria-label:Focus Area deployment modal",
+          "aria-label:Close deployment wizard",
+          "title:Close"
+        ]
+      },
+      "checkin": {
+        "selector": "#dayCheckinModal",
+        "texts": [
+          "Daily Check-in",
+          "×",
+          "Sleep hours (last night)",
+          "Water glasses (today)",
+          "Energy level",
+          "Stress level",
+          "−",
+          "1 = calm",
+          "3",
+          "5 = very stressed",
+          "+",
+          "Save",
+          "Cancel"
+        ],
+        "attrs": [
+          "aria-label:Close",
+          "placeholder:e.g., 7.5",
+          "placeholder:e.g., 6",
+          "aria-label:Decrease",
+          "aria-label:Increase"
+        ]
+      }
+    },
+    "390": {
+      "feed": {
+        "#feed-view": {
+          "texts": [
+            "Recovery: no sensor data",
+            "Activity: no data",
+            "Screen: no data",
+            "Pulse: no data",
+            "Good morning.",
+            "Today",
+            "Log how you slept · 1 min",
+            "Log",
+            "Your focus areas",
+            "Sleep & Recovery",
+            "Answer a quick question in Talk to personalize this.",
+            "Talk",
+            "How long do you usually sleep?",
+            "<6h",
+            "6–7h",
+            "7–8h",
+            "8h+",
+            "Rather not say",
+            "Movement & Load",
+            "Answer a quick question in Talk to personalize this.",
+            "Talk",
+            "How active is a typical week?",
+            "Sedentary",
+            "Light",
+            "Moderate",
+            "Very active",
+            "Rather not say",
+            "Nutrition & Metabolism",
+            "Answer a quick question in Talk to personalize this.",
+            "Talk",
+            "What diet type is closest?",
+            "Balanced",
+            "Low-carb",
+            "High-protein",
+            "Vegetarian",
+            "Vegan",
+            "Not sure",
+            "Rather not say",
+            "Stress & Nervous System",
+            "Answer a quick question in Talk to personalize this.",
+            "Talk",
+            "How stressed do you feel (1–5)?",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "Rather not say",
+            "+ Add Focus"
+          ],
+          "attrs": [
+            "aria-label:Your focus areas",
+            "aria-label:Add new focus area"
+          ]
+        },
+        "#bottomNav": {
+          "texts": [
+            "Feed",
+            "Talk",
+            "Services",
+            "Profile"
+          ],
+          "attrs": [
+            "aria-label:Feed",
+            "aria-label:Talk",
+            "aria-label:Services",
+            "aria-label:Profile"
+          ]
+        },
+        "htmlLang": "en",
+        "languageOptions": [
+          {
+            "value": "en",
+            "label": "English"
+          },
+          {
+            "value": "ru",
+            "label": "Русский"
+          },
+          {
+            "value": "uk",
+            "label": "Українська"
+          },
+          {
+            "value": "es",
+            "label": "Español"
+          }
+        ]
+      },
+      "talk": {
+        "#talk-view": {
+          "texts": [
+            "⋯",
+            "Today",
+            "How many hours do you usually sleep — under 6, 6–7, 7–8, or 8+?",
+            "<6h",
+            "6–7h",
+            "7–8h",
+            "8h+",
+            "Rather not say",
+            "TIME",
+            "+",
+            "Send"
+          ],
+          "attrs": [
+            "aria-label:Talk options",
+            "aria-label:More options",
+            "aria-label:Quick actions",
+            "aria-label:Type a message",
+            "placeholder:Message"
+          ]
+        },
+        "#bottomNav": {
+          "texts": [
+            "Feed",
+            "Talk",
+            "Services",
+            "Profile"
+          ],
+          "attrs": [
+            "aria-label:Feed",
+            "aria-label:Talk",
+            "aria-label:Services",
+            "aria-label:Profile"
+          ]
+        },
+        "htmlLang": "en",
+        "languageOptions": [
+          {
+            "value": "en",
+            "label": "English"
+          },
+          {
+            "value": "ru",
+            "label": "Русский"
+          },
+          {
+            "value": "uk",
+            "label": "Українська"
+          },
+          {
+            "value": "es",
+            "label": "Español"
+          }
+        ]
+      },
+      "settings": {
+        "#profile-view": {
+          "texts": [
+            "A",
+            "Alex",
+            "Obrium knows 0 things",
+            "Next step:",
+            "Add your sleep duration",
+            "Your Body",
+            "Your Health",
+            "Your Mind",
+            "Lifestyle & Habits",
+            "Goals & Intent",
+            "Settings & Theme"
+          ],
+          "attrs": [
+            "aria-label:Open settings",
+            "title:Settings",
+            "title:How completely Obrium understands you",
+            "aria-label:Show or hide profile details"
+          ]
+        },
+        "#bottomNav": {
+          "texts": [
+            "Feed",
+            "Talk",
+            "Services",
+            "Profile"
+          ],
+          "attrs": [
+            "aria-label:Feed",
+            "aria-label:Talk",
+            "aria-label:Services",
+            "aria-label:Profile"
+          ]
+        },
+        "#settingsModalOverlay.is-active, #settingsModalOverlay[style*=\"flex\"], #settingsModal": {
+          "texts": [
+            "Settings",
+            "×",
+            "App & Preferences",
+            "Language",
+            "Daily check-ins",
+            "Short morning and evening questions about your wellbeing.",
+            "Reminders & tips",
+            "Allow Obrium to remind you about check-ins and programs.",
+            "Developer Demo Mode",
+            "Simulate live sensor data and system status.",
+            "Graphite",
+            "INTERFACE GLOW (AURA MODE)",
+            "Neon rim lighting on tiles and controls. Off for a flat monolith look.",
+            "CORE: LOCAL",
+            "RECONNECT",
+            "Your Data",
+            "Edit profile data",
+            "Age, body, health, mind, lifestyle.",
+            "→",
+            "Notes Obrium has inferred about you",
+            "Guessed from what you type and tap — not written by you. Sent with Talk requests.",
+            "→",
+            "Connect health sources",
+            "Google Fit, Apple Health (coming soon).",
+            "→",
+            "Coming soon",
+            "Privacy & Security",
+            "Ask me profile questions automatically when I open Talk",
+            "On: Talk asks the next profile question, and a follow-up about a step you tried or something you already stated, from a fixed script on this device, without sending it to Google. Off: Talk won't ask profile questions or those follow-ups on its own; you can still fill in your profile via Edit profile data or ask Talk directly.",
+            "Run automatic health checks on new biometric data",
+            "On: newly logged steps or sleep are sent to Google's Gemini API to check for a significant shortfall. Off: nothing is sent; values still save on this device, and nothing checks them for shortfalls.",
+            "Generate advice on my Feed using AI",
+            "On: when the app or Feed opens and after a check-in, your age, goals, diet, habits and today's logged values are sent to Google's Gemini API to write the \"Today's advice\" card. Off: nothing is sent and the card is hidden.",
+            "Privacy Policy",
+            "→",
+            "Terms of Use",
+            "→",
+            "Your data is stored on your device. To write Talk replies and Feed advice and run health checks, your messages and relevant profile and health data are sent to Google's Gemini API, sometimes automatically (when you open Talk or Feed, or when new steps or sleep are logged — each of these can be switched off above) — see the Privacy Policy. Obrium is not a medical service.",
+            "Delete all local data",
+            "→",
+            "About Obrium",
+            "Obrium is a personal wellbeing assistant.",
+            "It helps you understand your body, mind and habits step by step.",
+            "Version",
+            "v1.0.0 (PWA)",
+            "Build id",
+            "BUILD",
+            "CHECK",
+            "CHECK",
+            "Privacy",
+            "·",
+            "Terms",
+            "·",
+            "CHECK",
+            "Contact details will appear here once the founder publishes a contact address.",
+            "Location",
+            "Country (optional)",
+            "City or ZIP",
+            "Save Location",
+            "Use my location",
+            "Using browser location",
+            "Send feedback",
+            "→",
+            "Send Log to Dev",
+            "Bug report or UX thoughts from the app.",
+            "→",
+            "Rate app",
+            "Google Play (coming soon).",
+            "→"
+          ],
+          "attrs": [
+            "aria-label:Close",
+            "aria-label:Interface glow (aura mode)",
+            "aria-label:Obrium running in local mode",
+            "title:Obrium relay not connected. Your data is stored on this device; Talk connects to the relay when it needs the AI.",
+            "title:meta=BUILD css=BUILD js=BUILD sw=BUILD",
+            "aria-label:Legal and contact",
+            "placeholder:e.g., USA",
+            "placeholder:e.g., New York or 10001"
+          ]
+        },
+        "htmlLang": "en",
+        "languageOptions": [
+          {
+            "value": "en",
+            "label": "English"
+          },
+          {
+            "value": "ru",
+            "label": "Русский"
+          },
+          {
+            "value": "uk",
+            "label": "Українська"
+          },
+          {
+            "value": "es",
+            "label": "Español"
+          }
+        ]
+      },
+      "settingsPanel": {
+        "selector": "#settingsModal",
+        "texts": [
+          "Settings",
+          "×",
+          "App & Preferences",
+          "Language",
+          "Daily check-ins",
+          "Short morning and evening questions about your wellbeing.",
+          "Reminders & tips",
+          "Allow Obrium to remind you about check-ins and programs.",
+          "Developer Demo Mode",
+          "Simulate live sensor data and system status.",
+          "Graphite",
+          "INTERFACE GLOW (AURA MODE)",
+          "Neon rim lighting on tiles and controls. Off for a flat monolith look.",
+          "CORE: LOCAL",
+          "RECONNECT",
+          "Your Data",
+          "Edit profile data",
+          "Age, body, health, mind, lifestyle.",
+          "→",
+          "Notes Obrium has inferred about you",
+          "Guessed from what you type and tap — not written by you. Sent with Talk requests.",
+          "→",
+          "Connect health sources",
+          "Google Fit, Apple Health (coming soon).",
+          "→",
+          "Coming soon",
+          "Privacy & Security",
+          "Ask me profile questions automatically when I open Talk",
+          "On: Talk asks the next profile question, and a follow-up about a step you tried or something you already stated, from a fixed script on this device, without sending it to Google. Off: Talk won't ask profile questions or those follow-ups on its own; you can still fill in your profile via Edit profile data or ask Talk directly.",
+          "Run automatic health checks on new biometric data",
+          "On: newly logged steps or sleep are sent to Google's Gemini API to check for a significant shortfall. Off: nothing is sent; values still save on this device, and nothing checks them for shortfalls.",
+          "Generate advice on my Feed using AI",
+          "On: when the app or Feed opens and after a check-in, your age, goals, diet, habits and today's logged values are sent to Google's Gemini API to write the \"Today's advice\" card. Off: nothing is sent and the card is hidden.",
+          "Privacy Policy",
+          "→",
+          "Terms of Use",
+          "→",
+          "Your data is stored on your device. To write Talk replies and Feed advice and run health checks, your messages and relevant profile and health data are sent to Google's Gemini API, sometimes automatically (when you open Talk or Feed, or when new steps or sleep are logged — each of these can be switched off above) — see the Privacy Policy. Obrium is not a medical service.",
+          "Delete all local data",
+          "→",
+          "About Obrium",
+          "Obrium is a personal wellbeing assistant.",
+          "It helps you understand your body, mind and habits step by step.",
+          "Version",
+          "v1.0.0 (PWA)",
+          "Build id",
+          "BUILD",
+          "CHECK",
+          "CHECK",
+          "Privacy",
+          "·",
+          "Terms",
+          "·",
+          "CHECK",
+          "Contact details will appear here once the founder publishes a contact address.",
+          "Location",
+          "Country (optional)",
+          "City or ZIP",
+          "Save Location",
+          "Use my location",
+          "Using browser location",
+          "Send feedback",
+          "→",
+          "Send Log to Dev",
+          "Bug report or UX thoughts from the app.",
+          "→",
+          "Rate app",
+          "Google Play (coming soon).",
+          "→"
+        ],
+        "attrs": [
+          "aria-label:Close",
+          "aria-label:Interface glow (aura mode)",
+          "aria-label:Obrium running in local mode",
+          "title:Obrium relay not connected. Your data is stored on this device; Talk connects to the relay when it needs the AI.",
+          "title:meta=BUILD css=BUILD js=BUILD sw=BUILD",
+          "aria-label:Legal and contact",
+          "placeholder:e.g., USA",
+          "placeholder:e.g., New York or 10001"
+        ]
+      },
+      "addFocus": {
+        "selector": "#obrium-ultimate-agent-creator-overlay",
+        "texts": [
+          "Which Focus Area are you adding?",
+          "All 4 Focus Areas are already on your Feed.",
+          "Continue"
+        ],
+        "attrs": [
+          "aria-label:Focus Area deployment modal",
+          "aria-label:Close deployment wizard",
+          "title:Close"
+        ]
+      },
+      "checkin": {
+        "selector": "#dayCheckinModal",
+        "texts": [
+          "Daily Check-in",
+          "×",
+          "Sleep hours (last night)",
+          "Water glasses (today)",
+          "Energy level",
+          "Stress level",
+          "−",
+          "1 = calm",
+          "3",
+          "5 = very stressed",
+          "+",
+          "Save",
+          "Cancel"
+        ],
+        "attrs": [
+          "aria-label:Close",
+          "placeholder:e.g., 7.5",
+          "placeholder:e.g., 6",
+          "aria-label:Decrease",
+          "aria-label:Increase"
+        ]
+      }
+    },
+    "1280": {
+      "feed": {
+        "#col-left": {
+          "texts": [
+            "A",
+            "Alex",
+            "Obrium knows 0 things",
+            "Next step:",
+            "Add your sleep duration",
+            "Your Body",
+            "Your Health",
+            "Your Mind",
+            "Lifestyle & Habits",
+            "Goals & Intent",
+            "Settings & Theme"
+          ],
+          "attrs": [
+            "aria-label:Open settings",
+            "title:Settings",
+            "title:How completely Obrium understands you",
+            "aria-label:Show or hide profile details"
+          ]
+        },
+        "#centerTabs": {
+          "texts": [
+            "Feed",
+            "Talk"
+          ],
+          "attrs": [
+            "aria-label:Feed or Talk",
+            "aria-label:Open calendar",
+            "title:Calendar"
+          ]
+        },
+        "#feed-view": {
+          "texts": [
+            "Recovery: no sensor data",
+            "Activity: no data",
+            "Screen: no data",
+            "Pulse: no data",
+            "Good morning.",
+            "Today",
+            "Log how you slept · 1 min",
+            "Log",
+            "Your focus areas",
+            "Sleep & Recovery",
+            "Answer a quick question in Talk to personalize this.",
+            "Talk",
+            "How long do you usually sleep?",
+            "<6h",
+            "6–7h",
+            "7–8h",
+            "8h+",
+            "Rather not say",
+            "Movement & Load",
+            "Answer a quick question in Talk to personalize this.",
+            "Talk",
+            "How active is a typical week?",
+            "Sedentary",
+            "Light",
+            "Moderate",
+            "Very active",
+            "Rather not say",
+            "Nutrition & Metabolism",
+            "Answer a quick question in Talk to personalize this.",
+            "Talk",
+            "What diet type is closest?",
+            "Balanced",
+            "Low-carb",
+            "High-protein",
+            "Vegetarian",
+            "Vegan",
+            "Not sure",
+            "Rather not say",
+            "Stress & Nervous System",
+            "Answer a quick question in Talk to personalize this.",
+            "Talk",
+            "How stressed do you feel (1–5)?",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "Rather not say",
+            "+ Add Focus"
+          ],
+          "attrs": [
+            "aria-label:Your focus areas",
+            "aria-label:Add new focus area"
+          ]
+        },
+        "#col-right": {
+          "texts": [
+            "Focus Areas",
+            "›"
+          ],
+          "attrs": []
+        },
+        "htmlLang": "en",
+        "languageOptions": [
+          {
+            "value": "en",
+            "label": "English"
+          },
+          {
+            "value": "ru",
+            "label": "Русский"
+          },
+          {
+            "value": "uk",
+            "label": "Українська"
+          },
+          {
+            "value": "es",
+            "label": "Español"
+          }
+        ]
+      },
+      "talk": {
+        "#col-left": {
+          "texts": [
+            "A",
+            "Alex",
+            "Obrium knows 0 things",
+            "Next step:",
+            "Add your sleep duration",
+            "Your Body",
+            "Your Health",
+            "Your Mind",
+            "Lifestyle & Habits",
+            "Goals & Intent",
+            "Settings & Theme"
+          ],
+          "attrs": [
+            "aria-label:Open settings",
+            "title:Settings",
+            "title:How completely Obrium understands you",
+            "aria-label:Show or hide profile details"
+          ]
+        },
+        "#centerTabs": {
+          "texts": [
+            "Feed",
+            "Talk"
+          ],
+          "attrs": [
+            "aria-label:Feed or Talk",
+            "aria-label:Open calendar",
+            "title:Calendar"
+          ]
+        },
+        "#talk-view": {
+          "texts": [
+            "⋯",
+            "Today",
+            "How many hours do you usually sleep — under 6, 6–7, 7–8, or 8+?",
+            "<6h",
+            "6–7h",
+            "7–8h",
+            "8h+",
+            "Rather not say",
+            "TIME",
+            "+",
+            "Send"
+          ],
+          "attrs": [
+            "aria-label:Talk options",
+            "aria-label:More options",
+            "aria-label:Quick actions",
+            "aria-label:Type a message",
+            "placeholder:Message"
+          ]
+        },
+        "#col-right": {
+          "texts": [
+            "Focus Areas",
+            "›"
+          ],
+          "attrs": []
+        },
+        "htmlLang": "en",
+        "languageOptions": [
+          {
+            "value": "en",
+            "label": "English"
+          },
+          {
+            "value": "ru",
+            "label": "Русский"
+          },
+          {
+            "value": "uk",
+            "label": "Українська"
+          },
+          {
+            "value": "es",
+            "label": "Español"
+          }
+        ]
+      },
+      "settings": {
+        "#col-left": {
+          "texts": [
+            "A",
+            "Alex",
+            "Obrium knows 0 things",
+            "Next step:",
+            "Add your sleep duration",
+            "Your Body",
+            "Your Health",
+            "Your Mind",
+            "Lifestyle & Habits",
+            "Goals & Intent",
+            "Settings & Theme"
+          ],
+          "attrs": [
+            "aria-label:Open settings",
+            "title:Settings",
+            "title:How completely Obrium understands you",
+            "aria-label:Show or hide profile details"
+          ]
+        },
+        "#centerTabs": {
+          "texts": [
+            "Feed",
+            "Talk"
+          ],
+          "attrs": [
+            "aria-label:Feed or Talk",
+            "aria-label:Open calendar",
+            "title:Calendar"
+          ]
+        },
+        "#feed-view": {
+          "texts": [
+            "Recovery: no sensor data",
+            "Activity: no data",
+            "Screen: no data",
+            "Pulse: no data",
+            "Good morning.",
+            "Today",
+            "Log how you slept · 1 min",
+            "Log",
+            "Your focus areas",
+            "Sleep & Recovery",
+            "Answer a quick question in Talk to personalize this.",
+            "Talk",
+            "How long do you usually sleep?",
+            "<6h",
+            "6–7h",
+            "7–8h",
+            "8h+",
+            "Rather not say",
+            "Movement & Load",
+            "Answer a quick question in Talk to personalize this.",
+            "Talk",
+            "How active is a typical week?",
+            "Sedentary",
+            "Light",
+            "Moderate",
+            "Very active",
+            "Rather not say",
+            "Nutrition & Metabolism",
+            "Answer a quick question in Talk to personalize this.",
+            "Talk",
+            "What diet type is closest?",
+            "Balanced",
+            "Low-carb",
+            "High-protein",
+            "Vegetarian",
+            "Vegan",
+            "Not sure",
+            "Rather not say",
+            "Stress & Nervous System",
+            "Answer a quick question in Talk to personalize this.",
+            "Talk",
+            "How stressed do you feel (1–5)?",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "Rather not say",
+            "+ Add Focus"
+          ],
+          "attrs": [
+            "aria-label:Your focus areas",
+            "aria-label:Add new focus area"
+          ]
+        },
+        "#col-right": {
+          "texts": [
+            "Focus Areas",
+            "›"
+          ],
+          "attrs": []
+        },
+        "#settingsModalOverlay.is-active, #settingsModalOverlay[style*=\"flex\"], #settingsModal": {
+          "texts": [
+            "Settings",
+            "×",
+            "App & Preferences",
+            "Language",
+            "Daily check-ins",
+            "Short morning and evening questions about your wellbeing.",
+            "Reminders & tips",
+            "Allow Obrium to remind you about check-ins and programs.",
+            "Developer Demo Mode",
+            "Simulate live sensor data and system status.",
+            "Graphite",
+            "INTERFACE GLOW (AURA MODE)",
+            "Neon rim lighting on tiles and controls. Off for a flat monolith look.",
+            "CORE: LOCAL",
+            "RECONNECT",
+            "Your Data",
+            "Edit profile data",
+            "Age, body, health, mind, lifestyle.",
+            "→",
+            "Notes Obrium has inferred about you",
+            "Guessed from what you type and tap — not written by you. Sent with Talk requests.",
+            "→",
+            "Connect health sources",
+            "Google Fit, Apple Health (coming soon).",
+            "→",
+            "Coming soon",
+            "Privacy & Security",
+            "Ask me profile questions automatically when I open Talk",
+            "On: Talk asks the next profile question, and a follow-up about a step you tried or something you already stated, from a fixed script on this device, without sending it to Google. Off: Talk won't ask profile questions or those follow-ups on its own; you can still fill in your profile via Edit profile data or ask Talk directly.",
+            "Run automatic health checks on new biometric data",
+            "On: newly logged steps or sleep are sent to Google's Gemini API to check for a significant shortfall. Off: nothing is sent; values still save on this device, and nothing checks them for shortfalls.",
+            "Generate advice on my Feed using AI",
+            "On: when the app or Feed opens and after a check-in, your age, goals, diet, habits and today's logged values are sent to Google's Gemini API to write the \"Today's advice\" card. Off: nothing is sent and the card is hidden.",
+            "Privacy Policy",
+            "→",
+            "Terms of Use",
+            "→",
+            "Your data is stored on your device. To write Talk replies and Feed advice and run health checks, your messages and relevant profile and health data are sent to Google's Gemini API, sometimes automatically (when you open Talk or Feed, or when new steps or sleep are logged — each of these can be switched off above) — see the Privacy Policy. Obrium is not a medical service.",
+            "Delete all local data",
+            "→",
+            "About Obrium",
+            "Obrium is a personal wellbeing assistant.",
+            "It helps you understand your body, mind and habits step by step.",
+            "Version",
+            "v1.0.0 (PWA)",
+            "Build id",
+            "BUILD",
+            "CHECK",
+            "CHECK",
+            "Privacy",
+            "·",
+            "Terms",
+            "·",
+            "CHECK",
+            "Contact details will appear here once the founder publishes a contact address.",
+            "Location",
+            "Country (optional)",
+            "City or ZIP",
+            "Save Location",
+            "Use my location",
+            "Using browser location",
+            "Send feedback",
+            "→",
+            "Send Log to Dev",
+            "Bug report or UX thoughts from the app.",
+            "→",
+            "Rate app",
+            "Google Play (coming soon).",
+            "→"
+          ],
+          "attrs": [
+            "aria-label:Close",
+            "aria-label:Interface glow (aura mode)",
+            "aria-label:Obrium running in local mode",
+            "title:Obrium relay not connected. Your data is stored on this device; Talk connects to the relay when it needs the AI.",
+            "title:meta=BUILD css=BUILD js=BUILD sw=BUILD",
+            "aria-label:Legal and contact",
+            "placeholder:e.g., USA",
+            "placeholder:e.g., New York or 10001"
+          ]
+        },
+        "htmlLang": "en",
+        "languageOptions": [
+          {
+            "value": "en",
+            "label": "English"
+          },
+          {
+            "value": "ru",
+            "label": "Русский"
+          },
+          {
+            "value": "uk",
+            "label": "Українська"
+          },
+          {
+            "value": "es",
+            "label": "Español"
+          }
+        ]
+      },
+      "settingsPanel": {
+        "selector": "#settingsModal",
+        "texts": [
+          "Settings",
+          "×",
+          "App & Preferences",
+          "Language",
+          "Daily check-ins",
+          "Short morning and evening questions about your wellbeing.",
+          "Reminders & tips",
+          "Allow Obrium to remind you about check-ins and programs.",
+          "Developer Demo Mode",
+          "Simulate live sensor data and system status.",
+          "Graphite",
+          "INTERFACE GLOW (AURA MODE)",
+          "Neon rim lighting on tiles and controls. Off for a flat monolith look.",
+          "CORE: LOCAL",
+          "RECONNECT",
+          "Your Data",
+          "Edit profile data",
+          "Age, body, health, mind, lifestyle.",
+          "→",
+          "Notes Obrium has inferred about you",
+          "Guessed from what you type and tap — not written by you. Sent with Talk requests.",
+          "→",
+          "Connect health sources",
+          "Google Fit, Apple Health (coming soon).",
+          "→",
+          "Coming soon",
+          "Privacy & Security",
+          "Ask me profile questions automatically when I open Talk",
+          "On: Talk asks the next profile question, and a follow-up about a step you tried or something you already stated, from a fixed script on this device, without sending it to Google. Off: Talk won't ask profile questions or those follow-ups on its own; you can still fill in your profile via Edit profile data or ask Talk directly.",
+          "Run automatic health checks on new biometric data",
+          "On: newly logged steps or sleep are sent to Google's Gemini API to check for a significant shortfall. Off: nothing is sent; values still save on this device, and nothing checks them for shortfalls.",
+          "Generate advice on my Feed using AI",
+          "On: when the app or Feed opens and after a check-in, your age, goals, diet, habits and today's logged values are sent to Google's Gemini API to write the \"Today's advice\" card. Off: nothing is sent and the card is hidden.",
+          "Privacy Policy",
+          "→",
+          "Terms of Use",
+          "→",
+          "Your data is stored on your device. To write Talk replies and Feed advice and run health checks, your messages and relevant profile and health data are sent to Google's Gemini API, sometimes automatically (when you open Talk or Feed, or when new steps or sleep are logged — each of these can be switched off above) — see the Privacy Policy. Obrium is not a medical service.",
+          "Delete all local data",
+          "→",
+          "About Obrium",
+          "Obrium is a personal wellbeing assistant.",
+          "It helps you understand your body, mind and habits step by step.",
+          "Version",
+          "v1.0.0 (PWA)",
+          "Build id",
+          "BUILD",
+          "CHECK",
+          "CHECK",
+          "Privacy",
+          "·",
+          "Terms",
+          "·",
+          "CHECK",
+          "Contact details will appear here once the founder publishes a contact address.",
+          "Location",
+          "Country (optional)",
+          "City or ZIP",
+          "Save Location",
+          "Use my location",
+          "Using browser location",
+          "Send feedback",
+          "→",
+          "Send Log to Dev",
+          "Bug report or UX thoughts from the app.",
+          "→",
+          "Rate app",
+          "Google Play (coming soon).",
+          "→"
+        ],
+        "attrs": [
+          "aria-label:Close",
+          "aria-label:Interface glow (aura mode)",
+          "aria-label:Obrium running in local mode",
+          "title:Obrium relay not connected. Your data is stored on this device; Talk connects to the relay when it needs the AI.",
+          "title:meta=BUILD css=BUILD js=BUILD sw=BUILD",
+          "aria-label:Legal and contact",
+          "placeholder:e.g., USA",
+          "placeholder:e.g., New York or 10001"
+        ]
+      },
+      "addFocus": {
+        "selector": "#obrium-ultimate-agent-creator-overlay",
+        "texts": [
+          "Which Focus Area are you adding?",
+          "All 4 Focus Areas are already on your Feed.",
+          "Continue"
+        ],
+        "attrs": [
+          "aria-label:Focus Area deployment modal",
+          "aria-label:Close deployment wizard",
+          "title:Close"
+        ]
+      },
+      "checkin": {
+        "selector": "#dayCheckinModal",
+        "texts": [
+          "Daily Check-in",
+          "×",
+          "Sleep hours (last night)",
+          "Water glasses (today)",
+          "Energy level",
+          "Stress level",
+          "−",
+          "1 = calm",
+          "3",
+          "5 = very stressed",
+          "+",
+          "Save",
+          "Cancel"
+        ],
+        "attrs": [
+          "aria-label:Close",
+          "placeholder:e.g., 7.5",
+          "placeholder:e.g., 6",
+          "aria-label:Decrease",
+          "aria-label:Increase"
+        ]
+      }
+    }
+  },
+  "onboarding390": {
+    "welcome": {
+      "selector": "#systemOnboardingOverlay",
+      "texts": [
+        "Obrium learns you.",
+        "Not from forms — from your data and conversation.",
+        "Get Started"
+      ],
+      "attrs": []
+    },
+    "consent": {
+      "selector": "#systemOnboardingOverlay",
+      "texts": [
+        "How Obrium uses AI",
+        "Talk's replies, Feed advice and automatic health checks are written by Google's Gemini. To do that, Obrium sends the relevant profile and health data you've provided to Google's Gemini API through its relay server. Because Obrium currently uses Gemini's free tier, Google may use this data to improve its AI models, and it may be reviewed by people at Google (",
+        "). You can switch off automatic profile questions, health checks and Feed advice in Settings → Privacy & Security.",
+        "Google's Gemini API terms",
+        "Read the Privacy Policy",
+        "I understand"
+      ],
+      "attrs": []
+    },
+    "focus": {
+      "selector": "#systemOnboardingOverlay",
+      "texts": [
+        "Choose your Focus Areas",
+        "Pick 1 to 3 priorities to start. You can add more later.",
+        "Sleep & Recovery",
+        "Sleep duration, quality, and daily readiness.",
+        "Movement & Load",
+        "Steps, training load, and physical exertion.",
+        "Nutrition & Metabolism",
+        "Meals, hydration, and metabolic patterns.",
+        "Stress & Nervous System",
+        "Stress load, HRV, and nervous system recovery.",
+        "0 of 3 selected",
+        "Continue"
+      ],
+      "attrs": []
+    }
+  }
+}

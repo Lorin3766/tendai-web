@@ -23,6 +23,7 @@ import { assembleTalkPayoff, whyNextLine } from '../talk/talk-payoff.js';
 import { getFocusAreaById } from '../human-os/focus-areas.js';
 import { applyKnownFactsToProfile } from '../facts/facts-read.js';
 import { profileState } from '../../state.js';
+import { t, tOr } from '../../i18n/index.js';
 
 /**
  * @param {object} profile
@@ -74,10 +75,10 @@ export function nextCardQuestion(profile, areaId) {
   };
   // 14d-4: when a prior known answer exists, prefer the why-next wording as the ask label.
   let ask =
-    SHORT_ASK[question.path] ||
+    (SHORT_ASK[question.path] ? tOr(`ask.${question.path}.short`, SHORT_ASK[question.path]) : '') ||
     getConversationalAsk(question) ||
     spec?.ask ||
-    'Answer this in Talk';
+    t('feed.card.askTalk');
   const signals = signalsFor(areaId);
   const idx = signals.findIndex((s) => s.section === signal.section && s.field === signal.field);
   if (idx > 0) {

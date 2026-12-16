@@ -1,6 +1,7 @@
 // Serron — Proactive Talk: parse a free-text reply into a profile-modal field value.
 // Isolated from free-form chat. Simple matching only — ambiguous replies ask a follow-up.
 
+import { tOr } from '../../i18n/index.js';
 import { profileState } from '../../state.js';
 import { markProfileFieldExplicit } from '../profile/profile-schema.js';
 import { feetInToCm, lbToKg } from '../storage/units.js';
@@ -509,6 +510,14 @@ function midpoint(values) {
  * Tap chips for a clarify turn. Values match stored profile-modal format.
  * @returns {Array<{ label: string, value: * }>}
  */
+function displayChipLabel(option) {
+  const value = String(option?.value ?? '');
+  if (value === '<6h' || value === '6-7h' || value === '7-8h' || value === '8h+') {
+    return tOr(`chip.sleep.${value}`, option.label);
+  }
+  return tOr(`chip.${value}`, option.label);
+}
+
 export function getClarifyTapOptions(question) {
   const spec = getProfileFieldSpec(question?.sectionKey, question?.fieldKey);
   if (!spec) return [];
@@ -516,7 +525,7 @@ export function getClarifyTapOptions(question) {
     // 14d-2: render ALL choice options (Rather not say stays a separate control).
     return (spec.options || [])
       .filter((o) => o.value !== 'prefer-not-say')
-      .map((o) => ({ label: o.label, value: o.value }));
+      .map((o) => ({ label: displayChipLabel(o), value: o.value }));
   }
   if (spec.type === 'scale') {
     const out = [];
@@ -890,7 +899,9 @@ export function classifyProfileReply(question, text) {
 export function getConversationalAsk(question) {
   if (!question) return 'Could I ask one more detail?';
   const spec = getProfileFieldSpec(question.sectionKey, question.fieldKey);
-  return spec?.ask || `Could I ask about your ${String(question.fieldLabel || 'next detail').toLowerCase()}?`;
+  const path = `${question.sectionKey}.${question.fieldKey}`;
+  if (spec?.ask) return tOr(`ask.${path}`, spec.ask);
+  return `Could I ask about your ${String(question.fieldLabel || 'next detail').toLowerCase()}?`;
 }
 
 /**

@@ -11,6 +11,7 @@ import {
 import { getFocusAreaById, getVisibleFocusAreaIds } from '../human-os/focus-areas.js';
 import { applyKnownFactsToProfile } from '../facts/facts-read.js';
 import { sleepDurationDisplay } from './sleep-duration.js';
+import { t } from '../../i18n/index.js';
 
 /**
  * Least sensitive first. `echo` is how Feed may repeat the answer (9c).
@@ -103,10 +104,10 @@ export const SETTINGS_CITY_CALIBRATION = 'Add your city in Settings to personali
 export function calibrationLine(profile, areaId) {
   const { n, m } = signalProgress(profile, areaId);
   if (!m || n >= m) return '';
-  if (!areaHasAskableSignal(areaId)) return SETTINGS_CITY_CALIBRATION;
+  if (!areaHasAskableSignal(areaId)) return t('feed.card.city');
   // Keep internal progress; user-visible copy avoids "Calibration" / "signals".
-  if (n >= 1) return 'One more answer in Talk sharpens this card.';
-  return 'Answer a quick question in Talk to personalize this.';
+  if (n >= 1) return t('feed.card.sharpen');
+  return t('feed.card.personalize');
 }
 
 /** The calibration button opens Settings when none of the area's signals can be asked in Talk. */

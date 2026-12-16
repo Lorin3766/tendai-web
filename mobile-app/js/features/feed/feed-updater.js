@@ -12,6 +12,7 @@ import { getCurrentContext } from './context-engine.js';
 import { renderAgentReportsSection } from './agent-reports-feed.js';
 import { withFeedRefreshBodyShield } from '../../core/gatekeeper.js';
 import { focusCues, formatWaterStat, wellbeingSummaryText } from './checkin-display.js';
+import { t } from '../../i18n/index.js';
 
 /** Set when user denied location; weather card shows "Location denied" and keeps link clickable */
 let locationDenied = false;
@@ -638,16 +639,16 @@ async function updateSensorGridAsync() {
   if (recoveryEl) {
     if (sleepHours != null && sleepTarget > 0) {
       recoveryPct = Math.min(100, Math.round((sleepHours / sleepTarget) * 100));
-      recoveryEl.textContent = `Recovery ${recoveryPct}%`;
+      recoveryEl.textContent = t('feed.sensor.recoveryPct', { n: recoveryPct });
     } else {
       const useProfileFallback = !(window.HealthSync && window.HealthSync.hasHardwareData && window.HealthSync.hasHardwareData())
         || (window.HealthSync && window.HealthSync.isUsingFallback && window.HealthSync.isUsingFallback());
       if (useProfileFallback && storageManager) {
         // System Integrity measures learned context, never health/recovery.
-        recoveryEl.textContent = 'Recovery: no sensor data';
+        recoveryEl.textContent = t('feed.sensor.recoveryNone');
         recoveryPct = null;
       } else {
-        recoveryEl.textContent = 'Recovery: no data';
+        recoveryEl.textContent = t('feed.sensor.recoveryNoData');
         recoveryPct = null;
       }
     }
@@ -661,7 +662,7 @@ async function updateSensorGridAsync() {
     if (steps != null && Number.isFinite(steps)) {
       strainEl.textContent = `Activity ${steps >= 1000 ? (steps / 1000).toFixed(1) + 'k' : String(steps)} steps`;
     } else {
-      strainEl.textContent = 'Activity: no data';
+      strainEl.textContent = t('feed.sensor.activityNone');
     }
   }
   const screenEl = document.getElementById('sensorValueScreen');
@@ -672,7 +673,7 @@ async function updateSensorGridAsync() {
       const m = Math.round(minutes % 60);
       screenEl.textContent = `Screen ${h > 0 ? h + 'h ' : ''}${m}m`;
     } else {
-      screenEl.textContent = 'Screen: no data';
+      screenEl.textContent = t('feed.sensor.screenNone');
     }
   }
   const pulseEl = document.getElementById('sensorValuePulse');
@@ -683,7 +684,7 @@ async function updateSensorGridAsync() {
     if (heartRateBpm != null && Number.isFinite(heartRateBpm)) {
       pulseEl.textContent = `Pulse ${Math.round(heartRateBpm)} BPM`;
     } else {
-      pulseEl.textContent = 'Pulse: no data';
+      pulseEl.textContent = t('feed.sensor.pulseNone');
     }
   }
 }

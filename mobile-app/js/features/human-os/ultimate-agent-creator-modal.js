@@ -20,7 +20,10 @@ import {
   isFocusAreaHidden,
   unhideFocusAreaId,
   getBehaviorModeUserLabel,
+  displayFocusAreaName,
+  displayFocusAreaDesc,
 } from './focus-areas.js';
+import { t } from '../../i18n/index.js';
 import { focusAreaGlyphHtml, focusAreaStyleVars } from './focus-area-visuals.js';
 
 /**
@@ -851,31 +854,31 @@ export function openUltimateAgentCreatorModalAfterPurge(onDone) {
   }
 
   function getContinueLabel() {
-    if (state.phase === 2) return 'Initialize Focus Area';
+    if (state.phase === 2) return t('addfocus.start');
     if (state.phase === 0) {
       const picked = getOrderedSelectedSectors()[0];
-      return picked ? `Continue — ${picked.name}` : 'Continue';
+      return picked ? t('addfocus.continueNamed', { name: displayFocusAreaName(picked.id) || picked.name }) : t('addfocus.continue');
     }
     if (state.phase === 1) {
       const n = state.selectedFunctionIds.size;
-      if (n === 0) return 'Continue';
-      return n === 1 ? 'Continue (1 mode)' : `Continue (${n} modes)`;
+      if (n === 0) return t('addfocus.continue');
+      return n === 1 ? t('addfocus.continueOne') : t('addfocus.continueN', { n });
     }
-    return 'Continue';
+    return t('addfocus.continue');
   }
 
   function getHeaderTitle() {
-    if (state.phase === 0) return 'Which Focus Area are you adding?';
-    if (state.phase === 1) return 'How should this Focus Area work?';
-    if (state.phase === 2) return 'What knowledge should it use?';
-    return 'Setting up';
+    if (state.phase === 0) return t('addfocus.title0');
+    if (state.phase === 1) return t('addfocus.title1');
+    if (state.phase === 2) return t('addfocus.title2');
+    return t('addfocus.titleBusy');
   }
 
   function getHeaderContextMarkup() {
     if (state.phase < 1) return '';
     const picked = getOrderedSelectedSectors()[0];
     const left = picked
-      ? `<div class="deploy-context-left">${esc(picked.name)}</div>`
+      ? `<div class="deploy-context-left">${esc(displayFocusAreaName(picked.id) || picked.name)}</div>`
       : '';
     const fns = getOrderedSelectedFunctionsForDeploy();
     // User-facing phrasing only — never surface Monitor/Analyzer/etc. here.
@@ -894,14 +897,14 @@ export function openUltimateAgentCreatorModalAfterPurge(onDone) {
     const entries = getFocusAreaPickerEntries();
     if (!entries.length) {
       return `
-        <p class="deploy-instruction">All ${sectors.length} Focus Areas are already on your Feed.</p>
+        <p class="deploy-instruction">${esc(t('addfocus.allOnFeed', { n: sectors.length }))}</p>
       `;
     }
     const tiles = entries
       .map(({ area, hidden }) => {
         const selected = !hidden && state.selectedSectorIds.has(area.id);
         const hiddenLabel = hidden
-          ? `<span class="deploy-tile-hidden-label">Hidden</span>`
+          ? `<span class="deploy-tile-hidden-label">${esc(t('addfocus.hidden'))}</span>`
           : '';
         return `
           <button
@@ -914,15 +917,15 @@ export function openUltimateAgentCreatorModalAfterPurge(onDone) {
             <span class="deploy-tile-check" aria-hidden="true">${selected ? '✓' : ''}</span>
             ${focusAreaGlyphHtml(area.id, 'deploy-tile-glyph')}
             <span class="deploy-tile-body">
-              <span class="deploy-tile-title">${esc(area.name)}${hiddenLabel}</span>
-              <span class="deploy-tile-desc">${esc(hidden ? 'Tap to bring this back to your Feed.' : area.desc)}</span>
+              <span class="deploy-tile-title">${esc(displayFocusAreaName(area.id) || area.name)}${hiddenLabel}</span>
+              <span class="deploy-tile-desc">${esc(hidden ? t('addfocus.restore') : displayFocusAreaDesc(area.id) || area.desc)}</span>
             </span>
           </button>
         `;
       })
       .join('');
     return `
-      <p class="deploy-instruction">Choose one to start learning with.</p>
+      <p class="deploy-instruction">${esc(t('addfocus.chooseOne'))}</p>
       <div class="deploy-tile-grid deploy-tile-grid--uniform">${tiles}</div>
     `;
   }
@@ -931,10 +934,10 @@ export function openUltimateAgentCreatorModalAfterPurge(onDone) {
     const visibleFns = getVisibleLogicFunctions();
     const toolbar = `
       <div class="deploy-tile-toolbar">
-        <p class="deploy-instruction deploy-instruction--toolbar">Pick one or more ways it can help.</p>
+        <p class="deploy-instruction deploy-instruction--toolbar">${esc(t('addfocus.pickModes'))}</p>
         <div class="deploy-tile-toolbar-actions">
-          <button type="button" class="deploy-bulk-btn" data-deploy-bulk="functions-all">Select all</button>
-          <button type="button" class="deploy-bulk-btn" data-deploy-bulk="functions-clear">Clear</button>
+          <button type="button" class="deploy-bulk-btn" data-deploy-bulk="functions-all">${esc(t('addfocus.selectAll'))}</button>
+          <button type="button" class="deploy-bulk-btn" data-deploy-bulk="functions-clear">${esc(t('addfocus.clear'))}</button>
         </div>
       </div>
     `;
@@ -1166,14 +1169,14 @@ export function openUltimateAgentCreatorModalAfterPurge(onDone) {
 
   function renderModal() {
     overlay.innerHTML = `
-      <div class="obrium-modal-overlay" role="dialog" aria-modal="true" aria-label="Focus Area deployment modal">
+      <div class="obrium-modal-overlay" role="dialog" aria-modal="true" aria-label="${esc(t('addfocus.modal'))}">
         <div class="obrium-modal-content obrium-modal-container glass-panel deploy-cyan deploy-phase-${state.phase}">
           <button
             type="button"
             class="deploy-modal-close-btn"
             data-deploy-close
-            aria-label="Close deployment wizard"
-            title="Close"
+            aria-label="${esc(t('addfocus.close'))}"
+            title="${esc(t('addfocus.closeTitle'))}"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
               <path
@@ -1190,7 +1193,7 @@ export function openUltimateAgentCreatorModalAfterPurge(onDone) {
           <div class="deploy-header-row">
             ${
               state.phase > 0 && state.phase < 3
-                ? '<button type="button" class="deploy-back-btn" data-deploy-nav="back" aria-label="Back to previous step">← Back</button>'
+                ? `<button type="button" class="deploy-back-btn" data-deploy-nav="back" aria-label="${esc(t('addfocus.backAria'))}">${esc(t('addfocus.back'))}</button>`
                 : '<span class="deploy-back-spacer" aria-hidden="true"></span>'
             }
             <h1 class="modal-header system-text">${getHeaderTitle()}</h1>
@@ -1278,7 +1281,7 @@ export function openUltimateAgentCreatorModalAfterPurge(onDone) {
       continueBtn.disabled = isContinueDisabled() || state.isBusy;
       continueBtn.setAttribute('aria-disabled', continueBtn.disabled ? 'true' : 'false');
       if (state.phase === 2 && getDuplicateSelections().length > 0) {
-        continueBtn.title = 'Initialization Blocked: This Focus Area is already active.';
+        continueBtn.title = t('addfocus.blocked');
       } else {
         continueBtn.removeAttribute('title');
       }

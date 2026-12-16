@@ -23,6 +23,8 @@ import {
   getCommonLedger,
   LEDGER_SOURCE_ULTIMATE_CREATOR,
 } from '../human-os/common-ledger.js';
+import { t } from '../../i18n/index.js';
+import { displayFocusAreaName, displayFocusAreaDesc } from '../human-os/focus-areas.js';
 
 const ONBOARDING_KEY = 'tendai_system_onboarding_v1';
 const GREETING_KEY = 'tendai_onboarding_greeting';
@@ -79,20 +81,23 @@ function buildOnboardingGreeting() {
   const steps = typeof window !== 'undefined' && window.HealthSync?.getStepsToday?.();
   const bpm = typeof window !== 'undefined' && window.HealthSync?.getHeartRateBpm?.();
   if (steps != null && Number.isFinite(steps)) {
-    parts.push(`about ${Number(steps).toLocaleString()} steps today`);
+    parts.push(t('talk.greeting.steps', { n: Number(steps).toLocaleString() }));
   }
   if (bpm != null && Number.isFinite(bpm)) {
-    parts.push(`a recent heart rate of ${bpm} bpm`);
+    parts.push(t('talk.greeting.bpm', { n: bpm }));
   }
 
-  let lead = "I'm online and starting to learn your baseline from conversation and whatever data you share.";
+  let lead = t('talk.greeting.empty');
   if (parts.length === 1) {
-    lead = `I'm online. From your health data I can already see ${parts[0]}.`;
+    lead = t('talk.greeting.one', { part: parts[0] });
   } else if (parts.length > 1) {
-    lead = `I'm online. From your health data I can see ${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}.`;
+    lead = t('talk.greeting.many', {
+      parts: parts.slice(0, -1).join(', '),
+      last: parts[parts.length - 1],
+    });
   }
 
-  return `${lead} Ask me anything — I'll answer from your personal context as it grows.`;
+  return `${lead}${t('talk.greeting.tail')}`;
 }
 
 /**
@@ -231,17 +236,17 @@ export function initSystemOnboarding() {
 
     if (step === STEP_WELCOME) {
       body = `
-        <h2 class="card-title system-onboarding-title">Obrium learns you.</h2>
-        <p class="welcome-modal-text system-onboarding-subtitle">Not from forms — from your data and conversation.</p>
+        <h2 class="card-title system-onboarding-title">${t('onboard.welcome.title')}</h2>
+        <p class="welcome-modal-text system-onboarding-subtitle">${t('onboard.welcome.subtitle')}</p>
       `;
-      footer = `<button type="button" class="btn btn-initialize profile-modal-save" data-os-next>Get Started</button>`;
+      footer = `<button type="button" class="btn btn-initialize profile-modal-save" data-os-next>${t('onboard.welcome.start')}</button>`;
     } else if (step === STEP_CONSENT) {
       body = `
-        <h2 class="card-title system-onboarding-title">How Obrium uses AI</h2>
-        <p class="welcome-modal-text">Talk's replies, Feed advice and automatic health checks are written by Google's Gemini. To do that, Obrium sends the relevant profile and health data you've provided to Google's Gemini API through its relay server. Because Obrium currently uses Gemini's free tier, Google may use this data to improve its AI models, and it may be reviewed by people at Google (<a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener" class="system-onboarding-link" data-os-google-terms-link>Google's Gemini API terms</a>). You can switch off automatic profile questions, health checks and Feed advice in Settings → Privacy &amp; Security.</p>
-        <p class="welcome-modal-text"><a href="privacy-policy.html" target="_blank" rel="noopener" class="system-onboarding-link" data-os-privacy-link>Read the Privacy Policy</a></p>
+        <h2 class="card-title system-onboarding-title">${t('onboard.consent.title')}</h2>
+        <p class="welcome-modal-text">${t('onboard.consent.body')}<a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener" class="system-onboarding-link" data-os-google-terms-link>${t('onboard.consent.terms')}</a>${t('onboard.consent.bodyAfter')}</p>
+        <p class="welcome-modal-text"><a href="privacy-policy.html" target="_blank" rel="noopener" class="system-onboarding-link" data-os-privacy-link>${t('onboard.consent.privacy')}</a></p>
       `;
-      footer = `<button type="button" class="btn btn-initialize profile-modal-save" data-os-ack-ai>I understand</button>`;
+      footer = `<button type="button" class="btn btn-initialize profile-modal-save" data-os-ack-ai>${t('onboard.consent.ack')}</button>`;
     } else if (step === STEP_FOCUS) {
       const chips = getStage1FocusAreas().map((area) => {
         const selected = answers.focusAreaIds.includes(area.id);
@@ -249,23 +254,23 @@ export function initSystemOnboarding() {
           <button type="button" class="btn system-onboarding-focus-chip${selected ? ' is-selected' : ''}" data-os-focus-area="${area.id}" aria-pressed="${selected}" style="${focusAreaStyleVars(area.id)}">
             ${focusAreaGlyphHtml(area.id, 'system-onboarding-focus-glyph')}
             <span class="system-onboarding-focus-copy">
-              <span class="system-onboarding-focus-name">${area.name}</span>
-              <span class="system-onboarding-focus-desc">${area.desc}</span>
+              <span class="system-onboarding-focus-name">${displayFocusAreaName(area.id)}</span>
+              <span class="system-onboarding-focus-desc">${displayFocusAreaDesc(area.id)}</span>
             </span>
             ${selected ? '<span class="system-onboarding-focus-check" aria-hidden="true">✓</span>' : ''}
           </button>
         `;
       }).join('');
       body = `
-        <h2 class="card-title system-onboarding-title">Choose your Focus Areas</h2>
-        <p class="welcome-modal-text system-onboarding-subtitle">Pick ${FOCUS_AREAS_MIN} to ${FOCUS_AREAS_MAX} priorities to start. You can add more later.</p>
+        <h2 class="card-title system-onboarding-title">${t('onboard.focus.title')}</h2>
+        <p class="welcome-modal-text system-onboarding-subtitle">${t('onboard.focus.subtitle', { min: FOCUS_AREAS_MIN, max: FOCUS_AREAS_MAX })}</p>
         <div class="system-onboarding-focus-grid">${chips}</div>
-        <p class="welcome-modal-text system-onboarding-focus-count" data-os-focus-count aria-live="polite">${answers.focusAreaIds.length} of ${FOCUS_AREAS_MAX} selected</p>
+        <p class="welcome-modal-text system-onboarding-focus-count" data-os-focus-count aria-live="polite">${t('onboard.focus.count', { n: answers.focusAreaIds.length, max: FOCUS_AREAS_MAX })}</p>
       `;
       const canContinue =
         answers.focusAreaIds.length >= FOCUS_AREAS_MIN &&
         answers.focusAreaIds.length <= FOCUS_AREAS_MAX;
-      footer = `<button type="button" class="btn btn-initialize profile-modal-save" data-os-finish ${canContinue ? '' : 'disabled'}>Continue</button>`;
+      footer = `<button type="button" class="btn btn-initialize profile-modal-save" data-os-finish ${canContinue ? '' : 'disabled'}>${t('onboard.focus.continue')}</button>`;
     }
 
     overlay.innerHTML = `

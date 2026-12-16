@@ -7,6 +7,7 @@ import { profileState } from '../../state.js';
 import { storageManager } from '../../core/storage.js';
 import { getProfileSchema } from './profile-schema.js';
 import { countKnownProfileFacts } from '../talk/talk-payoff.js';
+import { t, tp } from '../../i18n/index.js';
 
 /**
  * Count total fields in a profile structure (recursively)
@@ -190,7 +191,9 @@ export function updateProfileCompletenessDisplay() {
 /** 15f-1: short readout that fits the sidebar ("Obrium knows 1 thing" / "N things"). */
 export function formatKnowsReadout(known) {
   const n = Math.max(0, Number(known) || 0);
-  return n === 1 ? 'Obrium knows 1 thing' : `Obrium knows ${n} things`;
+  if (n === 0) return t('profile.knows.zero');
+  if (n === 1) return t('profile.knows.one');
+  return tp('profile.knows', n, { n });
 }
 
 /**

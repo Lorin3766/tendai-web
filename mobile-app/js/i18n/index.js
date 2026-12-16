@@ -97,6 +97,14 @@ export function t(key, vars) {
   return interpolate(text, vars);
 }
 
+/** Like t(), but keep `fallback` when the key is missing. */
+export function tOr(key, fallback, vars) {
+  const k = String(key || '');
+  const translated = t(k, vars);
+  if (!k || translated === k) return interpolate(String(fallback ?? ''), vars);
+  return translated;
+}
+
 function englishPluralForm(n) {
   return Math.abs(Number(n)) === 1 ? 'one' : 'other';
 }
@@ -136,11 +144,49 @@ export function tp(key, n, vars) {
   return interpolate(String(key), merged);
 }
 
+/** Fill nodes marked with data-i18n / data-i18n-* from the active dictionary. */
+export function applyDomI18n(root = typeof document !== 'undefined' ? document : null) {
+  applyDocumentLang();
+  if (!root || typeof root.querySelectorAll !== 'function') return;
+  root.querySelectorAll('[data-i18n]').forEach((el) => {
+    el.textContent = t(el.getAttribute('data-i18n'));
+  });
+  const attrs = [
+    ['data-i18n-aria', 'aria-label'],
+    ['data-i18n-placeholder', 'placeholder'],
+    ['data-i18n-title', 'title'],
+  ];
+  for (const [dataAttr, attr] of attrs) {
+    root.querySelectorAll(`[${dataAttr}]`).forEach((el) => {
+      el.setAttribute(attr, t(el.getAttribute(dataAttr)));
+    });
+  }
+}
+
+function refreshLocalizedUi() {
+  applyDomI18n();
+  if (typeof window === 'undefined') return;
+  try {
+    window.renderAgentReportsSection?.();
+    window.renderTodayBlock?.();
+    window.updateProfileCompletenessDisplay?.();
+    window.updateProfileUI?.();
+  } catch (_) {}
+}
+
 /** Apply saved language to <html lang> on boot. */
 export function initI18n() {
   applyDocumentLang(getLang());
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => applyDomI18n(), { once: true });
+    } else {
+      applyDomI18n();
+    }
+  }
   if (typeof window !== 'undefined') {
-    window.__obriumI18n = { getLang, setLang, t, tp, initI18n };
+    window.__obriumI18n = { getLang, setLang, t, tOr, tp, initI18n, applyDomI18n };
+    window.addEventListener(LANG_EVENT, () => refreshLocalizedUi());
   }
 }
 

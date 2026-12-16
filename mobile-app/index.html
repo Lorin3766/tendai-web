@@ -26,7 +26,7 @@
   <!-- Closed beta: remove noindex (meta + _headers X-Robots-Tag) at public launch. -->
   <!-- Production: set content to your HTTPS relay origin (no trailing slash). Leave empty for localhost dev. -->
   <meta name="obrium-backend-url" content="https://obrium-relay.onrender.com" />
-  <title>Obrium</title>
+  <title data-i18n="shell.brand">Obrium</title>
   <link rel="icon" type="image/x-icon" href="favicon.ico" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -75,15 +75,15 @@
   <div class="obrium-layout">
     <!-- Brand Header -->
     <header class="brand-header" aria-label="Obrium brand">
-      <h1 class="brand-title">Obrium</h1>
+      <h1 class="brand-title" data-i18n="shell.brand">Obrium</h1>
       <!-- Calendar button for mobile (visible on mobile, hidden on desktop where it's in tabs) -->
       <button
         type="button"
         class="calendar-header-btn"
         id="calendarBtnMobile"
-        aria-label="Open calendar"
+        data-i18n-aria="shell.openCalendar" aria-label="Open calendar"
         aria-expanded="false"
-        title="Calendar"
+        data-i18n-title="shell.calendar" title="Calendar"
         style="flex: 0 0 auto !important; width: 36px !important; height: 36px !important; min-width: 36px !important; min-height: 36px !important; max-width: 36px !important; max-height: 36px !important; padding: 0 !important; align-items: center !important; justify-content: center !important;"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -116,7 +116,7 @@
                   </svg>
                 </div>
                 <div class="profile-info">
-                  <p class="profile-name" id="profileName">Your profile</p>
+                  <p class="profile-name" id="profileName" data-i18n="shell.yourProfile">Your profile</p>
                   <p class="profile-meta" hidden>
                     <span id="profileAge"></span>
                   </p>
@@ -127,8 +127,8 @@
                     class="profile-settings-toggle ui-system-icon-btn"
                     id="profileSettingsButton"
                     data-section="settings"
-                    aria-label="Open settings"
-                    title="Settings"
+                    data-i18n-aria="shell.openSettings" aria-label="Open settings"
+                    data-i18n-title="shell.settings" title="Settings"
                   >
                     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                       <circle cx="12" cy="12" r="3"/>
@@ -138,7 +138,7 @@
                   <button
                     class="profile-menu-toggle ui-system-icon-btn"
                     id="profileMenuToggle"
-                    aria-label="Open profile menu"
+                    data-i18n-aria="shell.openProfileMenu" aria-label="Open profile menu"
                   >
                     ☰
                   </button>
@@ -149,7 +149,7 @@
                 <div class="profile-header-card__integrity">
                   <div class="profile-header-card__integrity-stack">
                     <div class="profile-header-card__integrity-readout-line">
-                      <span class="data-integrity-readout" id="profileCompletenessDesktop" title="How completely Obrium understands you">Obrium knows 0 things</span>
+                      <span class="data-integrity-readout" id="profileCompletenessDesktop" data-i18n-title="shell.knowsTitle" title="How completely Obrium understands you">Obrium knows 0 things</span>
                       <span class="profile-completeness-details" id="profileCompletenessDetailsDesktop" style="display:none;">0%</span>
                     </div>
                     <div class="data-integrity-bar profile-integrity-status" id="dataIntegrityBarDesktop" aria-hidden="true">
@@ -163,7 +163,7 @@
               type="button"
               class="profile-card-expand-hit"
               data-collapse-trigger="LEFT_PROFILE_MENU"
-              aria-label="Show or hide profile details"
+              data-i18n-aria="shell.profileToggle" aria-label="Show or hide profile details"
               aria-expanded="false"
               aria-controls="profileMenu"
             >
@@ -181,32 +181,32 @@
             </button>
             <div class="card-body-collapsible" data-collapse-body="LEFT_PROFILE_MENU">
               <div style="padding: 12px 16px; border-top: 1px solid rgba(255,255,255,0.1);">
-                <div style="font-size: 12px; color: var(--fg-soft); margin-bottom: 4px;">Next step:</div>
+                <div style="font-size: 12px; color: var(--fg-soft); margin-bottom: 4px;" data-i18n="shell.nextStep">Next step:</div>
                 <div id="nextStepDesktop" style="font-size: 14px; color: var(--gold); text-decoration: underline; cursor: pointer; display: none;"></div>
               </div>
               <div class="profile-menu" id="profileMenu" hidden>
                 <button type="button" data-section="body">
-                  <span>Your Body</span>
+                  <span data-i18n="shell.menu.body">Your Body</span>
                   <span class="profile-menu-status" data-profile-status="body"></span>
                 </button>
                 <button type="button" data-section="health">
-                  <span>Your Health</span>
+                  <span data-i18n="shell.menu.health">Your Health</span>
                   <span class="profile-menu-status" data-profile-status="health"></span>
                 </button>
                 <button type="button" data-section="mind">
-                  <span>Your Mind</span>
+                  <span data-i18n="shell.menu.mind">Your Mind</span>
                   <span class="profile-menu-status" data-profile-status="mind"></span>
                 </button>
                 <button type="button" data-section="lifestyle">
-                  <span>Lifestyle & Habits</span>
+                  <span data-i18n="shell.menu.lifestyle">Lifestyle & Habits</span>
                   <span class="profile-menu-status" data-profile-status="lifestyle"></span>
                 </button>
                 <button type="button" data-section="goals">
-                  <span>Goals & Intent</span>
+                  <span data-i18n="shell.menu.goals">Goals & Intent</span>
                   <span class="profile-menu-status" data-profile-status="goals"></span>
                 </button>
                 <button type="button" data-section="settings">
-                  <span>Settings & Theme</span>
+                  <span data-i18n="shell.menu.settings">Settings & Theme</span>
                   <span class="profile-menu-status profile-menu-chevron"></span>
                 </button>
               </div>
@@ -223,7 +223,7 @@
               <div
                 class="center-tabs-segment"
                 role="tablist"
-                aria-label="Feed or Talk"
+                data-i18n-aria="nav.feedOrTalk" aria-label="Feed or Talk"
               >
                 <button
                   type="button"
@@ -233,7 +233,7 @@
                   aria-controls="feed-view"
                   aria-selected="true"
                 >
-                  <span>Feed</span>
+                  <span data-i18n="nav.feed">Feed</span>
                   <div class="badge-container"></div>
                 </button>
                 <button
@@ -244,7 +244,7 @@
                   aria-controls="talk-view"
                   aria-selected="false"
                 >
-                  <span>Talk</span>
+                  <span data-i18n="nav.talk">Talk</span>
                   <div class="badge-container"><span class="talk-advisory-badge" style="display: none;">!</span></div>
                 </button>
               </div>
@@ -254,9 +254,9 @@
                 type="button"
                 class="calendar-tab-btn"
                 id="calendarBtn"
-                aria-label="Open calendar"
+                data-i18n-aria="shell.openCalendar" aria-label="Open calendar"
                 aria-expanded="false"
-                title="Calendar"
+                data-i18n-title="shell.calendar" title="Calendar"
                 style="flex: 0 0 auto !important; width: 36px !important; height: 36px !important; min-width: 36px !important; min-height: 36px !important; max-width: 36px !important; max-height: 36px !important; padding: 0 !important; align-items: center !important; justify-content: center !important;"
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -293,7 +293,7 @@
                 <p class="today-block__greeting" id="todayGreeting"></p>
                 <div class="today-block__row" id="todayBlockRow">
                   <div class="today-block__copy">
-                    <h3 class="card-title today-block__heading sr-only">Today</h3>
+                    <h3 class="card-title today-block__heading sr-only" data-i18n="feed.today">Today</h3>
                     <p class="today-block__slot" id="todayBlockSlot" hidden></p>
                     <p class="today-block__text" id="todayBlockText"></p>
                     <p class="today-block__source" id="todayBlockSource" hidden></p>
@@ -302,7 +302,7 @@
                 </div>
                 <p class="today-block__ack" id="todayBlockAck" hidden></p>
                 <div class="today-block__expand" id="todayBlockExpand" hidden>
-                  <p class="today-block__disclaimer">General guidance, not medical advice.</p>
+                  <p class="today-block__disclaimer" data-i18n="feed.today.disclaimer">General guidance, not medical advice.</p>
                 </div>
               </article>
 
@@ -438,7 +438,7 @@
               <article class="card-soft goal-panel-card" id="goalPanelCard" style="display: none;">
                 <div class="goal-panel is-active" data-goal-panel="body">
                   <div class="goal-panel-head">
-                    <h3 class="card-title">Your Body</h3>
+                    <h3 class="card-title" data-i18n="shell.menu.body">Your Body</h3>
                     <p class="goal-panel-status" id="goalPanelStatusBody">
                       Maintain • Soft
                     </p>
@@ -459,7 +459,7 @@
                       Intensity
                       <select id="bodyGoalIntensity">
                         <option value="1">Soft</option>
-                        <option value="2">Normal</option>
+                        <option value="2" data-i18n="checkin.energy.normal">Normal</option>
                         <option value="3">Aggressive</option>
                       </select>
                     </label>
@@ -479,7 +479,7 @@
                       type="button"
                       class="btn goal-save"
                       data-goal-save="body"
-                    >
+                     data-i18n="checkin.save">
                       Save
                     </button>
 
@@ -504,16 +504,16 @@
 
               <!-- TALK Conversation (overflow ⋯ is overlay inside, no height cost) -->
               <article class="card-soft conversation-card" id="conversationCard">
-                <div class="talk-overflow-overlay" aria-label="Talk options">
+                <div class="talk-overflow-overlay" data-i18n-aria="talk.options" aria-label="Talk options">
                   <span class="talk-runtime-indicator" id="talkRuntimeIndicator" aria-live="polite"></span>
-                  <button type="button" class="talk-overflow-btn" id="talkOverflowBtn" aria-label="More options" aria-haspopup="true" aria-expanded="false">⋯</button>
+                  <button type="button" class="talk-overflow-btn" id="talkOverflowBtn" data-i18n-aria="talk.more" aria-label="More options" aria-haspopup="true" aria-expanded="false">⋯</button>
                   <div class="talk-overflow-menu" id="talkOverflowMenu" role="menu">
-                    <button type="button" role="menuitem" data-action="clear-selected">Clear…</button>
-                    <button type="button" role="menuitem" data-action="clear-chat">Clear chat</button>
-                    <button type="button" role="menuitem" data-action="report">Report an issue</button>
+                    <button type="button" role="menuitem" data-action="clear-selected" data-i18n="talk.clearSelected">Clear…</button>
+                    <button type="button" role="menuitem" data-action="clear-chat" data-i18n="talk.clearChat">Clear chat</button>
+                    <button type="button" role="menuitem" data-action="report" data-i18n="talk.report">Report an issue</button>
                   </div>
                 </div>
-                <div class="talk-doctor-disclaimer" id="talkDoctorDisclaimer" aria-live="polite">
+                <div class="talk-doctor-disclaimer" id="talkDoctorDisclaimer" aria-live="polite" data-i18n="talk.disclaimer">
                   Obrium does not practice medicine and is not yet connected to any medical providers. Doctor AI is an automated assistant, not a clinician.
                 </div>
                 <div class="chat-scroll-wrapper">
@@ -521,9 +521,9 @@
                 </div>
 
                 <div id="system-advisory-block" class="system-advisory-block" style="display: none;" aria-live="assertive">
-                  <div class="system-advisory-header">Worth a look</div>
+                  <div class="system-advisory-header" data-i18n="talk.worthLook">Worth a look</div>
                   <div class="system-advisory-body" id="systemAdvisoryText"></div>
-                  <button type="button" class="system-advisory-ack-btn" id="systemAdvisoryAckBtn">Got it</button>
+                  <button type="button" class="system-advisory-ack-btn" id="systemAdvisoryAckBtn" data-i18n="talk.gotIt">Got it</button>
                 </div>
 
                 <div class="ai-input-row">
@@ -532,7 +532,7 @@
                       type="button"
                       id="talkPlusBtn"
                       class="talk-plus-btn"
-                      aria-label="Quick actions"
+                      data-i18n-aria="talk.quickActions" aria-label="Quick actions"
                       aria-haspopup="menu"
                       aria-expanded="false"
                       aria-controls="talkPlusMenu"
@@ -540,25 +540,25 @@
                     <textarea
                       id="chatInput"
                       class="input chat-textarea"
-                      placeholder="Message"
-                      aria-label="Type a message"
+                      data-i18n-placeholder="talk.message" placeholder="Message"
+                      data-i18n-aria="talk.typeMessage" aria-label="Type a message"
                       rows="1"
                     ></textarea>
-                    <button type="button" id="sendBtn" class="btn talk-input-send">Send</button>
+                    <button type="button" id="sendBtn" class="btn talk-input-send" data-i18n="talk.send">Send</button>
                   </div>
                   <div
                     id="talkPlusMenu"
                     class="talk-plus-menu"
                     role="menu"
-                    aria-label="Quick actions"
+                    data-i18n-aria="talk.quickActions" aria-label="Quick actions"
                     hidden
                   >
-                    <button type="button" class="talk-plus-menu__item" role="menuitem" data-plus-action="log-day">Log my day</button>
-                    <button type="button" class="talk-plus-menu__item" role="menuitem" data-plus-action="answer-question">Answer a question</button>
-                    <button type="button" class="talk-plus-menu__item" role="menuitem" data-plus-action="focus-area">Choose a focus area</button>
+                    <button type="button" class="talk-plus-menu__item" role="menuitem" data-plus-action="log-day" data-i18n="talk.logDay">Log my day</button>
+                    <button type="button" class="talk-plus-menu__item" role="menuitem" data-plus-action="answer-question" data-i18n="talk.answerQuestion">Answer a question</button>
+                    <button type="button" class="talk-plus-menu__item" role="menuitem" data-plus-action="focus-area" data-i18n="talk.chooseFocus">Choose a focus area</button>
                   </div>
                 </div>
-                <button id="scrollToBottomBtn" class="scroll-to-bottom-btn" aria-label="Scroll to bottom" hidden>
+                <button id="scrollToBottomBtn" class="scroll-to-bottom-btn" data-i18n-aria="talk.scrollBottom" aria-label="Scroll to bottom" hidden>
                   ↓
                 </button>
               </article>
@@ -588,7 +588,7 @@
                     </svg>
                   </div>
                   <div class="profile-info">
-                    <p class="profile-name" id="mobileProfileName">Your profile</p>
+                    <p class="profile-name" id="mobileProfileName" data-i18n="shell.yourProfile">Your profile</p>
                     <p class="profile-meta" hidden>
                       <span id="mobileProfileAge"></span>
                     </p>
@@ -598,8 +598,8 @@
                     class="profile-settings-toggle ui-system-icon-btn"
                     id="mobileProfileSettingsButton"
                     data-section="settings"
-                    aria-label="Open settings"
-                    title="Settings"
+                    data-i18n-aria="shell.openSettings" aria-label="Open settings"
+                    data-i18n-title="shell.settings" title="Settings"
                   >
                     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                       <circle cx="12" cy="12" r="3"/>
@@ -616,7 +616,7 @@
                     <div class="profile-header-card__integrity">
                       <div class="profile-header-card__integrity-stack">
                         <div class="profile-header-card__integrity-readout-line">
-                          <span class="data-integrity-readout" id="profileCompletenessMobile" title="How completely Obrium understands you">Obrium knows 0 things</span>
+                          <span class="data-integrity-readout" id="profileCompletenessMobile" data-i18n-title="shell.knowsTitle" title="How completely Obrium understands you">Obrium knows 0 things</span>
                           <span class="profile-completeness-details" id="profileCompletenessDetailsMobile" style="display:none;">0%</span>
                         </div>
                         <div class="data-integrity-bar profile-integrity-status" id="dataIntegrityBarMobile" aria-hidden="true">
@@ -630,7 +630,7 @@
                   type="button"
                   class="profile-card-expand-hit"
                   data-collapse-trigger="MOBILE_PROFILE_MENU"
-                  aria-label="Show or hide profile details"
+                  data-i18n-aria="shell.profileToggle" aria-label="Show or hide profile details"
                   aria-expanded="false"
                   aria-controls="mobileProfileMenu"
                 >
@@ -648,32 +648,32 @@
                 </button>
                 <div class="card-body-collapsible" data-collapse-body="MOBILE_PROFILE_MENU">
                   <div style="padding: 12px 16px; border-top: 1px solid rgba(255,255,255,0.1);">
-                    <div style="font-size: 12px; color: var(--fg-soft); margin-bottom: 4px;">Next step:</div>
+                    <div style="font-size: 12px; color: var(--fg-soft); margin-bottom: 4px;" data-i18n="shell.nextStep">Next step:</div>
                     <div id="nextStepMobile" style="font-size: 14px; color: var(--gold); text-decoration: underline; cursor: pointer; display: none;"></div>
                   </div>
                   <div class="profile-menu" id="mobileProfileMenu">
                   <button type="button" data-section="body">
-                    <span>Your Body</span>
+                    <span data-i18n="shell.menu.body">Your Body</span>
                     <span class="profile-menu-status" data-profile-status="body"></span>
                   </button>
                   <button type="button" data-section="health">
-                    <span>Your Health</span>
+                    <span data-i18n="shell.menu.health">Your Health</span>
                     <span class="profile-menu-status" data-profile-status="health"></span>
                   </button>
                   <button type="button" data-section="mind">
-                    <span>Your Mind</span>
+                    <span data-i18n="shell.menu.mind">Your Mind</span>
                     <span class="profile-menu-status" data-profile-status="mind"></span>
                   </button>
                   <button type="button" data-section="lifestyle">
-                    <span>Lifestyle & Habits</span>
+                    <span data-i18n="shell.menu.lifestyle">Lifestyle & Habits</span>
                     <span class="profile-menu-status" data-profile-status="lifestyle"></span>
                   </button>
                   <button type="button" data-section="goals">
-                    <span>Goals & Intent</span>
+                    <span data-i18n="shell.menu.goals">Goals & Intent</span>
                     <span class="profile-menu-status" data-profile-status="goals"></span>
                   </button>
                   <button type="button" data-section="settings">
-                    <span>Settings & Theme</span>
+                    <span data-i18n="shell.menu.settings">Settings & Theme</span>
                     <span class="profile-menu-status profile-menu-chevron"></span>
                   </button>
                   </div>
@@ -697,23 +697,23 @@
 
     <!-- Bottom Navigation (Mobile only) -->
     <nav class="bottom-nav" role="tablist" id="bottomNav">
-      <button class="nav-item active" data-screen="feed" aria-label="Feed">
+      <button class="nav-item active" data-screen="feed" data-i18n-aria="nav.feed" aria-label="Feed">
         <span class="nav-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></span>
-        <span class="nav-item-label">Feed</span>
+        <span class="nav-item-label" data-i18n="nav.feed">Feed</span>
         <div class="badge-container"></div>
       </button>
-      <button class="nav-item" data-screen="talk" aria-label="Talk">
+      <button class="nav-item" data-screen="talk" data-i18n-aria="nav.talk" aria-label="Talk">
         <span class="nav-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></span>
-        <span class="nav-item-label">Talk</span>
+        <span class="nav-item-label" data-i18n="nav.talk">Talk</span>
         <div class="badge-container"><span class="talk-advisory-badge" style="display: none;">!</span></div>
       </button>
-      <button class="nav-item" data-screen="services" aria-label="Services">
+      <button class="nav-item" data-screen="services" data-i18n-aria="nav.services" aria-label="Services">
         <span class="nav-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5.4 9.4A1.5 1.5 0 0 0 5.9 21h12.2a1.5 1.5 0 0 0 1.3-2.6L14 9V3M7.5 15h9"/></svg></span>
-        <span class="nav-item-label">Services</span>
+        <span class="nav-item-label" data-i18n="nav.services">Services</span>
       </button>
-      <button class="nav-item" data-screen="profile" aria-label="Profile">
+      <button class="nav-item" data-screen="profile" data-i18n-aria="nav.profile" aria-label="Profile">
         <span class="nav-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.9 3.5-5.8 7-5.8s6.2 1.9 7 5.8"/></svg></span>
-        <span class="nav-item-label">Profile</span>
+        <span class="nav-item-label" data-i18n="nav.profile">Profile</span>
       </button>
     </nav>
   </div>
@@ -737,18 +737,18 @@
     <div class="profile-modal" id="profileModal">
       <div class="profile-modal-header">
         <h3 class="card-title" id="profileModalTitle">HARDWARE SPECIFICATIONS</h3>
-        <button class="profile-modal-close" id="profileModalClose" aria-label="Close">×</button>
+        <button class="profile-modal-close" id="profileModalClose" data-i18n-aria="shell.close" aria-label="Close">×</button>
       </div>
       <div class="profile-modal-tabs">
-        <button class="profile-modal-tab tab-active" data-tab="profile">Profile</button>
+        <button class="profile-modal-tab tab-active" data-tab="profile" data-i18n="nav.profile">Profile</button>
         <button class="profile-modal-tab" data-tab="goals">Goals</button>
       </div>
       <div class="profile-modal-content" id="profileModalContent">
         <!-- Content will be dynamically generated -->
       </div>
       <div class="profile-modal-footer">
-        <button type="button" class="btn btn-initialize profile-modal-save">Save changes</button>
-        <button type="button" class="btn btn-abort profile-modal-cancel">Cancel</button>
+        <button type="button" class="btn btn-initialize profile-modal-save" data-i18n="shell.saveChanges">Save changes</button>
+        <button type="button" class="btn btn-abort profile-modal-cancel" data-i18n="shell.cancel">Cancel</button>
       </div>
     </div>
   </div>
@@ -757,60 +757,60 @@
   <div class="profile-modal-overlay" id="settingsModalOverlay">
     <div class="profile-modal" id="settingsModal">
       <div class="profile-modal-header">
-        <h3 class="card-title">Settings</h3>
-        <button class="profile-modal-close" id="settingsModalClose" aria-label="Close">×</button>
+        <h3 class="card-title" data-i18n="shell.settings">Settings</h3>
+        <button class="profile-modal-close" id="settingsModalClose" data-i18n-aria="shell.close" aria-label="Close">×</button>
       </div>
       <div class="settings-modal-content">
         <!-- App & Preferences -->
         <div class="settings-section">
-          <h4 class="settings-section-title">App & Preferences</h4>
+          <h4 class="settings-section-title" data-i18n="settings.app">App & Preferences</h4>
           
           <label class="settings-field">
             <div class="settings-field-label">
-              <span>Language</span>
+              <span data-i18n="settings.language">Language</span>
             </div>
             <select class="settings-select" id="settingsLanguage">
-              <option value="en" selected>English</option>
-              <option value="ru">Русский</option>
+              <option value="en" selected data-i18n="settings.language.en">English</option>
+              <option value="ru" data-i18n="settings.language.ru">Русский</option>
             </select>
           </label>
 
           <div class="settings-field">
             <div class="settings-field-label">
-              <span>Daily check-ins</span>
+              <span data-i18n="settings.checkins">Daily check-ins</span>
               <label class="settings-toggle" for="settingsDailyCheckins">
                 <input type="checkbox" id="settingsDailyCheckins">
                 <span class="settings-toggle-slider"></span>
               </label>
             </div>
-            <div class="settings-field-hint">Short morning and evening questions about your wellbeing.</div>
+            <div class="settings-field-hint" data-i18n="settings.checkinsHint">Short morning and evening questions about your wellbeing.</div>
           </div>
 
           <div class="settings-field">
             <div class="settings-field-label">
-              <span>Reminders & tips</span>
+              <span data-i18n="settings.reminders">Reminders & tips</span>
               <label class="settings-toggle" for="settingsNotifications">
                 <input type="checkbox" id="settingsNotifications">
                 <span class="settings-toggle-slider"></span>
               </label>
             </div>
-            <div class="settings-field-hint">Allow Obrium to remind you about check-ins and programs.</div>
+            <div class="settings-field-hint" data-i18n="settings.remindersHint">Allow Obrium to remind you about check-ins and programs.</div>
           </div>
 
           <div class="settings-field">
             <div class="settings-field-label">
-              <span>Developer Demo Mode</span>
+              <span data-i18n="settings.demo">Developer Demo Mode</span>
               <label class="settings-toggle" for="settingsDemoMode">
                 <input type="checkbox" id="settingsDemoMode">
                 <span class="settings-toggle-slider"></span>
               </label>
             </div>
-            <div class="settings-field-hint">Simulate live sensor data and system status.</div>
+            <div class="settings-field-hint" data-i18n="settings.demoHint">Simulate live sensor data and system status.</div>
           </div>
 
           <div class="settings-field">
             <div class="settings-field-label">
-              <span>Graphite</span>
+              <span data-i18n="settings.graphite">Graphite</span>
               <label class="settings-toggle" for="settingsGraphiteTheme">
                 <input type="checkbox" id="settingsGraphiteTheme">
                 <span class="settings-toggle-slider"></span>
@@ -820,16 +820,16 @@
 
           <div class="settings-field">
             <div class="settings-field-label">
-              <span class="settings-aura-label">INTERFACE GLOW (AURA MODE)</span>
+              <span class="settings-aura-label" data-i18n="settings.aura">INTERFACE GLOW (AURA MODE)</span>
               <div class="settings-aura-glow-widget">
                 <input type="checkbox" id="settingsAuraGlow" class="settings-hw-toggle-input" checked />
-                <label for="settingsAuraGlow" class="settings-hw-toggle settings-hw-toggle--aura" aria-label="Interface glow (aura mode)">
+                <label for="settingsAuraGlow" class="settings-hw-toggle settings-hw-toggle--aura" data-i18n-aria="settings.auraAria" aria-label="Interface glow (aura mode)">
                   <span class="settings-hw-toggle-frame" aria-hidden="true"></span>
                   <span class="settings-hw-toggle-thumb" aria-hidden="true"></span>
                 </label>
               </div>
             </div>
-            <div class="settings-field-hint">Neon rim lighting on tiles and controls. Off for a flat monolith look.</div>
+            <div class="settings-field-hint" data-i18n="settings.auraHint">Neon rim lighting on tiles and controls. Off for a flat monolith look.</div>
           </div>
 
           <div class="settings-field settings-core-tools">
@@ -839,13 +839,13 @@
               data-obrium-core-status
               role="status"
               aria-live="polite"
-              title="Obrium relay not connected. Your data is stored on this device; Talk connects to the relay when it needs the AI."
+              data-i18n-title="settings.coreTitle" title="Obrium relay not connected. Your data is stored on this device; Talk connects to the relay when it needs the AI."
               hidden
             >
               <span class="sidebar-core-status__led" aria-hidden="true"></span>
-              <span class="sidebar-core-status__text">Core: local</span>
+              <span class="sidebar-core-status__text" data-i18n="settings.coreLocal">Core: local</span>
             </div>
-            <button type="button" class="sidebar-core-retry settings-core-retry" data-obrium-core-retry hidden>
+            <button type="button" class="sidebar-core-retry settings-core-retry" data-obrium-core-retry hidden data-i18n="settings.reconnect">
               RECONNECT
             </button>
           </div>
@@ -853,20 +853,20 @@
 
         <!-- Your Data -->
         <div class="settings-section">
-          <h4 class="settings-section-title">Your Data</h4>
+          <h4 class="settings-section-title" data-i18n="settings.data">Your Data</h4>
           
           <button class="settings-row" id="settingsEditProfile">
             <div class="settings-row-content">
-              <span class="settings-row-label">Edit profile data</span>
-              <span class="settings-row-hint">Age, body, health, mind, lifestyle.</span>
+              <span class="settings-row-label" data-i18n="settings.editProfile">Edit profile data</span>
+              <span class="settings-row-hint" data-i18n="settings.editProfileHint">Age, body, health, mind, lifestyle.</span>
             </div>
             <span class="settings-row-arrow">→</span>
           </button>
 
           <button class="settings-row" id="settingsInferredNotes" aria-expanded="false" aria-controls="settingsInferredNotesPanel">
             <div class="settings-row-content">
-              <span class="settings-row-label">Notes Obrium has inferred about you</span>
-              <span class="settings-row-hint">Guessed from what you type and tap — not written by you. Sent with Talk requests.</span>
+              <span class="settings-row-label" data-i18n="settings.inferred">Notes Obrium has inferred about you</span>
+              <span class="settings-row-hint" data-i18n="settings.inferredHint">Guessed from what you type and tap — not written by you. Sent with Talk requests.</span>
             </div>
             <span class="settings-row-arrow">→</span>
           </button>
@@ -874,76 +874,76 @@
 
           <button class="settings-row" id="settingsConnectSources">
             <div class="settings-row-content">
-              <span class="settings-row-label">Connect health sources</span>
-              <span class="settings-row-hint">Google Fit, Apple Health (coming soon).</span>
+              <span class="settings-row-label" data-i18n="settings.connect">Connect health sources</span>
+              <span class="settings-row-hint" data-i18n="settings.connectHint">Google Fit, Apple Health (coming soon).</span>
             </div>
             <span class="settings-row-arrow">→</span>
-            <span class="settings-coming-soon">Coming soon</span>
+            <span class="settings-coming-soon" data-i18n="settings.comingSoon">Coming soon</span>
           </button>
         </div>
 
         <!-- Privacy & Security -->
         <div class="settings-section">
-          <h4 class="settings-section-title">Privacy & Security</h4>
+          <h4 class="settings-section-title" data-i18n="settings.privacy">Privacy & Security</h4>
 
           <div class="settings-field">
             <div class="settings-field-label">
-              <span>Ask me profile questions automatically when I open Talk</span>
+              <span data-i18n="settings.autoAsk">Ask me profile questions automatically when I open Talk</span>
               <label class="settings-toggle" for="settingsAutoProfileQuestions">
                 <input type="checkbox" id="settingsAutoProfileQuestions" checked>
                 <span class="settings-toggle-slider"></span>
               </label>
             </div>
-            <div class="settings-field-hint">On: Talk asks the next profile question, and a follow-up about a step you tried or something you already stated, from a fixed script on this device, without sending it to Google. Off: Talk won't ask profile questions or those follow-ups on its own; you can still fill in your profile via Edit profile data or ask Talk directly.</div>
+            <div class="settings-field-hint" data-i18n="settings.autoAskHint">On: Talk asks the next profile question, and a follow-up about a step you tried or something you already stated, from a fixed script on this device, without sending it to Google. Off: Talk won't ask profile questions or those follow-ups on its own; you can still fill in your profile via Edit profile data or ask Talk directly.</div>
             <div id="settingsFollowupMuted" hidden>
-              <p class="settings-field-hint">Follow-ups you turned off. Turn one back on to hear about that area again.</p>
+              <p class="settings-field-hint" data-i18n="settings.followupsOff">Follow-ups you turned off. Turn one back on to hear about that area again.</p>
               <div id="settingsFollowupMutedList"></div>
             </div>
           </div>
 
           <div class="settings-field">
             <div class="settings-field-label">
-              <span>Run automatic health checks on new biometric data</span>
+              <span data-i18n="settings.autoHealth">Run automatic health checks on new biometric data</span>
               <label class="settings-toggle" for="settingsAutoHealthChecks">
                 <input type="checkbox" id="settingsAutoHealthChecks" checked>
                 <span class="settings-toggle-slider"></span>
               </label>
             </div>
-            <div class="settings-field-hint">On: newly logged steps or sleep are sent to Google's Gemini API to check for a significant shortfall. Off: nothing is sent; values still save on this device, and nothing checks them for shortfalls.</div>
+            <div class="settings-field-hint" data-i18n="settings.autoHealthHint">On: newly logged steps or sleep are sent to Google's Gemini API to check for a significant shortfall. Off: nothing is sent; values still save on this device, and nothing checks them for shortfalls.</div>
           </div>
 
           <div class="settings-field">
             <div class="settings-field-label">
-              <span>Generate advice on my Feed using AI</span>
+              <span data-i18n="settings.autoAdvice">Generate advice on my Feed using AI</span>
               <label class="settings-toggle" for="settingsAutoFeedAdvice">
                 <input type="checkbox" id="settingsAutoFeedAdvice" checked>
                 <span class="settings-toggle-slider"></span>
               </label>
             </div>
-            <div class="settings-field-hint">On: when the app or Feed opens and after a check-in, your age, goals, diet, habits and today's logged values are sent to Google's Gemini API to write the "Today's advice" card. Off: nothing is sent and the card is hidden.</div>
+            <div class="settings-field-hint" data-i18n="settings.autoAdviceHint">On: when the app or Feed opens and after a check-in, your age, goals, diet, habits and today's logged values are sent to Google's Gemini API to write the "Today's advice" card. Off: nothing is sent and the card is hidden.</div>
           </div>
 
           <button class="settings-row" id="settingsPrivacyPolicy">
             <div class="settings-row-content">
-              <span class="settings-row-label">Privacy Policy</span>
+              <span class="settings-row-label" data-i18n="settings.privacyPolicy">Privacy Policy</span>
             </div>
             <span class="settings-row-arrow">→</span>
           </button>
 
           <button class="settings-row" id="settingsTermsOfUse">
             <div class="settings-row-content">
-              <span class="settings-row-label">Terms of Use</span>
+              <span class="settings-row-label" data-i18n="settings.terms">Terms of Use</span>
             </div>
             <span class="settings-row-arrow">→</span>
           </button>
 
-          <div class="settings-info-text">
+          <div class="settings-info-text" data-i18n="settings.privacyBlurb">
             Your data is stored on your device. To write Talk replies and Feed advice and run health checks, your messages and relevant profile and health data are sent to Google's Gemini API, sometimes automatically (when you open Talk or Feed, or when new steps or sleep are logged — each of these can be switched off above) — see the Privacy Policy. Obrium is not a medical service.
           </div>
 
           <button class="settings-row settings-row-danger" id="settingsDeleteData">
             <div class="settings-row-content">
-              <span class="settings-row-label">Delete all local data</span>
+              <span class="settings-row-label" data-i18n="settings.deleteAll">Delete all local data</span>
             </div>
             <span class="settings-row-arrow">→</span>
           </button>
@@ -951,82 +951,82 @@
 
         <!-- About Seregin OS -->
         <div class="settings-section">
-          <h4 class="settings-section-title">About Obrium</h4>
+          <h4 class="settings-section-title" data-i18n="settings.about">About Obrium</h4>
           
-          <div class="settings-info-text">
+          <div class="settings-info-text" data-i18n="settings.about1">
             Obrium is a personal wellbeing assistant.
           </div>
-          <div class="settings-info-text">
+          <div class="settings-info-text" data-i18n="settings.about2">
             It helps you understand your body, mind and habits step by step.
           </div>
 
           <div class="settings-field">
             <div class="settings-field-label">
-              <span>Version</span>
-              <span class="settings-version">v1.0.0 (PWA)</span>
+              <span data-i18n="settings.version">Version</span>
+              <span class="settings-version" data-i18n="settings.versionValue">v1.0.0 (PWA)</span>
             </div>
           </div>
           <div class="settings-field">
             <div class="settings-field-label">
-              <span>Build id</span>
+              <span data-i18n="settings.buildId">Build id</span>
               <span class="settings-version" id="settingsBuildCache">obrium-shell-v11e-31</span>
             </div>
           </div>
           <div class="settings-field">
             <div class="settings-field-label">
-              <span>Self-check</span>
+              <span data-i18n="settings.selfCheck">Self-check</span>
               <span class="settings-version" id="settingsBuildSelfCheck">…</span>
             </div>
           </div>
 
-          <div class="settings-about-links" aria-label="Legal and contact">
-            <a href="privacy-policy.html" class="settings-about-link">Privacy</a>
+          <div class="settings-about-links" data-i18n-aria="settings.legal" aria-label="Legal and contact">
+            <a href="privacy-policy.html" class="settings-about-link" data-i18n="shell.privacy">Privacy</a>
             <span class="settings-about-sep" aria-hidden="true">·</span>
-            <a href="terms-of-use.html" class="settings-about-link">Terms</a>
+            <a href="terms-of-use.html" class="settings-about-link" data-i18n="shell.terms">Terms</a>
             <span class="settings-about-sep" aria-hidden="true">·</span>
-            <a href="disclaimer.html" class="settings-about-link">Disclaimer</a>
+            <a href="disclaimer.html" class="settings-about-link" data-i18n="shell.disclaimer">Disclaimer</a>
           </div>
-          <div class="settings-info-text">
+          <div class="settings-info-text" data-i18n="settings.contact">
             Contact details will appear here once the founder publishes a contact address.
           </div>
 
           <!-- Location Settings -->
           <div class="settings-section" style="margin-top: 24px;">
-            <div class="settings-section-title">Location</div>
+            <div class="settings-section-title" data-i18n="settings.location">Location</div>
             <div class="settings-field" style="padding: 12px 16px;">
               <label class="goal-field" style="margin-bottom: 12px;">
-                <span style="font-size: 13px; color: var(--fg-soft); margin-bottom: 4px; display: block;">Country (optional)</span>
-                <input type="text" id="settingsLocationCountry" placeholder="e.g., USA" style="width: 100%; padding: 8px 12px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; color: var(--fg);" />
+                <span style="font-size: 13px; color: var(--fg-soft); margin-bottom: 4px; display: block;" data-i18n="settings.country">Country (optional)</span>
+                <input type="text" id="settingsLocationCountry" data-i18n-placeholder="settings.countryPh" placeholder="e.g., USA" style="width: 100%; padding: 8px 12px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; color: var(--fg);" />
               </label>
               <label class="goal-field" style="margin-bottom: 12px;">
-                <span style="font-size: 13px; color: var(--fg-soft); margin-bottom: 4px; display: block;">City or ZIP</span>
-                <input type="text" id="settingsLocationCity" placeholder="e.g., New York or 10001" style="width: 100%; padding: 8px 12px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; color: var(--fg);" />
+                <span style="font-size: 13px; color: var(--fg-soft); margin-bottom: 4px; display: block;" data-i18n="settings.city">City or ZIP</span>
+                <input type="text" id="settingsLocationCity" data-i18n-placeholder="settings.cityPh" placeholder="e.g., New York or 10001" style="width: 100%; padding: 8px 12px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; color: var(--fg);" />
               </label>
-              <button type="button" id="settingsLocationSave" class="btn" style="width: 100%; margin-top: 8px; padding: 10px; background: var(--gold); color: var(--bg); border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">Save Location</button>
-              <button type="button" id="settingsLocationUseGeo" class="btn" style="width: 100%; margin-top: 8px; padding: 10px; background: rgba(255,255,255,0.1); color: var(--fg); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; font-weight: 500; cursor: pointer;">Use my location</button>
+              <button type="button" id="settingsLocationSave" class="btn" style="width: 100%; margin-top: 8px; padding: 10px; background: var(--gold); color: var(--bg); border: none; border-radius: 8px; font-weight: 600; cursor: pointer;" data-i18n="settings.saveLocation">Save Location</button>
+              <button type="button" id="settingsLocationUseGeo" class="btn" style="width: 100%; margin-top: 8px; padding: 10px; background: rgba(255,255,255,0.1); color: var(--fg); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; font-weight: 500; cursor: pointer;" data-i18n="settings.useLocation">Use my location</button>
               <div id="settingsLocationStatus" style="margin-top: 8px; font-size: 12px; color: var(--fg-soft);"></div>
             </div>
           </div>
 
           <button class="settings-row" id="settingsSendFeedback">
             <div class="settings-row-content">
-              <span class="settings-row-label">Send feedback</span>
+              <span class="settings-row-label" data-i18n="settings.feedback">Send feedback</span>
             </div>
             <span class="settings-row-arrow">→</span>
           </button>
 
           <button class="settings-row" id="settingsSendLogToDev" type="button">
             <div class="settings-row-content">
-              <span class="settings-row-label">Send Log to Dev</span>
-              <span class="settings-row-hint">Bug report or UX thoughts from the app.</span>
+              <span class="settings-row-label" data-i18n="settings.sendLog">Send Log to Dev</span>
+              <span class="settings-row-hint" data-i18n="settings.sendLogHint">Bug report or UX thoughts from the app.</span>
             </div>
             <span class="settings-row-arrow">→</span>
           </button>
 
           <button class="settings-row" id="settingsRateApp">
             <div class="settings-row-content">
-              <span class="settings-row-label">Rate app</span>
-              <span class="settings-row-hint">Google Play (coming soon).</span>
+              <span class="settings-row-label" data-i18n="settings.rate">Rate app</span>
+              <span class="settings-row-hint" data-i18n="settings.rateHint">Google Play (coming soon).</span>
             </div>
             <span class="settings-row-arrow">→</span>
           </button>
@@ -1039,50 +1039,50 @@
   <div class="profile-modal-overlay" id="dayCheckinModalOverlay">
     <div class="profile-modal" id="dayCheckinModal">
       <div class="profile-modal-header">
-        <h3 class="card-title">Daily Check-in</h3>
-        <button class="profile-modal-close" id="dayCheckinClose" aria-label="Close">×</button>
+        <h3 class="card-title" data-i18n="checkin.title">Daily Check-in</h3>
+        <button class="profile-modal-close" id="dayCheckinClose" data-i18n-aria="shell.close" aria-label="Close">×</button>
       </div>
       <form id="dayCheckinForm" class="profile-modal-content" style="padding: 20px;">
         <label class="goal-field">
-          Sleep hours (last night)
+          <span data-i18n="checkin.sleep">Sleep hours (last night)</span>
           <input
             type="number"
             id="checkinSleep"
             min="0"
             max="12"
             step="0.5"
-            placeholder="e.g., 7.5"
+            data-i18n-placeholder="checkin.sleepPh" placeholder="e.g., 7.5"
           />
         </label>
 
         <label class="goal-field">
-          Water glasses (today)
+          <span data-i18n="checkin.water">Water glasses (today)</span>
           <input
             type="number"
             id="checkinWater"
             min="0"
             max="20"
             step="1"
-            placeholder="e.g., 6"
+            data-i18n-placeholder="checkin.waterPh" placeholder="e.g., 6"
           />
         </label>
 
         <label class="goal-field">
-          Energy level
+          <span data-i18n="checkin.energy">Energy level</span>
           <select id="checkinEnergy">
-            <option value="">Select...</option>
-            <option value="Low">Low</option>
-            <option value="Normal">Normal</option>
-            <option value="Good">Good</option>
-            <option value="High">High</option>
+            <option value="" data-i18n="checkin.select">Select...</option>
+            <option value="Low" data-i18n="chip.low">Low</option>
+            <option value="Normal" data-i18n="checkin.energy.normal">Normal</option>
+            <option value="Good" data-i18n="chip.good">Good</option>
+            <option value="High" data-i18n="checkin.energy.high">High</option>
           </select>
         </label>
 
         <label class="goal-field">
-          Stress level
+          <span data-i18n="checkin.stress">Stress level</span>
           <div class="card-slider" style="margin-top: 8px;">
             <div class="slider-controls-row">
-              <button type="button" class="slider-btn-minus" data-slider-id="checkinStress" data-step="1" aria-label="Decrease">−</button>
+              <button type="button" class="slider-btn-minus" data-slider-id="checkinStress" data-step="1" data-i18n-aria="checkin.decrease" aria-label="Decrease">−</button>
               <div class="slider-wrapper">
                 <input
                   type="range"
@@ -1094,19 +1094,19 @@
                   style="width: 100%;"
                 />
                 <div class="slider-labels">
-                  <span>1 = calm</span>
+                  <span data-i18n="checkin.calm">1 = calm</span>
                   <span class="slider-value" id="checkinStressDisplay">3</span>
-                  <span>5 = very stressed</span>
+                  <span data-i18n="checkin.stressed">5 = very stressed</span>
                 </div>
               </div>
-              <button type="button" class="slider-btn-plus" data-slider-id="checkinStress" data-step="1" aria-label="Increase">+</button>
+              <button type="button" class="slider-btn-plus" data-slider-id="checkinStress" data-step="1" data-i18n-aria="checkin.increase" aria-label="Increase">+</button>
             </div>
           </div>
         </label>
       </form>
       <div class="profile-modal-footer">
-        <button type="button" class="btn profile-modal-save" id="dayCheckinSave">Save</button>
-        <button type="button" class="btn profile-modal-cancel" id="dayCheckinCancel" style="background: rgba(255,255,255,0.1);">Cancel</button>
+        <button type="button" class="btn profile-modal-save" id="dayCheckinSave" data-i18n="checkin.save">Save</button>
+        <button type="button" class="btn profile-modal-cancel" id="dayCheckinCancel" style="background: rgba(255,255,255,0.1);" data-i18n="shell.cancel">Cancel</button>
       </div>
     </div>
   </div>
@@ -1114,11 +1114,11 @@
   <!-- Desktop-only footer; mobile uses Settings → About to avoid tab-bar overlap -->
   <footer class="app-footer app-footer--desktop-only">
     <div class="footer-content">
-      <a href="privacy-policy.html">Privacy</a>
+      <a href="privacy-policy.html" data-i18n="shell.privacy">Privacy</a>
       <span class="footer-separator">·</span>
-      <a href="terms-of-use.html">Terms</a>
+      <a href="terms-of-use.html" data-i18n="shell.terms">Terms</a>
       <span class="footer-separator">·</span>
-      <a href="disclaimer.html">Disclaimer</a>
+      <a href="disclaimer.html" data-i18n="shell.disclaimer">Disclaimer</a>
     </div>
   </footer>
 

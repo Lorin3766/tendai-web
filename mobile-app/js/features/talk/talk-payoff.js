@@ -10,6 +10,8 @@ import {
   isDeclinedProfileValue,
 } from '../profile/profile-schema.js';
 import { countKnownFacts, factsFromProfile } from '../facts/facts-read.js';
+import { t, tOr, tp } from '../../i18n/index.js';
+import { displayFocusAreaName } from '../human-os/focus-areas.js';
 
 /** User-visible vocabulary that must never appear after Task 12b. */
 export const BANNED_USER_VOCAB = [
@@ -138,7 +140,9 @@ export function whyNextFallback(_nextQuestion) {
 export function whyNextLine(answeredPath, nextQuestion) {
   if (!nextQuestion?.path || !answeredPath) return '';
   const key = `${answeredPath}→${nextQuestion.path}`;
-  return WHY_NEXT_TEMPLATES[key] || '';
+  const fallback = WHY_NEXT_TEMPLATES[key] || '';
+  if (!fallback) return '';
+  return tOr(`talk.why.${key}`, fallback);
 }
 
 export function countKnownForArea(profile, areaId) {
@@ -158,7 +162,7 @@ export function countKnownProfileFacts(profile) {
 }
 
 function shortAreaName(areaId) {
-  const full = getFocusAreaById(areaId)?.name || areaId;
+  const full = displayFocusAreaName(areaId) || getFocusAreaById(areaId)?.name || areaId;
   // "Sleep & Recovery" → "Sleep" for compact payoff copy
   return String(full).split(/\s*&\s*/)[0].trim() || full;
 }
@@ -170,11 +174,7 @@ export function memoryLinkLine(profile, areaIds) {
     const name = shortAreaName(id);
     if (n <= 0) continue;
     // 14d-4: short “I now know” (not “With this I know”).
-    bits.push(
-      n === 1
-        ? `I now know 1 thing about your ${name}.`
-        : `I now know ${n} things about your ${name}.`,
-    );
+    bits.push(n === 1 ? t('talk.know.one', { name }) : tp('talk.know', n, { name, n }));
   }
   if (!bits.length) return '';
   return bits.join(' ');
@@ -275,7 +275,7 @@ export function assembleTalkPayoff({
   if (declined) {
     // Stored so we do not ask again — but never "I know N", "Added", or echo of the decline.
     return {
-      lines: ['Okay, skipped.'],
+      lines: [t('talk.savedSkip')],
       sourceLine: '',
       nextAskHint: '',
       changedAreaIds: [],
@@ -288,7 +288,7 @@ export function assembleTalkPayoff({
   // Drop claimLine ("Added to your card") and library/history from the inline reaction.
   void claimLine;
   void answeredFieldKey;
-  const saved = echoRaw ? `Saved: ${String(echoRaw).trim()}.` : '';
+  const saved = echoRaw ? t('talk.savedEcho', { echo: String(echoRaw).trim() }) : '';
   const areaIds =
     changedAreaIds.length
       ? changedAreaIds
@@ -309,10 +309,10 @@ export function assembleTalkPayoff({
 }
 
 export function feedCardKnowledgeLine(profile, areaId) {
-  const name = getFocusAreaById(areaId)?.name || areaId;
+  const name = displayFocusAreaName(areaId) || getFocusAreaById(areaId)?.name || areaId;
   const n = countKnownForArea(profile, areaId);
-  if (n <= 0) return `Tell me about your ${name} in Talk`;
-  return n === 1 ? `I know 1 thing about your ${name}` : `I know ${n} things about your ${name}`;
+  if (n <= 0) return t('feed.knowledge.none', { name });
+  return n === 1 ? t('feed.knowledge.one', { name }) : tp('feed.knowledge', n, { name, n });
 }
 
 /** Lint helper: returns banned phrases found in a string. */

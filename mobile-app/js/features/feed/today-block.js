@@ -3,6 +3,7 @@
 // @owner: feed
 // @role: ui
 
+import { t } from '../../i18n/index.js';
 import { dayState, profileState } from '../../state.js';
 import { getVisibleFocusAreaIds } from '../human-os/focus-areas.js';
 import { obriumNow, localDateKey } from '../../core/obrium-clock.js';
@@ -55,9 +56,9 @@ function button(label, className, onClick) {
 export function feedGreetingFor(now = obriumNow(), profile = profileState.get?.() || {}) {
   const d = now instanceof Date ? now : new Date(now);
   const h = d.getHours();
-  let hello = 'Good evening.';
-  if (h < 12) hello = 'Good morning.';
-  else if (h < 17) hello = 'Good afternoon.';
+  let hello = t('feed.greeting.evening');
+  if (h < 12) hello = t('feed.greeting.morning');
+  else if (h < 17) hello = t('feed.greeting.afternoon');
   const raw =
     profile?.body?.preferredName ||
     profile?.lifestyle?.preferredName ||
@@ -69,20 +70,20 @@ export function feedGreetingFor(now = obriumNow(), profile = profileState.get?.(
     .replace(/\s+/g, ' ')
     .slice(0, 40);
   if (!name || /^guest$/i.test(name)) return hello;
-  return `${hello.replace(/\.$/, '')}, ${name}.`;
+  return t('feed.greeting.named', { hello: hello.replace(/\.$/, ''), name });
 }
 
 function lineLabel(view) {
   const step = view.step;
   if (view.mode === 'recorded') {
-    if (view.record?.status === 'skipped') return 'Not today';
-    return '✓ Done today';
+    if (view.record?.status === 'skipped') return t('feed.today.notToday');
+    return t('feed.today.doneToday');
   }
   if (step?.kind === 'checkin') {
-    if (step.id === 'checkin-sleep') return 'Log how you slept · 1 min';
-    return 'Log your day · 1 min';
+    if (step.id === 'checkin-sleep') return t('feed.today.logSleep');
+    return t('feed.today.logDay');
   }
-  const short = String(step?.text || 'Today step').replace(/\s+/g, ' ').trim();
+  const short = String(step?.text || t('feed.today.step')).replace(/\s+/g, ' ').trim();
   const clipped = short.length > 40 ? `${short.slice(0, 38)}…` : short;
   return clipped;
 }
@@ -93,8 +94,8 @@ function renderRecorded(record, step, actions, ack, textEl, slotEl, rowEl, root)
   if (rowEl) rowEl.hidden = false;
   const pendingRating = record.status === 'done' && step.kind === 'action' && record.rating == null;
   if (textEl) {
-    if (record.status === 'skipped') textEl.textContent = 'Not today';
-    else textEl.textContent = pendingRating ? 'Done today' : '✓ Done today';
+    if (record.status === 'skipped') textEl.textContent = t('feed.today.notToday');
+    else textEl.textContent = pendingRating ? t('feed.today.doneTodayPlain') : t('feed.today.doneToday');
   }
   // 15c-2: status lives in the row; keep ack text for screen readers / tests that read it.
   ack.hidden = false;
@@ -114,9 +115,9 @@ function renderRecorded(record, step, actions, ack, textEl, slotEl, rowEl, root)
       );
     }
     actions.appendChild(
-      button('Skip', 'btn today-block__chip today-block__chip--quiet', () => {
+      button(t('feed.today.skip'), 'btn today-block__chip today-block__chip--quiet', () => {
         clearNode(actions);
-        if (textEl) textEl.textContent = '✓ Done today';
+        if (textEl) textEl.textContent = t('feed.today.doneToday');
         if (root) root.classList.add('today-block--settled');
         ack.hidden = false;
         ack.textContent = acknowledgment(record);
@@ -131,7 +132,7 @@ function setTodaySource(step, sourceEl, expandEl) {
   if (sourceEl) {
     if (isLibraryAction) {
       sourceEl.hidden = false;
-      sourceEl.textContent = `Source: ${short}`;
+      sourceEl.textContent = t('feed.today.source', { source: short });
     } else {
       sourceEl.hidden = true;
       sourceEl.textContent = '';
@@ -196,7 +197,7 @@ export function renderTodayBlock() {
     offeredCheckin = { date: dateKey, slot, actionId: step.id, area: step.area };
     setTodaySource(null, sourceEl, expandEl);
     actions.appendChild(
-      button('Log', 'btn btn-initialize today-block__btn today-block__btn--primary', () => {
+      button(t('feed.today.log'), 'btn btn-initialize today-block__btn today-block__btn--primary', () => {
         if (typeof window.openDayCheckin === 'function') window.openDayCheckin(step.focus);
       }),
     );
@@ -204,13 +205,13 @@ export function renderTodayBlock() {
   }
   offeredCheckin = null;
   actions.appendChild(
-    button('Done', 'btn btn-initialize today-block__btn today-block__btn--primary', () => {
+    button(t('feed.today.done'), 'btn btn-initialize today-block__btn today-block__btn--primary', () => {
       saveTodayStep({ date: dateKey, slot, actionId: step.id, area: step.area, status: 'done' });
       renderTodayBlock();
     }),
   );
   actions.appendChild(
-    button('Not today', 'btn today-block__btn today-block__btn--quiet', () => {
+    button(t('feed.today.notToday'), 'btn today-block__btn today-block__btn--quiet', () => {
       saveTodayStep({ date: dateKey, slot, actionId: step.id, area: step.area, status: 'skipped' });
       renderTodayBlock();
     }),
