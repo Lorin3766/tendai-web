@@ -3,7 +3,7 @@
 // @role: logic
 
 import { t } from '../../i18n/index.js';
-import { actionEntries, factForAction, isContentPreviewEnabled, shortSourceLabel } from './content-library.js';
+import { actionEntries, factForAction, isContentPreviewEnabled, shortSourceLabel, libraryEntryText } from './content-library.js';
 import { localDateKey, slotForTime } from '../../core/obrium-clock.js';
 import { persistCompletedStep } from '../metrics/local-metrics.js';
 
@@ -168,7 +168,7 @@ export function selectTodayStep(opts) {
     kind: 'action',
     id: picked.id,
     area: picked.focusArea,
-    text: picked.text,
+    text: libraryEntryText(picked),
     slot: picked.slot,
     effort: picked.effort,
     sourceShort,
@@ -180,7 +180,7 @@ export function stepTextForRecord(record, entries) {
   if (!record) return '';
   if (record.actionId && CHECKIN[record.actionId]) return checkinStepText(record.actionId);
   const found = (entries || actionEntries()).find((entry) => entry.id === record.actionId);
-  return found?.text || '';
+  return found ? libraryEntryText(found) : '';
 }
 
 /**

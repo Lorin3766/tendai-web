@@ -14,7 +14,7 @@ import {
   getVisibleFocusAreaIds,
   getFocusAreaById,
 } from '../js/features/human-os/focus-areas.js';
-import { getEntries } from '../js/features/feed/content-library.js';
+import { getEntries, libraryEntryText } from '../js/features/feed/content-library.js';
 import { findUserAgentByFocusAreaId } from '../js/features/human-os/user-agents.js';
 import { focusAreasForField, visibleCardSnapshot, noteSignalSaved } from '../js/features/profile/focus-area-signals.js';
 import { focusAreaStyleVars } from '../js/features/human-os/focus-area-visuals.js';
@@ -1912,7 +1912,7 @@ export class TalkComponent {
     const parts = [welcome];
     const top = getVisibleFocusAreaIds()[0];
     const fact = top ? getEntries({ focusArea: top, profile: profileState.get() }) : null;
-    if (fact?.text) parts.push(fact.text);
+    if (fact && libraryEntryText(fact)) parts.push(libraryEntryText(fact));
     parts.push(ask);
     return parts.join(' ');
   }

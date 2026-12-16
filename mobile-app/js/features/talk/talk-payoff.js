@@ -1,7 +1,7 @@
 // Obrium — deterministic Talk payoff (1 question = 1 payoff). No LLM. No judgments.
 // @owner: talk
 
-import { getEntries, shortSourceLabel } from '../feed/content-library.js';
+import { getEntries, shortSourceLabel, libraryEntryText } from '../feed/content-library.js';
 import { FOCUS_AREA_SIGNALS, focusAreasForField, signalProgress } from '../profile/focus-area-signals.js';
 import { getFocusAreaById } from '../human-os/focus-areas.js';
 import { getObriumCheckinHistory } from '../metrics/checkin-history.js';
@@ -189,7 +189,7 @@ export function sourceLineForAnswers(n) {
 export function libraryLineForField(profile, areaId, fieldKey) {
   try {
     const entry = getEntries({ focusArea: areaId, field: fieldKey, profile });
-    const text = entry && String(entry.text || '').trim();
+    const text = entry && libraryEntryText(entry);
     if (!text) return '';
     if (JUDGMENT_RE.test(text) || CAUSAL_RE.test(text)) return '';
     const short = shortSourceLabel(entry.sourceLabel || '');

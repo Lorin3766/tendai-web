@@ -15,7 +15,7 @@ import {
   getFocusAreaByName,
   resolveFocusAreaTrackId,
 } from '../human-os/focus-areas.js';
-import { getEntries, shortSourceLabel } from './content-library.js';
+import { getEntries, shortSourceLabel, libraryEntryText } from './content-library.js';
 
 /** @typedef {'personal_insight' | 'grounded_science'} FeedContentKind */
 
@@ -283,7 +283,7 @@ export function buildGroundedScience(opts = {}) {
   return {
     kind: 'grounded_science',
     title: 'Grounded Science',
-    body: String(entry.text),
+    body: libraryEntryText(entry),
     sourceLabel: label,
     shortSource: short,
     sourceUrl: String(entry.sourceUrl || '').trim(),

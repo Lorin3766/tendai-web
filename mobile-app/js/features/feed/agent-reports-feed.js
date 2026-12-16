@@ -59,7 +59,7 @@ import {
   buildGroundedScience,
   buildSignalConfidenceNudge,
 } from './feed-content-slot.js';
-import { getEntries, shortSourceLabel } from './content-library.js';
+import { getEntries, shortSourceLabel, libraryEntryText } from './content-library.js';
 import { dataCollectionModePillLabel, isSensorNagText } from '../settings/data-collection-mode.js';
 import { feedCardKnowledgeLine } from '../talk/talk-payoff.js';
 import { nextCardQuestion, saveCardTapAnswer } from './card-tap-answer.js';
@@ -1061,7 +1061,7 @@ function buildUniversalCardProps(p) {
     ? getEntries({ focusArea: focusAreaId, field: payoff.field, profile: profileNow })
     : null;
   const payoffEchoText = payoff?.echo || '';
-  const payoffContext = payoffContextEntry?.text || '';
+  const payoffContext = payoffContextEntry ? libraryEntryText(payoffContextEntry) : '';
 
   /**
    * Single-slot content: Personal Insight (if eligible) else Grounded Science.
@@ -2512,7 +2512,7 @@ function syncFocusCardsFromProfile() {
 
     let libBlock = el.querySelector('[data-uac-library-expand], [data-uac-library-block]');
     let lib = el.querySelector('[data-uac-payoff-context], .uac-compact__library');
-    if (fact?.text) {
+    if (fact && libraryEntryText(fact)) {
       const short = shortSourceLabel(fact.sourceLabel || '');
       if (!libBlock) {
         const panel = el.querySelector('[data-uac-expand-panel]');
@@ -2552,7 +2552,7 @@ function syncFocusCardsFromProfile() {
           panel.insertBefore(libBlock, panel.firstChild);
         }
       }
-      if (lib) lib.textContent = fact.text;
+      if (lib) lib.textContent = libraryEntryText(fact);
       const srcEl = libBlock?.querySelector('[data-uac-library-source]');
       if (srcEl && short) srcEl.textContent = t('feed.today.source', { source: short });
     } else if (lib && lib.classList.contains('uac-compact__library')) {

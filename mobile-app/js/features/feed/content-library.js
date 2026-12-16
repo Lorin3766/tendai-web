@@ -3,6 +3,28 @@
 // @role: content
 
 import library from './content-library.json' with { type: 'json' };
+import { getLang } from '../../i18n/index.js';
+
+/**
+ * Display text for a library entry. Stage 1 entries use `{ en, ru }`;
+ * empty `ru` falls back to English. Hidden-area entries may still be a string.
+ * Source names stay on sourceLabel and are not translated here.
+ */
+export function libraryEntryText(entry, lang) {
+  const raw = entry && entry.text;
+  if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+    const en = String(raw.en || '').trim();
+    const ru = String(raw.ru || '').trim();
+    const use = lang || (typeof window !== 'undefined' ? getLang() : 'en');
+    if (use === 'ru' && ru) return ru;
+    return en;
+  }
+  return String(raw || '').trim();
+}
+
+function libraryTextForLint(entry) {
+  return libraryEntryText(entry, 'en');
+}
 
 const AREAS = ['sleep', 'move', 'nutrition', 'labs', 'stress', 'longevity', 'skin', 'cardio', 'mental'];
 const EVIDENCE = new Set(['consensus', 'guideline', 'observational', 'emerging']);
@@ -257,6 +279,11 @@ export function validateLibrary(entries = getLibraryEntries()) {
     for (const key of ['id', 'focusArea', 'text', 'sourceLabel', 'sourceVerified', 'evidenceLevel', 'reviewed']) {
       if (e[key] == null || e[key] === '') errors.push(`${e.id || '?'} missing ${key}`);
     }
+    if (e.text && typeof e.text === 'object') {
+      if (!String(e.text.en || '').trim()) errors.push(`${e.id || '?'} missing text.en`);
+    } else if (!libraryTextForLint(e)) {
+      errors.push(`${e.id || '?'} missing text`);
+    }
     if (kind === 'fact' && !('field' in e)) errors.push(`${e.id} missing field`);
     if (ids.has(e.id)) errors.push(`duplicate id ${e.id}`);
     ids.add(e.id);
@@ -264,7 +291,7 @@ export function validateLibrary(entries = getLibraryEntries()) {
     else if (kind === 'action') actionsByArea[e.focusArea] += 1;
     else factsByArea[e.focusArea] += 1;
     const limit = kind === 'action' ? 140 : 220;
-    if (String(e.text || '').length > limit) errors.push(`${e.id} text over ${limit}`);
+    if (libraryTextForLint(e).length > limit) errors.push(`${e.id} text over ${limit}`);
     if (!EVIDENCE.has(e.evidenceLevel)) errors.push(`${e.id} bad evidenceLevel`);
     if (typeof e.reviewed !== 'boolean') errors.push(`${e.id} reviewed not boolean`);
     if (typeof e.sourceVerified !== 'boolean') errors.push(`${e.id} sourceVerified not boolean`);
@@ -272,7 +299,7 @@ export function validateLibrary(entries = getLibraryEntries()) {
     // Digits in text: forbid on actions unless allowlisted (15a-1). Facts with
     // guideline numbers are allowlisted when they appear in NUMBER_TEXT_ALLOWLIST;
     // non-allowlisted facts are not digit-checked (legacy pack).
-    if (kind === 'action' && /\d/.test(String(e.text || '')) && !NUMBER_TEXT_ALLOWLIST.has(e.id)) {
+    if (kind === 'action' && /\d/.test(libraryTextForLint(e)) && !NUMBER_TEXT_ALLOWLIST.has(e.id)) {
       errors.push(`${e.id} action text has a number`);
     }
 
@@ -286,7 +313,7 @@ export function validateLibrary(entries = getLibraryEntries()) {
       if (!ACTION_SLOTS.has(e.slot)) errors.push(`${e.id} bad slot`);
       if (!ACTION_EFFORT.has(e.effort)) errors.push(`${e.id} bad effort`);
       for (const re of ACTION_FORBIDDEN) {
-        if (re.test(String(e.text || ''))) errors.push(`${e.id} action forbidden ${re}`);
+        if (re.test(libraryTextForLint(e))) errors.push(`${e.id} action forbidden ${re}`);
       }
     }
   }

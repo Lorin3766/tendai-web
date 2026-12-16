@@ -10,6 +10,7 @@ import {
   getEntries,
   isContentPreviewEnabled,
   validateLibrary,
+  libraryEntryText,
 } from '../mobile-app/js/features/feed/content-library.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -35,7 +36,7 @@ const schemaErrors = validateLibrary(entries);
 for (const err of schemaErrors) fail(err);
 console.log(`[9b] ${entries.length} entries, schema errors: ${schemaErrors.length}`);
 
-const texts = entries.map((e) => e.text.trim());
+const texts = entries.map((e) => libraryEntryText(e, 'en'));
 if (new Set(texts).size !== texts.length) fail('duplicate entry text');
 /** Task 15a verified pack may ship reviewed + sourceVerified; legacy 62 stay false. */
 const VERIFIED_15A = new Set([
@@ -69,7 +70,7 @@ const VERIFIED_15A = new Set([
 ]);
 for (const e of entries) {
   for (const re of FORBIDDEN) {
-    if (re.test(e.text)) fail(`${e.id} forbidden: ${re}`);
+    if (re.test(libraryEntryText(e, 'en'))) fail(`${e.id} forbidden: ${re}`);
   }
   if (VERIFIED_15A.has(e.id)) {
     if (e.sourceVerified !== true) fail(`${e.id} 15a pack must be sourceVerified`);
@@ -109,7 +110,8 @@ const other = getEntries(
 );
 console.log('[9b] preview fact:', a?.id, 'stable', a?.id === b?.id);
 if (!a || a.id !== b.id) fail('fact not stable for the same profile and date');
-if (!a.text || a.text.length > 220) fail('preview fact missing or too long');
+const previewText = libraryEntryText(a, 'en');
+if (!previewText || previewText.length > 220) fail('preview fact missing or too long');
 if (other && other.focusArea !== 'sleep') fail('wrong area');
 
 const raw = readFileSync(path.join(root, 'mobile-app/js/features/feed/content-library.json'), 'utf8');
