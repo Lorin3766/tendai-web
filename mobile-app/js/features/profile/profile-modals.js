@@ -2288,7 +2288,8 @@ function countFilledFields(profile, structure) {
       reminders.checked = settings.remindersEnabled !== false;
     }
     if (language) {
-      language.value = settings.language || 'en';
+      const stored = settings.language;
+      language.value = stored === 'ru' || stored === 'en' ? stored : 'en';
     }
     const autoProfileQuestions = document.getElementById('settingsAutoProfileQuestions');
     if (autoProfileQuestions) {
@@ -2374,9 +2375,21 @@ function countFilledFields(profile, structure) {
     
     if (language) {
       language.addEventListener('change', function(e) {
-        const settings = getSettingsState();
-        settings.language = e.target.value;
-        saveSettingsState(settings);
+        const next = e.target.value === 'ru' ? 'ru' : 'en';
+        try {
+          const i18n = window.__obriumI18n;
+          if (i18n && typeof i18n.setLang === 'function') i18n.setLang(next);
+          else {
+            const settings = getSettingsState();
+            settings.language = next;
+            saveSettingsState(settings);
+            document.documentElement.setAttribute('lang', next);
+          }
+        } catch (_) {
+          const settings = getSettingsState();
+          settings.language = next;
+          saveSettingsState(settings);
+        }
       });
     }
     const autoProfileQuestions = document.getElementById('settingsAutoProfileQuestions');

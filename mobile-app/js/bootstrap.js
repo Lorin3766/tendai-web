@@ -4,7 +4,9 @@
 // Centralized module initialization. Boot gate: HealthSync first, then inits, then obrium:boot-ready.
 
 import { BUILD_ID } from './build-id.js';
+import { initI18n } from './i18n/index.js';
 void BUILD_ID;
+initI18n();
 
 // Utilities (must load first - no init needed, just imports)
 import { dayState, profileState } from './state.js';
