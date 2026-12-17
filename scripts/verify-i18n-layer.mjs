@@ -116,7 +116,11 @@ assert.equal(afterUi.stored, 'ru');
 assert.equal(afterUi.select, 'ru');
 assert.equal(afterUi.profile, before.profile);
 assert.equal(afterUi.focus, before.focus);
-assert.equal(afterUi.knows, before.knows);
+// Count stays; labels switch once RU dictionary is filled (Batch 2).
+const beforeN = Number(/(\d+)/.exec(before.knows || '')?.[1] || -1);
+const afterN = Number(/(\d+)/.exec(afterUi.knows || '')?.[1] || -2);
+assert.equal(afterN, beforeN, `knows count changed: ${before.knows} → ${afterUi.knows}`);
+assert.match(String(afterUi.knows || ''), /Obrium знает/);
 
 await page.reload({ waitUntil: 'domcontentloaded' });
 await page.waitForTimeout(1400);
