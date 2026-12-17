@@ -38,7 +38,10 @@ function writeSettingsObject(next) {
   }
 }
 
-/** Active UI language. Unknown stored values display as English without rewriting them. */
+/**
+ * Active UI language. Stored uk/es and any other invalid value display as English.
+ * This read path does not rewrite tendai_settings.
+ */
 export function getLang() {
   return normalizeLang(readSettingsObject().language);
 }
