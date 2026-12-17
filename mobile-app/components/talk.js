@@ -56,7 +56,7 @@ import { addMessage } from '../js/features/storage/message-queue.js';
 import { storageManager } from '../js/core/storage.js';
 import { publishBackendStatus } from '../js/core/backend-fetch.js';
 import { openUltimateAgentCreatorModalAfterPurge } from '../js/features/human-os/ultimate-agent-creator-modal.js';
-import { t } from '../js/i18n/index.js';
+import { getLang, t } from '../js/i18n/index.js';
 
 /** Regex for [SIGNAL: XYZ] — TendAI secret sauce: offer to save to Feed/Profile */
 const SIGNAL_REGEX = /\[SIGNAL:\s*([^\]]+)\]/gi;
@@ -573,15 +573,14 @@ export class TalkComponent {
     const yesterdayDate = new Date(yesterday.getFullYear(), yesterday.getMonth(), yesterday.getDate());
     
     if (dDate.getTime() === todayDate.getTime()) {
-      return 'Today';
+      return t('date.today');
     } else if (dDate.getTime() === yesterdayDate.getTime()) {
-      return 'Yesterday';
+      return t('date.yesterday');
     } else {
-      const months = ['January', 'February', 'March', 'April', 'May', 'June', 
-                     'July', 'August', 'September', 'October', 'November', 'December'];
-      const month = months[d.getMonth()];
+      const month = t(`date.month.${d.getMonth()}`);
       const day = d.getDate();
-      return `${month} ${day}`;
+      // English: "November 18". Russian months are genitive: "18 ноября".
+      return getLang() === 'ru' ? `${day} ${month}` : `${month} ${day}`;
     }
   }
 
@@ -818,14 +817,14 @@ export class TalkComponent {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'btn ghost talk-signal-save-btn';
-    btn.textContent = 'Save this to your Feed/Profile?';
+    btn.textContent = t('talk.save.signal');
     btn.addEventListener('click', () => {
       const content = `[SIGNAL: ${signalLabel}] ${fullText}`;
       storageManager.routeSignal(signalLabel, content);
       addMessage({ type: 'feed', subtype: 'signal', text: content, dateKey: new Date().toISOString().split('T')[0] });
-      btn.textContent = 'Saved';
+      btn.textContent = t('talk.save.saved');
       btn.disabled = true;
-      this.showToast('Saved to Master Record');
+      this.showToast(t('talk.save.masterRecord'));
       if (window.updateProfileCompletenessDisplay) window.updateProfileCompletenessDisplay();
     });
     messageContent.insertBefore(btn, messageContent.querySelector('.message-time'));
@@ -844,13 +843,13 @@ export class TalkComponent {
         const profile = profileState.get();
         const list = Array.isArray(profile.protocols) ? profile.protocols : [];
         if (list.some((p) => p && String(p.id) === String(id))) {
-          btn.textContent = '✅ Added to Feed';
+          btn.textContent = t('talk.save.addedToFeed');
           btn.disabled = true;
           btn.dataset.added = '1';
           return true;
         }
       } catch (_) {}
-      btn.textContent = 'Add to Feed';
+      btn.textContent = t('talk.save.addToFeed');
       btn.disabled = false;
       return false;
     };
@@ -865,7 +864,7 @@ export class TalkComponent {
         if (!Array.isArray(profile.protocols)) profile.protocols = [];
 
         if (profile.protocols.some((p) => p && String(p.id) === String(id))) {
-          btn.textContent = '✅ Added to Feed';
+          btn.textContent = t('talk.save.addedToFeed');
           btn.dataset.added = '1';
           return;
         }
@@ -873,7 +872,7 @@ export class TalkComponent {
         profile.protocols.push({ id, label, time, active: true });
         profileState.save(profile);
         if (typeof window.renderAgentReportsSection === 'function') window.renderAgentReportsSection();
-        btn.textContent = '✅ Added to Feed';
+        btn.textContent = t('talk.save.addedToFeed');
         btn.dataset.added = '1';
         this.saveChatHistory();
       } catch (_) {
@@ -1358,7 +1357,7 @@ export class TalkComponent {
 
   fallbackProfileOpeningPrompt(question) {
     const ask = getConversationalAsk(question);
-    return `I'm Obrium, your personal companion. I get to know you through conversation so your Feed and advice actually fit. ${ask}`;
+    return `${t('talk.opening')} ${ask}`;
   }
 
   onTalkClosed() {
@@ -1907,8 +1906,7 @@ export class TalkComponent {
     const spec = getProfileFieldSpec(question?.sectionKey, question?.fieldKey);
     const ask = getConversationalAsk(question) || spec?.ask || '';
     // First-ever message only: welcome + ask. Never call the greeting LLM for later asks.
-    const welcome =
-      "I'm Obrium, your personal companion. I get to know you through conversation so your Feed and advice actually fit.";
+    const welcome = t('talk.opening');
     const parts = [welcome];
     const top = getVisibleFocusAreaIds()[0];
     const fact = top ? getEntries({ focusArea: top, profile: profileState.get() }) : null;

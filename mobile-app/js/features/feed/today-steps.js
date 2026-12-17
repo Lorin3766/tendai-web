@@ -259,8 +259,10 @@ export function saveTodayStep(record) {
 
 export function acknowledgment(record) {
   if (!record) return '';
-  if (record.status === 'skipped') return 'Skipped. That is fine.';
-  if (record.kind === 'checkin' || String(record.actionId || '').startsWith('checkin-')) return 'Logged.';
-  if (record.rating != null) return 'Noted, including the rating you tapped.';
-  return 'Noted. That is the step for this part of the day.';
+  if (record.status === 'skipped') return t('feed.today.ack.skipped');
+  if (record.kind === 'checkin' || String(record.actionId || '').startsWith('checkin-')) {
+    return t('feed.today.ack.logged');
+  }
+  if (record.rating != null) return t('feed.today.ack.rated');
+  return t('feed.today.ack.noted');
 }

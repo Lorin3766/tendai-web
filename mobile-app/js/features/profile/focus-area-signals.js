@@ -11,7 +11,8 @@ import {
 import { getFocusAreaById, getVisibleFocusAreaIds } from '../human-os/focus-areas.js';
 import { applyKnownFactsToProfile } from '../facts/facts-read.js';
 import { sleepDurationDisplay } from './sleep-duration.js';
-import { t } from '../../i18n/index.js';
+import { t, tp } from '../../i18n/index.js';
+import { displayFocusAreaName } from '../human-os/focus-areas.js';
 
 /**
  * Least sensitive first. `echo` is how Feed may repeat the answer (9c).
@@ -182,18 +183,18 @@ function formatValueEcho(signal, value) {
   const shown = Array.isArray(value) ? value.filter(Boolean).join(', ') : String(value ?? '').trim();
   if (path === 'lifestyle.sleepDuration') {
     const phrase = sleepDurationDisplay(value) || shown;
-    return `You noted ${phrase} of sleep.`;
+    return t('feed.echo.sleep', { phrase });
   }
-  if (path === 'lifestyle.sleepQuality') return `You noted sleep quality at ${shown} on a 1 to 5 scale.`;
-  if (path === 'body.physicalActivity') return `You noted your activity level: ${shown}.`;
-  if (path === 'lifestyle.dietType') return `You noted your diet: ${shown}.`;
-  if (path === 'lifestyle.eatingPattern') return `You noted your eating pattern: ${shown}.`;
+  if (path === 'lifestyle.sleepQuality') return t('feed.echo.sleepQuality', { value: shown });
+  if (path === 'body.physicalActivity') return t('feed.echo.activity', { value: shown });
+  if (path === 'lifestyle.dietType') return t('feed.echo.diet', { value: shown });
+  if (path === 'lifestyle.eatingPattern') return t('feed.echo.eating', { value: shown });
   if (path === 'health.lastCheckup') return `You noted your last checkup: ${shown}.`;
-  if (path === 'mind.stressLevel') return `You noted a stress level of ${shown}.`;
+  if (path === 'mind.stressLevel') return t('feed.echo.stress', { value: shown });
   if (path === 'goals.primaryGoals') return `You noted your goal: ${shown}.`;
   if (path === 'health.smoking') return `You noted smoking: ${shown}.`;
   if (path === 'health.alcohol') return `You noted alcohol: ${shown}.`;
-  return `You noted ${shown}.`;
+  return t('feed.echo.generic', { value: shown });
 }
 
 const lastTouched = new Map();
@@ -210,9 +211,9 @@ export function payoffDetail(profile, areaId) {
   if (!known.length) return null;
   const touched = lastTouched.get(areaId);
   const signal = known.find((s) => `${s.section}.${s.field}` === touched) || known[known.length - 1];
-  const name = getFocusAreaById(areaId)?.name || areaId;
+  const name = displayFocusAreaName(areaId) || getFocusAreaById(areaId)?.name || areaId;
   const echo = signal.echo === 'generic'
-    ? `Your ${name} card now reflects your answer.`
+    ? t('feed.echo.card', { name })
     : formatValueEcho(signal, readSignalValue(profile, signal));
   return { echo, field: signal.field, section: signal.section };
 }
@@ -245,9 +246,11 @@ export function compactAreaValueHeadline(profile, areaId) {
     ? value
     : (/^[1-5]$/.test(String(value).trim()) ? Number(String(value).trim()) : null);
   if (asScale != null) {
-    if (signal.section === 'mind' && signal.field === 'stressLevel') return `Stress: ${asScale}/5`;
+    if (signal.section === 'mind' && signal.field === 'stressLevel') {
+      return t('feed.value.stress', { n: asScale });
+    }
     if (signal.section === 'lifestyle' && signal.field === 'sleepQuality') {
-      return `Sleep quality: ${asScale}/5`;
+      return t('feed.value.sleepQuality', { n: asScale });
     }
     return String(asScale);
   }
@@ -260,7 +263,7 @@ export function compactAreaValueHeadline(profile, areaId) {
 export function compactAreaMetaLine(profile, areaId) {
   const n = signalProgress(profile, areaId).n;
   if (n <= 0) return '';
-  return n === 1 ? 'Based on 1 answer' : `Based on ${n} answers`;
+  return n === 1 ? t('feed.meta.one') : tp('feed.meta', n, { n });
 }
 
 /**

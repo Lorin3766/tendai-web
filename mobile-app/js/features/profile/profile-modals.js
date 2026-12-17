@@ -2480,7 +2480,9 @@ function countFilledFields(profile, structure) {
         
         if (!cityOrZip) {
           if (locationStatus) {
-            locationStatus.textContent = 'Please enter City or ZIP';
+            locationStatus.textContent = (window.__obriumI18n && window.__obriumI18n.t)
+              ? window.__obriumI18n.t('settings.locationNeedCity')
+              : 'Please enter City or ZIP';
             locationStatus.style.color = 'var(--fg-muted)';
           }
           return;
@@ -2496,7 +2498,9 @@ function countFilledFields(profile, structure) {
             window.setManualLocation(locationData);
 
             if (locationStatus) {
-              locationStatus.textContent = 'Location saved';
+              locationStatus.textContent = (window.__obriumI18n && window.__obriumI18n.t)
+                ? window.__obriumI18n.t('settings.locationSaved')
+                : 'Location saved';
               locationStatus.style.color = 'var(--gold)';
             }
 
@@ -2516,7 +2520,9 @@ function countFilledFields(profile, structure) {
         } catch (error) {
           console.error('[SETTINGS] Error saving location:', error);
           if (locationStatus) {
-            locationStatus.textContent = 'Error saving location';
+            locationStatus.textContent = (window.__obriumI18n && window.__obriumI18n.t)
+              ? window.__obriumI18n.t('settings.locationError')
+              : 'Error saving location';
             locationStatus.style.color = 'var(--fg-muted)';
           }
         }
@@ -2526,7 +2532,9 @@ function countFilledFields(profile, structure) {
     if (locationUseGeo) {
       locationUseGeo.addEventListener('click', async function() {
         if (locationStatus) {
-          locationStatus.textContent = 'Requesting location...';
+          locationStatus.textContent = (window.__obriumI18n && window.__obriumI18n.t)
+            ? window.__obriumI18n.t('settings.locationRequesting')
+            : 'Requesting location...';
           locationStatus.style.color = 'var(--fg-soft)';
         }
         
@@ -2535,7 +2543,9 @@ function countFilledFields(profile, structure) {
             const geoLocation = await window.requestGeolocation();
             if (geoLocation) {
               if (locationStatus) {
-                locationStatus.textContent = 'Location saved';
+                locationStatus.textContent = (window.__obriumI18n && window.__obriumI18n.t)
+                  ? window.__obriumI18n.t('settings.locationSaved')
+                  : 'Location saved';
                 locationStatus.style.color = 'var(--gold)';
               }
               
@@ -2550,7 +2560,9 @@ function countFilledFields(profile, structure) {
               }, 100);
             } else {
               if (locationStatus) {
-                locationStatus.textContent = 'Location not available';
+                locationStatus.textContent = (window.__obriumI18n && window.__obriumI18n.t)
+                  ? window.__obriumI18n.t('settings.locationUnavailable')
+                  : 'Location not available';
                 locationStatus.style.color = 'var(--fg-muted)';
               }
             }
@@ -2558,7 +2570,9 @@ function countFilledFields(profile, structure) {
         } catch (error) {
           console.error('[SETTINGS] Error getting geolocation:', error);
           if (locationStatus) {
-            locationStatus.textContent = 'Location access denied or unavailable';
+            locationStatus.textContent = (window.__obriumI18n && window.__obriumI18n.t)
+              ? window.__obriumI18n.t('settings.locationDenied')
+              : 'Location access denied or unavailable';
             locationStatus.style.color = 'var(--fg-muted)';
           }
         }

@@ -1,7 +1,7 @@
 // Serron — Proactive Talk: parse a free-text reply into a profile-modal field value.
 // Isolated from free-form chat. Simple matching only — ambiguous replies ask a follow-up.
 
-import { tOr } from '../../i18n/index.js';
+import { t, tOr } from '../../i18n/index.js';
 import { profileState } from '../../state.js';
 import { markProfileFieldExplicit } from '../profile/profile-schema.js';
 import { feetInToCm, lbToKg } from '../storage/units.js';
@@ -582,11 +582,11 @@ function optionList(spec) {
 }
 
 function clarifyChoice(spec) {
-  return `I want to make sure I save this correctly. Could you pick one of: ${optionList(spec)}?`;
+  return t('talk.clarify.choice', { options: optionList(spec) });
 }
 
 function clarifyMulti(spec) {
-  return `I can save one or more of these: ${optionList(spec)}. Which apply?`;
+  return t('talk.clarify.multi', { options: optionList(spec) });
 }
 
 function parseChoice(spec, text, fieldPath = '', rawText = '') {
@@ -604,7 +604,7 @@ function parseChoice(spec, text, fieldPath = '', rawText = '') {
         if (mid < 3 || mid > 16) {
           return {
             ok: false,
-            clarify: 'That sleep length looks off. About how many hours do you usually sleep — under 6, 6–7, 7–8, or 8+?',
+            clarify: t('talk.clarify.sleepOff'),
             tapOptions: getClarifyTapOptions({ sectionKey: 'lifestyle', fieldKey: 'sleepDuration' }),
           };
         }
@@ -897,11 +897,12 @@ export function classifyProfileReply(question, text) {
 }
 
 export function getConversationalAsk(question) {
-  if (!question) return 'Could I ask one more detail?';
+  if (!question) return t('talk.clarify.oneMore');
   const spec = getProfileFieldSpec(question.sectionKey, question.fieldKey);
   const path = `${question.sectionKey}.${question.fieldKey}`;
   if (spec?.ask) return tOr(`ask.${path}`, spec.ask);
-  return `Could I ask about your ${String(question.fieldLabel || 'next detail').toLowerCase()}?`;
+  const field = String(question.fieldLabel || t('talk.clarify.nextDetail')).toLowerCase();
+  return t('talk.clarify.about', { field });
 }
 
 /**
@@ -911,7 +912,7 @@ export function getConversationalAsk(question) {
  */
 export function parseProfileAnswer(question, text) {
   if (!question || !question.sectionKey || !question.fieldKey) {
-    return { ok: false, clarify: 'Could you say that another way?' };
+    return { ok: false, clarify: t('talk.clarify.anotherWay') };
   }
   const spec = getProfileFieldSpec(question.sectionKey, question.fieldKey);
   const raw = String(text || '').trim();

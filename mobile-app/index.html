@@ -1194,8 +1194,11 @@
         bar.setAttribute('role', 'status');
         bar.style.cssText =
           'position:fixed;left:0;right:0;bottom:0;z-index:10000;display:flex;gap:12px;align-items:center;justify-content:center;padding:10px 14px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));background:#1c1a17;color:#f7f3ee;border-top:1px solid rgba(246,195,106,0.45);font:500 14px/1.3 Plus Jakarta Sans,system-ui,sans-serif;';
+        var i18n = window.__obriumI18n;
+        var avail = (i18n && i18n.t) ? i18n.t('shell.reloadAvailable') : 'New version available.';
+        var reloadLabel = (i18n && i18n.t) ? i18n.t('shell.reload') : 'Reload';
         bar.innerHTML =
-          '<span>New version available.</span><button type="button" id="obriumReloadBarBtn" style="margin:0;padding:8px 14px;min-height:40px;border:0;border-radius:999px;background:#f6c36a;color:#2c1a00;font:650 14px/1 Plus Jakarta Sans,system-ui,sans-serif;cursor:pointer;">Reload</button>';
+          '<span>' + avail + '</span><button type="button" id="obriumReloadBarBtn" style="margin:0;padding:8px 14px;min-height:40px;border:0;border-radius:999px;background:#f6c36a;color:#2c1a00;font:650 14px/1 Plus Jakarta Sans,system-ui,sans-serif;cursor:pointer;">' + reloadLabel + '</button>';
         document.body.appendChild(bar);
         document.getElementById('obriumReloadBarBtn').addEventListener('click', function () {
           if (navigator.serviceWorker.controller) {
@@ -1229,13 +1232,17 @@
             });
           })
           .then(function (r) {
-            el.textContent = r.ok ? 'OK' : 'Mismatch';
+            var i18n = window.__obriumI18n;
+            var okLabel = (i18n && i18n.t) ? i18n.t('settings.selfCheckOk') : 'OK';
+            var badLabel = (i18n && i18n.t) ? i18n.t('settings.selfCheckMismatch') : 'Mismatch';
+            el.textContent = r.ok ? okLabel : badLabel;
             el.title =
               'meta=' + metaId + ' css=' + cssId + ' js=' + jsId + ' sw=' + r.swId;
             el.style.color = r.ok ? '#4FD68A' : '#FF6B6B';
           })
           .catch(function () {
-            el.textContent = 'Mismatch';
+            var i18n = window.__obriumI18n;
+            el.textContent = (i18n && i18n.t) ? i18n.t('settings.selfCheckMismatch') : 'Mismatch';
           });
       }
 

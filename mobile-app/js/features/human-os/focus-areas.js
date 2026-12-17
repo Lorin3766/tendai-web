@@ -325,7 +325,8 @@ export function getBehaviorModeUserLabel(modeIdOrName) {
   const hit = FOCUS_AREA_BEHAVIOR_MODES.find(
     (m) => m.id === lower || m.name.toLowerCase() === lower
   );
-  return hit ? hit.userLabel : raw;
+  if (!hit) return raw;
+  return tOr(`addfocus.mode.${hit.id}`, hit.userLabel);
 }
 
 /**

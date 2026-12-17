@@ -213,20 +213,28 @@ export function factualHistoryLine(field = 'sleepHours') {
     if (nums.length < 3) return '';
     const min = Math.min(...nums);
     const max = Math.max(...nums);
-    return `You logged sleep on ${nums.length} of the last 7 days; between ${min} and ${max} hours.`;
+    return tp('talk.payoff.sleepLogged', nums.length, { n: nums.length, min, max });
   }
   if (field === 'energy') {
-    return `You logged energy on ${last7.length} of the last 7 days.`;
+    return tp('talk.payoff.energyLogged', last7.length, { n: last7.length });
   }
   if (field === 'stress') {
     const nums = last7.map((d) => Number(d.stress)).filter((n) => Number.isFinite(n));
     if (nums.length < 3) return '';
-    return `You logged stress on ${nums.length} of the last 7 days; values between ${Math.min(...nums)} and ${Math.max(...nums)}.`;
+    return tp('talk.payoff.stressLogged', nums.length, {
+      n: nums.length,
+      min: Math.min(...nums),
+      max: Math.max(...nums),
+    });
   }
   if (field === 'water') {
     const nums = last7.map((d) => Number(d.water)).filter((n) => Number.isFinite(n));
     if (nums.length < 3) return '';
-    return `You logged water on ${nums.length} of the last 7 days; between ${Math.min(...nums)} and ${Math.max(...nums)} glasses.`;
+    return tp('talk.payoff.waterLogged', nums.length, {
+      n: nums.length,
+      min: Math.min(...nums),
+      max: Math.max(...nums),
+    });
   }
   return '';
 }
@@ -236,18 +244,18 @@ export function factualHistoryLine(field = 'sleepHours') {
  */
 export function checkinRecapLine(todayEntry, yesterdayEntry) {
   const bits = [];
-  if (todayEntry?.sleepHours != null) bits.push(`sleep ${todayEntry.sleepHours} h`);
-  if (todayEntry?.water != null) bits.push(`water ${todayEntry.water}`);
-  if (todayEntry?.energy != null) bits.push(`energy ${todayEntry.energy}`);
-  if (todayEntry?.stress != null) bits.push(`stress ${todayEntry.stress}`);
+  if (todayEntry?.sleepHours != null) bits.push(t('talk.payoff.checkinBit.sleep', { n: todayEntry.sleepHours }));
+  if (todayEntry?.water != null) bits.push(t('talk.payoff.checkinBit.water', { n: todayEntry.water }));
+  if (todayEntry?.energy != null) bits.push(t('talk.payoff.checkinBit.energy', { n: todayEntry.energy }));
+  if (todayEntry?.stress != null) bits.push(t('talk.payoff.checkinBit.stress', { n: todayEntry.stress }));
   if (!bits.length) return '';
-  let line = `Saved: ${bits.join(', ')}.`;
+  let line = t('talk.payoff.checkinSaved', { bits: bits.join(', ') });
   if (yesterdayEntry?.sleepHours != null && todayEntry?.sleepHours != null) {
-    line += ` Yesterday ${yesterdayEntry.sleepHours} h, today ${todayEntry.sleepHours} h.`;
+    line += t('talk.payoff.yesterdaySleep', { y: yesterdayEntry.sleepHours, t: todayEntry.sleepHours });
   } else if (yesterdayEntry?.energy != null && todayEntry?.energy != null) {
-    line += ` Yesterday energy ${yesterdayEntry.energy}, today ${todayEntry.energy}.`;
+    line += t('talk.payoff.yesterdayEnergy', { y: yesterdayEntry.energy, t: todayEntry.energy });
   } else if (yesterdayEntry?.stress != null && todayEntry?.stress != null) {
-    line += ` Yesterday stress ${yesterdayEntry.stress}, today ${todayEntry.stress}.`;
+    line += t('talk.payoff.yesterdayStress', { y: yesterdayEntry.stress, t: todayEntry.stress });
   }
   return line;
 }

@@ -6,6 +6,7 @@ import { signalsFor, statedValueEcho } from '../profile/focus-area-signals.js';
 import { isDeclinedProfileValue, getProfileQuestionCatalog } from '../profile/profile-schema.js';
 import { sleepDurationDisplay } from '../profile/sleep-duration.js';
 import { stepTextForRecord } from '../feed/today-steps.js';
+import { t, tOr } from '../../i18n/index.js';
 
 export const FOLLOWUPS_KEY = 'tendai_followups_v1';
 export const FOLLOWUP_MUTED_KEY = 'tendai_followup_muted_areas_v1';
@@ -24,19 +25,18 @@ export const PROACTIVE_FOLLOWUP_TEMPLATES = [
     description: 'Today action revisit',
     build: ({ actionText }) => {
       const sentence = /[.?!]$/.test(actionText) ? actionText : `${actionText}.`;
-      return `Last time you tried ${sentence} How did it go?`;
+      return t('followup.action', { action: sentence });
     },
   },
   {
     id: 'profile-answered',
     description: 'Profile field with a real prior answer',
-    build: ({ value, fieldLabel }) =>
-      `Last time you said ${value} for ${fieldLabel}. Anything changed?`,
+    build: ({ value, fieldLabel }) => t('followup.answered', { value, field: fieldLabel }),
   },
   {
     id: 'profile-declined',
     description: 'Profile field the user previously declined',
-    build: ({ fieldLabel }) => `Want to answer the ${fieldLabel} question now?`,
+    build: ({ fieldLabel }) => t('followup.declined', { field: fieldLabel }),
   },
 ];
 
@@ -117,10 +117,10 @@ function answeredRefs(state) {
 
 export function fieldLabelForPath(path) {
   const [sectionKey, fieldKey] = String(path || '').split('.');
-  if (!sectionKey || !fieldKey) return fieldKey || 'question';
+  if (!sectionKey || !fieldKey) return fieldKey || t('followup.fieldFallback');
   const section = getProfileQuestionCatalog().find((entry) => entry.key === sectionKey);
   const field = section?.fields.find((entry) => entry.key === fieldKey);
-  return field?.label || fieldKey;
+  return tOr(`field.${path}`, field?.label || fieldKey);
 }
 
 /** Human phrase for an answered follow-up. Empty for declined / missing. */
@@ -139,25 +139,35 @@ export function displayFollowUpValue(signal, value) {
   return raw.replace(/-/g, ' ');
 }
 
+function chip(id, labelKey) {
+  return {
+    id,
+    labelKey,
+    get label() {
+      return t(labelKey);
+    },
+  };
+}
+
 export const ACTION_CHIPS = [
-  { id: 'went-well', label: 'Went well' },
-  { id: 'not-really', label: 'Not really' },
-  { id: 'not-yet', label: "Haven't tried yet" },
-  { id: 'later', label: 'Another time' },
-  { id: 'mute', label: "Don't ask about this" },
+  chip('went-well', 'followup.chip.wentWell'),
+  chip('not-really', 'followup.chip.notReally'),
+  chip('not-yet', 'followup.chip.notYet'),
+  chip('later', 'followup.chip.anotherTime'),
+  chip('mute', 'followup.chip.dontAskAboutThis'),
 ];
 
 export const PROFILE_ANSWERED_CHIPS = [
-  { id: 'same', label: 'About the same' },
-  { id: 'changed', label: 'Something changed' },
-  { id: 'later', label: 'Not now' },
-  { id: 'mute-field', label: "Don't ask again" },
+  chip('same', 'followup.chip.aboutSame'),
+  chip('changed', 'followup.chip.somethingChanged'),
+  chip('later', 'followup.chip.notNow'),
+  chip('mute-field', 'followup.chip.dontAskAgain'),
 ];
 
 export const PROFILE_DECLINED_CHIPS = [
-  { id: 'answer-now', label: 'Answer now' },
-  { id: 'later', label: 'Not now' },
-  { id: 'mute-field', label: "Don't ask again" },
+  chip('answer-now', 'followup.chip.answerNow'),
+  chip('later', 'followup.chip.notNow'),
+  chip('mute-field', 'followup.chip.dontAskAgain'),
 ];
 
 /**
@@ -166,10 +176,8 @@ export const PROFILE_DECLINED_CHIPS = [
  */
 export function buildProfileFollowUp({ signal, area, stated, seenOn }) {
   const path = `${signal.section}.${signal.field}`;
-  // Sentence uses the catalog label in lowercase ("the sleep duration question").
-  const fieldLabel = String(fieldLabelForPath(path) || 'question').toLowerCase();
-  const declined = isDeclinedProfileValue(stated.stored);
-  if (declined) {
+  const fieldLabel = String(fieldLabelForPath(path) || t('followup.fieldFallback')).toLowerCase();
+  if (isDeclinedProfileValue(stated.stored)) {
     return {
       kind: 'profile',
       profileState: 'declined',
@@ -177,7 +185,7 @@ export function buildProfileFollowUp({ signal, area, stated, seenOn }) {
       area,
       path,
       seenOn,
-      text: PROACTIVE_FOLLOWUP_TEMPLATES.find((t) => t.id === 'profile-declined').build({ fieldLabel }),
+      text: PROACTIVE_FOLLOWUP_TEMPLATES.find((row) => row.id === 'profile-declined').build({ fieldLabel }),
       chips: PROFILE_DECLINED_CHIPS,
     };
   }
@@ -190,7 +198,7 @@ export function buildProfileFollowUp({ signal, area, stated, seenOn }) {
     area,
     path,
     seenOn,
-    text: PROACTIVE_FOLLOWUP_TEMPLATES.find((t) => t.id === 'profile-answered').build({ value, fieldLabel }),
+    text: PROACTIVE_FOLLOWUP_TEMPLATES.find((row) => row.id === 'profile-answered').build({ value, fieldLabel }),
     chips: PROFILE_ANSWERED_CHIPS,
   };
 }
@@ -246,7 +254,7 @@ function dueAction(opts, muted, done) {
       kind: 'action',
       ref: actionRef(step),
       area: step.area,
-      text: PROACTIVE_FOLLOWUP_TEMPLATES.find((t) => t.id === 'action').build({ actionText }),
+      text: PROACTIVE_FOLLOWUP_TEMPLATES.find((row) => row.id === 'action').build({ actionText }),
       chips: ACTION_CHIPS,
     };
   }
@@ -323,21 +331,15 @@ export function noteFollowUpDeferred(state, due, today) {
 }
 
 export function followUpAcknowledgment(choice, areaName) {
-  const name = areaName || 'that area';
-  if (choice === 'later') {
-    return "No rush — I'll pick this up next time you open Talk. Ask me anything in the meantime.";
-  }
-  if (choice === 'mute') {
-    return `I won't ask about ${name} follow-ups. You can turn that back on in Settings.`;
-  }
-  if (choice === 'mute-field') {
-    return "Got it — I won't ask about that again.";
-  }
-  if (choice === 'went-well') return 'Noted. Glad you gave it a try.';
-  if (choice === 'not-really') return 'Noted. That one can wait.';
-  if (choice === 'not-yet') return 'Noted. Trying it later is fine.';
-  if (choice === 'same') return "Noted. I'll leave that as it is.";
-  if (choice === 'changed' || choice === 'answer-now') return 'Okay — here is that question again.';
-  if (choice === 'skip') return "All right. I won't follow up on that one.";
-  return 'Noted.';
+  const name = areaName || t('followup.thatArea');
+  if (choice === 'later') return t('followup.ack.later');
+  if (choice === 'mute') return t('followup.ack.mute', { name });
+  if (choice === 'mute-field') return t('followup.ack.muteField');
+  if (choice === 'went-well') return t('followup.ack.wentWell');
+  if (choice === 'not-really') return t('followup.ack.notReally');
+  if (choice === 'not-yet') return t('followup.ack.notYet');
+  if (choice === 'same') return t('followup.ack.same');
+  if (choice === 'changed' || choice === 'answer-now') return t('followup.ack.changed');
+  if (choice === 'skip') return t('followup.ack.skip');
+  return t('followup.ack.noted');
 }

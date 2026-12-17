@@ -655,7 +655,9 @@ export function openUltimateAgentCreatorModalAfterPurge(onDone) {
     {
       id: 'watchdog',
       name: 'Monitor',
-      userLabel: "Just watch, tell me only if something's off",
+      get userLabel() {
+        return getBehaviorModeUserLabel('watchdog');
+      },
       short: 'M',
       desc: 'Passively watches data streams and alerts you only when thresholds are breached.',
       iconKey: 'watchdog',
@@ -664,7 +666,9 @@ export function openUltimateAgentCreatorModalAfterPurge(onDone) {
     {
       id: 'analyst',
       name: 'Analyzer',
-      userLabel: 'Look for connections with other topics',
+      get userLabel() {
+        return getBehaviorModeUserLabel('analyst');
+      },
       short: 'N',
       desc: 'Processes historical data to identify correlations, trends, and systemic anomalies.',
       iconKey: 'analyst',
@@ -673,7 +677,9 @@ export function openUltimateAgentCreatorModalAfterPurge(onDone) {
     {
       id: 'advisor',
       name: 'Assistant',
-      userLabel: 'You can suggest and remind me proactively',
+      get userLabel() {
+        return getBehaviorModeUserLabel('advisor');
+      },
       short: 'A',
       desc: 'Actively guides daily routines, suggests adjustments, and interacts in real-time.',
       iconKey: 'advisor',
@@ -682,7 +688,9 @@ export function openUltimateAgentCreatorModalAfterPurge(onDone) {
     {
       id: 'archivist',
       name: 'Data Logger',
-      userLabel: "I'll log data myself, just save it",
+      get userLabel() {
+        return getBehaviorModeUserLabel('archivist');
+      },
       short: 'D',
       desc: 'Strictly structures and categorizes your manual inputs for accurate database entry.',
       iconKey: 'archivist',

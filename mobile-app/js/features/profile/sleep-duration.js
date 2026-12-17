@@ -5,6 +5,8 @@
  */
 // @owner: profile
 
+import { tOr } from '../../i18n/index.js';
+
 export const SLEEP_DURATION_BUCKETS = ['<6h', '6-7h', '7-8h', '8h+'];
 
 export function hoursToSleepBucket(hours) {
@@ -43,13 +45,13 @@ export function normalizeSleepDuration(value) {
 export function sleepDurationDisplay(value) {
   const bucket = normalizeSleepDuration(value);
   const map = {
-    '<6h': 'under 6 hours',
-    '6-7h': '6 to 7 hours',
-    '7-8h': '7 to 8 hours',
-    '8h+': '8 or more hours',
-    'prefer-not-say': 'prefer not to say',
+    '<6h': () => tOr('sleep.under6', 'under 6 hours'),
+    '6-7h': () => tOr('sleep.6to7', '6 to 7 hours'),
+    '7-8h': () => tOr('sleep.7to8', '7 to 8 hours'),
+    '8h+': () => tOr('sleep.8plus', '8 or more hours'),
+    'prefer-not-say': () => tOr('sleep.preferNot', 'prefer not to say'),
   };
-  if (bucket && map[bucket]) return map[bucket];
+  if (bucket && map[bucket]) return map[bucket]();
   const raw = String(value ?? '').trim();
   return raw || '';
 }

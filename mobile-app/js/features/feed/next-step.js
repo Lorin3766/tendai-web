@@ -5,6 +5,7 @@
 
 import { profileState, dayState } from '../../state.js';
 import { getNextProfileQuestion } from '../profile/profile-schema.js';
+import { t, tOr } from '../../i18n/index.js';
 
 /** Labels that don't read naturally after "Add your …". */
 const PROFILE_STEP_TEXT = {
@@ -51,8 +52,12 @@ export function areProfileQuestionsSnoozed() {
 export function getProfileNextStep(profile) {
   const question = getNextProfileQuestion(profile);
   if (!question) return null;
+  const field = String(
+    tOr(`field.${question.path}`, question.fieldLabel || ''),
+  ).toLowerCase();
+  const text = PROFILE_STEP_TEXT[question.path] || t('next.step.add', { field });
   return {
-    text: PROFILE_STEP_TEXT[question.path] || `Add your ${question.fieldLabel.toLowerCase()}`,
+    text,
     action: `profile_${question.sectionKey}`,
     path: question.path,
   };
@@ -100,7 +105,7 @@ export function getNextStep() {
   const location = profile.location;
   if (!location || !location.type || (!location.city && !location.zip && !location.coords)) {
     return {
-      text: 'Set your location for weather',
+      text: t('next.step.location'),
       action: 'settings_location'
     };
   }
