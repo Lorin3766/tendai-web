@@ -6,7 +6,7 @@
       "field": "lifestyle.sleepDuration",
       "text": {
         "en": "Keeping bedtime and wake time fairly steady helps many people feel more alert during the day, even before changing anything else about the night.",
-        "ru": ""
+        "ru": "Стабильное время отхода ко сну и подъёма помогает многим чувствовать себя бодрее днём — даже до других изменений в ночи."
       },
       "sourceLabel": "to be verified",
       "sourceVerified": false,
@@ -20,7 +20,7 @@
       "field": "lifestyle.sleepQuality",
       "text": {
         "en": "A dark, quiet, and cool room is a common first step in everyday sleep hygiene, used before more specialized approaches.",
-        "ru": ""
+        "ru": "Тёмная, тихая и прохладная комната — обычный первый шаг в повседневной гигиене сна, до более сложных подходов."
       },
       "sourceLabel": "to be verified",
       "sourceVerified": false,
@@ -34,7 +34,7 @@
       "field": null,
       "text": {
         "en": "Moving caffeine earlier in the day is a widely used habit when falling asleep feels harder than usual.",
-        "ru": ""
+        "ru": "Перенести кофеин на более раннее время дня — привычка, к которой часто прибегают, когда засыпать становится труднее."
       },
       "sourceLabel": "to be verified",
       "sourceVerified": false,
@@ -48,7 +48,7 @@
       "field": null,
       "text": {
         "en": "Dimming lights for a short wind-down is one simple way people mark the end of the day.",
-        "ru": ""
+        "ru": "Приглушить свет на короткое «замедление» — простой способ отметить конец дня."
       },
       "sourceLabel": "to be verified",
       "sourceVerified": false,
@@ -62,7 +62,7 @@
       "field": "body.physicalActivity",
       "text": {
         "en": "Movement spread through the week usually supports everyday fitness more than one long session on its own.",
-        "ru": ""
+        "ru": "Движение, распределённое по неделе, обычно лучше поддерживает форму, чем одна длинная тренировка сама по себе."
       },
       "sourceLabel": "to be verified",
       "sourceVerified": false,
@@ -76,7 +76,7 @@
       "field": null,
       "text": {
         "en": "Raising how much you move a little at a time is a usual way to avoid feeling wiped out by a sudden jump.",
-        "ru": ""
+        "ru": "Понемногу увеличивать движение — обычный способ не выматываться от резкого скачка."
       },
       "sourceLabel": "to be verified",
       "sourceVerified": false,
@@ -90,7 +90,7 @@
       "field": null,
       "text": {
         "en": "Standing up or walking briefly during long sitting spells is often paired with whatever exercise you already do.",
-        "ru": ""
+        "ru": "Встать или коротко пройтись во время долгого сидения часто сочетают с той активностью, которую ты уже делаешь."
       },
       "sourceLabel": "to be verified",
       "sourceVerified": false,
@@ -104,7 +104,7 @@
       "field": null,
       "text": {
         "en": "Some strength work during the week is commonly combined with walking or other easy aerobic movement.",
-        "ru": ""
+        "ru": "Немного силовой работы в течение недели обычно сочетают с ходьбой или другой лёгкой аэробной нагрузкой."
       },
       "sourceLabel": "to be verified",
       "sourceVerified": false,
@@ -118,7 +118,7 @@
       "field": "lifestyle.dietType",
       "text": {
         "en": "Including a protein source at more than one meal is a pattern people use when they want food to feel sustaining.",
-        "ru": ""
+        "ru": "Белок больше чем в одном приёме пищи — привычка, которую используют, когда еда должна дольше держать сытость."
       },
       "sourceLabel": "to be verified",
       "sourceVerified": false,
@@ -132,7 +132,7 @@
       "field": "lifestyle.eatingPattern",
       "text": {
         "en": "Foods with fiber, such as vegetables, beans, and whole grains, show up often in balanced everyday eating.",
-        "ru": ""
+        "ru": "Еда с клетчаткой — овощи, бобовые, цельные злаки — часто встречается в спокойном повседневном питании."
       },
       "sourceLabel": "to be verified",
       "sourceVerified": false,
@@ -146,7 +146,7 @@
       "field": "lifestyle.hydration",
       "text": {
         "en": "Sipping water across the day sits alongside any eating pattern as a basic daily habit.",
-        "ru": ""
+        "ru": "Пить воду в течение дня — базовая привычка рядом с любым режимом питания."
       },
       "sourceLabel": "to be verified",
       "sourceVerified": false,
@@ -160,7 +160,7 @@
       "field": null,
       "text": {
         "en": "Eating at roughly similar times is one plain structure for days that otherwise feel rushed.",
-        "ru": ""
+        "ru": "Есть примерно в одно и то же время — простая опора для дней, которые иначе кажутся скомканными."
       },
       "sourceLabel": "to be verified",
       "sourceVerified": false,
@@ -218,7 +218,7 @@
       "field": "mind.stressLevel",
       "text": {
         "en": "Stress often feels lighter when sleep and daylight stay fairly regular, even before adding a new technique.",
-        "ru": ""
+        "ru": "Стресс часто ощущается легче, когда сон и дневной свет более-менее регулярны — ещё до новых техник."
       },
       "sourceLabel": "to be verified",
       "sourceVerified": false,
@@ -232,7 +232,7 @@
       "field": "mind.anxietyFrequency",
       "text": {
         "en": "Short pauses in a busy day are a widely used way to let the nervous system settle.",
-        "ru": ""
+        "ru": "Короткие паузы в насыщенный день — распространённый способ дать нервной системе чуть отдохнуть."
       },
       "sourceLabel": "to be verified",
       "sourceVerified": false,
@@ -246,7 +246,7 @@
       "field": null,
       "text": {
         "en": "Slow breathing is a simple practice many people try when they feel wound up.",
-        "ru": ""
+        "ru": "Медленное дыхание — простая практика, которую многие пробуют, когда чувствуют напряжение."
       },
       "sourceLabel": "to be verified",
       "sourceVerified": false,
@@ -260,7 +260,7 @@
       "field": null,
       "text": {
         "en": "Noticing which situations tend to raise stress is more useful than judging one tense moment.",
-        "ru": ""
+        "ru": "Замечать, какие ситуации поднимают стресс, полезнее, чем оценивать один напряжённый момент."
       },
       "sourceLabel": "to be verified",
       "sourceVerified": false,
@@ -452,7 +452,7 @@
       "effort": "low",
       "text": {
         "en": "Try leaving the lights low for a few quiet minutes after you wake.",
-        "ru": ""
+        "ru": "Попробуй оставить свет приглушённым на несколько тихих минут после подъёма."
       },
       "sourceLabel": "to be verified",
       "sourceVerified": false,
@@ -467,7 +467,7 @@
       "effort": "low",
       "text": {
         "en": "Try dimming the lights for a short wind-down before bed.",
-        "ru": ""
+        "ru": "Попробуй приглушить свет на короткое «замедление» перед сном."
       },
       "sourceLabel": "to be verified",
       "sourceVerified": false,
@@ -482,7 +482,7 @@
       "effort": "low",
       "text": {
         "en": "Try keeping the room dark and quiet when you go to sleep.",
-        "ru": ""
+        "ru": "Попробуй держать комнату тёмной и тихой, когда ложишься спать."
       },
       "sourceLabel": "to be verified",
       "sourceVerified": false,
@@ -497,7 +497,7 @@
       "effort": "low",
       "text": {
         "en": "Try standing up and walking a little after you have been sitting.",
-        "ru": ""
+        "ru": "Попробуй встать и немного пройтись после долгого сидения."
       },
       "sourceLabel": "to be verified",
       "sourceVerified": false,
@@ -512,7 +512,7 @@
       "effort": "low",
       "text": {
         "en": "Try a short easy walk sometime this morning.",
-        "ru": ""
+        "ru": "Попробуй короткую лёгкую прогулку сегодня утром."
       },
       "sourceLabel": "to be verified",
       "sourceVerified": false,
@@ -527,7 +527,7 @@
       "effort": "medium",
       "text": {
         "en": "Try a slightly longer easy walk than your usual one, still at a talking pace.",
-        "ru": ""
+        "ru": "Попробуй чуть более длинную лёгкую прогулку, чем обычно, всё ещё в темпе, когда можно разговаривать."
       },
       "sourceLabel": "to be verified",
       "sourceVerified": false,
@@ -542,7 +542,7 @@
       "effort": "low",
       "text": {
         "en": "Try including a protein source at one meal today.",
-        "ru": ""
+        "ru": "Попробуй добавить белок в один приём пищи сегодня."
       },
       "sourceLabel": "to be verified",
       "sourceVerified": false,
@@ -557,7 +557,7 @@
       "effort": "low",
       "text": {
         "en": "Try a glass of water with breakfast.",
-        "ru": ""
+        "ru": "Попробуй стакан воды за завтраком."
       },
       "sourceLabel": "to be verified",
       "sourceVerified": false,
@@ -572,7 +572,7 @@
       "effort": "low",
       "text": {
         "en": "Try eating your evening meal at about your usual time.",
-        "ru": ""
+        "ru": "Попробуй съесть ужин примерно в своё обычное время."
       },
       "sourceLabel": "to be verified",
       "sourceVerified": false,
@@ -611,7 +611,7 @@
       "effort": "low",
       "text": {
         "en": "Try a few slow breaths when you feel wound up.",
-        "ru": ""
+        "ru": "Попробуй несколько медленных вдохов, когда чувствуешь напряжение."
       },
       "sourceLabel": "to be verified",
       "sourceVerified": false,
@@ -626,7 +626,7 @@
       "effort": "low",
       "text": {
         "en": "Try stepping outside for a little daylight this morning.",
-        "ru": ""
+        "ru": "Попробуй выйти ненадолго на дневной свет сегодня утром."
       },
       "sourceLabel": "to be verified",
       "sourceVerified": false,
@@ -641,7 +641,7 @@
       "effort": "low",
       "text": {
         "en": "Try a short pause before the evening gets busy.",
-        "ru": ""
+        "ru": "Попробуй короткую паузу, прежде чем вечер станет насыщенным."
       },
       "sourceLabel": "to be verified",
       "sourceVerified": false,
@@ -798,7 +798,7 @@
       "focusArea": "sleep",
       "text": {
         "en": "Sleep experts advise most adults to aim for 7 or more hours of sleep a night, on a regular basis. Individual needs vary.",
-        "ru": ""
+        "ru": "Специалисты по сну советуют большинству взрослых стремиться к 7 и более часам сна каждую ночь на регулярной основе. Индивидуальные потребности отличаются."
       },
       "sourceLabel": "Watson et al., Sleep 2015;38(6):843-844 (AASM and Sleep Research Society joint consensus), PMID 26039963",
       "sourceVerified": true,
@@ -819,7 +819,7 @@
       "focusArea": "sleep",
       "text": {
         "en": "A consistent sleep schedule, including the same wake-up time on weekends, is a core habit sleep specialists recommend.",
-        "ru": ""
+        "ru": "Стабильный режим сна, включая одно и то же время подъёма в выходные, — базовая привычка, которую рекомендуют специалисты по сну."
       },
       "sourceLabel": "AASM Sleep Education, Healthy Sleep Habits (updated Aug 2020)",
       "sourceVerified": true,
@@ -837,7 +837,7 @@
       "focusArea": "sleep",
       "text": {
         "en": "Caffeine late in the day can disturb sleep, so sleep specialists suggest avoiding it in the afternoon and evening.",
-        "ru": ""
+        "ru": "Кофеин поздно днём может мешать сну, поэтому специалисты советуют избегать его во второй половине дня и вечером."
       },
       "sourceLabel": "AASM Sleep Education, Healthy Sleep Habits (Aug 2020); supporting small study: Drake et al., J Clin Sleep Med 2013;9(11):1195-1200, PMID 24235903",
       "sourceVerified": true,
@@ -855,7 +855,7 @@
       "focusArea": "sleep",
       "text": {
         "en": "Sleep specialists suggest turning off screens at least 30 minutes before bed; light from devices at night can confuse the body clock.",
-        "ru": ""
+        "ru": "Специалисты по сну советуют выключать экраны минимум за 30 минут до сна; свет устройств ночью может сбивать биологические часы."
       },
       "sourceLabel": "AASM Sleep Education (Aug 2020); NIGMS Circadian Rhythms (reviewed Sept 2023)",
       "sourceVerified": true,
@@ -873,7 +873,7 @@
       "focusArea": "sleep",
       "text": {
         "en": "Light and darkness are the strongest cues for your body clock, which is why bright evening light can affect when you feel sleepy.",
-        "ru": ""
+        "ru": "Свет и темнота — самые сильные сигналы для биологических часов, поэтому яркий вечерний свет может влиять на то, когда хочется спать."
       },
       "sourceLabel": "NIGMS, Circadian Rhythms (reviewed Sept 2023, updated May 2025)",
       "sourceVerified": true,
@@ -891,7 +891,7 @@
       "focusArea": "sleep",
       "text": {
         "en": "A quiet, relaxing bedroom at a comfortably cool temperature is part of standard advice for better sleep.",
-        "ru": ""
+        "ru": "Тихая спокойная спальня при комфортно прохладной температуре — часть стандартных советов для лучшего сна."
       },
       "sourceLabel": "AASM Sleep Education, Healthy Sleep Habits (Aug 2020)",
       "sourceVerified": true,
@@ -909,7 +909,7 @@
       "focusArea": "sleep",
       "text": {
         "en": "Sleep specialists suggest avoiding alcohol and large meals close to bedtime; if you are hungry at night, a light snack is the usual advice.",
-        "ru": ""
+        "ru": "Специалисты по сну советуют избегать алкоголя и больших приёмов пищи близко ко сну; если ночью хочется есть, обычно рекомендуют лёгкий перекус."
       },
       "sourceLabel": "AASM Sleep Education, Healthy Sleep Habits (Aug 2020)",
       "sourceVerified": true,
@@ -927,7 +927,7 @@
       "focusArea": "move",
       "text": {
         "en": "Adult activity guidelines suggest about 150 minutes of moderate-intensity activity a week (WHO: 150 to 300 minutes), or an equivalent amount of vigorous activity.",
-        "ru": ""
+        "ru": "Рекомендации по активности для взрослых предлагают около 150 минут умеренной активности в неделю (ВОЗ: 150–300 минут) или эквивалент более интенсивной."
       },
       "sourceLabel": "CDC, Adult Activity: An Overview (reviewed Dec 2023); WHO 2020 Guidelines on Physical Activity and Sedentary Behaviour, Br J Sports Med 2020;54(24):1451",
       "sourceVerified": true,
@@ -945,7 +945,7 @@
       "focusArea": "move",
       "text": {
         "en": "Guidelines suggest muscle-strengthening activity on at least 2 days a week.",
-        "ru": ""
+        "ru": "Рекомендации предлагают силовую нагрузку минимум 2 дня в неделю."
       },
       "sourceLabel": "CDC, Adult Activity: An Overview (reviewed Dec 2023); WHO 2020 guidelines, Br J Sports Med 2020;54(24):1451",
       "sourceVerified": true,
@@ -963,7 +963,7 @@
       "focusArea": "move",
       "text": {
         "en": "Some physical activity is better than none; guidelines also advise sitting less.",
-        "ru": ""
+        "ru": "Хоть какая-то физическая активность лучше, чем никакой; рекомендации также советуют меньше сидеть."
       },
       "sourceLabel": "CDC, Adult Activity: An Overview (reviewed Dec 2023)",
       "sourceVerified": true,
@@ -981,7 +981,7 @@
       "focusArea": "move",
       "text": {
         "en": "WHO guidelines advise all adults to limit the time they spend sitting or otherwise sedentary.",
-        "ru": ""
+        "ru": "Рекомендации ВОЗ советуют всем взрослым ограничивать время сидения и другой малоподвижности."
       },
       "sourceLabel": "WHO 2020 Guidelines on Physical Activity and Sedentary Behaviour, Br J Sports Med 2020;54(24):1451",
       "sourceVerified": true,
@@ -999,7 +999,7 @@
       "focusArea": "move",
       "text": {
         "en": "Physical activity can help you feel better and sleep better, according to the CDC.",
-        "ru": ""
+        "ru": "По данным CDC, физическая активность может помочь лучше себя чувствовать и лучше спать."
       },
       "sourceLabel": "CDC, Benefits of Physical Activity (reviewed Dec 2025)",
       "sourceVerified": true,
@@ -1017,7 +1017,7 @@
       "focusArea": "stress",
       "text": {
         "en": "Taking a few deep breaths, stretching or meditating are simple ways the CDC suggests to unwind when stressed.",
-        "ru": ""
+        "ru": "Несколько глубоких вдохов, растяжка или медитация — простые способы, которые CDC предлагает, чтобы разрядиться при стрессе."
       },
       "sourceLabel": "CDC, Managing Stress (reviewed May 2026)",
       "sourceVerified": true,
@@ -1035,7 +1035,7 @@
       "focusArea": "stress",
       "text": {
         "en": "The CDC suggests talking with people you trust about your concerns and how you are feeling as one way to manage stress.",
-        "ru": ""
+        "ru": "CDC предлагает говорить с людьми, которым доверяешь, о своих заботах и самочувствии — как один из способов справляться со стрессом."
       },
       "sourceLabel": "CDC, Managing Stress (reviewed May 2026)",
       "sourceVerified": true,
@@ -1053,7 +1053,7 @@
       "focusArea": "stress",
       "text": {
         "en": "Taking breaks from news and social media is one of the CDC's suggestions for managing stress.",
-        "ru": ""
+        "ru": "Паузы от новостей и соцсетей — одно из предложений CDC по управлению стрессом."
       },
       "sourceLabel": "CDC, Managing Stress (reviewed May 2026)",
       "sourceVerified": true,
@@ -1071,7 +1071,7 @@
       "focusArea": "stress",
       "text": {
         "en": "CDC stress advice includes basics for the body: get enough sleep and move more.",
-        "ru": ""
+        "ru": "Советы CDC по стрессу включают основы для тела: достаточно спать и больше двигаться."
       },
       "sourceLabel": "CDC, Managing Stress (reviewed May 2026)",
       "sourceVerified": true,
@@ -1089,7 +1089,7 @@
       "focusArea": "stress",
       "text": {
         "en": "Relaxation techniques such as deep breathing are generally considered safe and may work best when practiced regularly. They do not replace medical care.",
-        "ru": ""
+        "ru": "Техники расслабления вроде глубокого дыхания обычно считают безопасными; возможная связь с лучшим эффектом — когда практикуешь регулярно. Они не заменяют медицинскую помощь."
       },
       "sourceLabel": "NCCIH, 5 Things To Know About Relaxation Techniques for Stress (no date shown)",
       "sourceVerified": true,
@@ -1107,7 +1107,7 @@
       "focusArea": "sleep",
       "text": {
         "en": "Try getting up at the same time tomorrow as you did today.",
-        "ru": ""
+        "ru": "Попробуй завтра встать в то же время, что и сегодня."
       },
       "sourceLabel": "AASM Sleep Education, Healthy Sleep Habits (updated Aug 2020)",
       "sourceVerified": true,
@@ -1126,7 +1126,7 @@
       "focusArea": "sleep",
       "text": {
         "en": "Try putting screens away 30 minutes before bed tonight.",
-        "ru": ""
+        "ru": "Попробуй убрать экраны за 30 минут до сна сегодня вечером."
       },
       "sourceLabel": "AASM Sleep Education (Aug 2020); NIGMS Circadian Rhythms (reviewed Sept 2023)",
       "sourceVerified": true,
@@ -1145,7 +1145,7 @@
       "focusArea": "sleep",
       "text": {
         "en": "Try having your last caffeine earlier than usual today.",
-        "ru": ""
+        "ru": "Попробуй сегодня выпить последний кофеин раньше, чем обычно."
       },
       "sourceLabel": "AASM Sleep Education, Healthy Sleep Habits (Aug 2020); supporting small study: Drake et al., J Clin Sleep Med 2013;9(11):1195-1200, PMID 24235903",
       "sourceVerified": true,
@@ -1164,7 +1164,7 @@
       "focusArea": "sleep",
       "text": {
         "en": "Try making your bedroom a little quieter or cooler tonight.",
-        "ru": ""
+        "ru": "Попробуй сделать спальню чуть тише или прохладнее сегодня ночью."
       },
       "sourceLabel": "AASM Sleep Education, Healthy Sleep Habits (Aug 2020)",
       "sourceVerified": true,
@@ -1183,7 +1183,7 @@
       "focusArea": "stress",
       "text": {
         "en": "Try taking a few slow, deep breaths and a short stretch right now.",
-        "ru": ""
+        "ru": "Попробуй прямо сейчас несколько медленных глубоких вдохов и короткую растяжку."
       },
       "sourceLabel": "CDC, Managing Stress (reviewed May 2026)",
       "sourceVerified": true,
@@ -1202,7 +1202,7 @@
       "focusArea": "stress",
       "text": {
         "en": "Try telling someone you trust how your day was.",
-        "ru": ""
+        "ru": "Попробуй рассказать кому-то, кому доверяешь, как прошёл день."
       },
       "sourceLabel": "CDC, Managing Stress (reviewed May 2026)",
       "sourceVerified": true,
@@ -1221,7 +1221,7 @@
       "focusArea": "stress",
       "text": {
         "en": "Try a one-hour break from news and social media.",
-        "ru": ""
+        "ru": "Попробуй часовой перерыв от новостей и соцсетей."
       },
       "sourceLabel": "CDC, Managing Stress (reviewed May 2026)",
       "sourceVerified": true,
@@ -1240,7 +1240,7 @@
       "focusArea": "move",
       "text": {
         "en": "Try a short walk or any movement you enjoy today.",
-        "ru": ""
+        "ru": "Попробуй короткую прогулку или любое движение, которое тебе нравится, сегодня."
       },
       "sourceLabel": "CDC, Adult Activity: An Overview (reviewed Dec 2023)",
       "sourceVerified": true,
@@ -1259,7 +1259,7 @@
       "focusArea": "move",
       "text": {
         "en": "Try one muscle-strengthening activity this week.",
-        "ru": ""
+        "ru": "Попробуй одну силовую активность на этой неделе."
       },
       "sourceLabel": "CDC, Adult Activity: An Overview (reviewed Dec 2023); WHO 2020 guidelines, Br J Sports Med 2020;54(24):1451",
       "sourceVerified": true,
@@ -1278,7 +1278,7 @@
       "focusArea": "move",
       "text": {
         "en": "Try standing up and moving around for a minute after you have been sitting for a while.",
-        "ru": ""
+        "ru": "Попробуй встать и подвигаться минуту после того, как долго сидел."
       },
       "sourceLabel": "WHO 2020 Guidelines on Physical Activity and Sedentary Behaviour, Br J Sports Med 2020;54(24):1451",
       "sourceVerified": true,
