@@ -1,6 +1,6 @@
 import express from 'express';
 import { sendToModel as defaultSendToModel } from '../services/geminiClient.js';
-import { validateTalkBody, rejectInvalid } from '../lib/validate.js';
+import { validateTalkBody, rejectInvalid, normalizeTalkLang } from '../lib/validate.js';
 import { BUSY_MESSAGE, RELAY_CODES, sendRelayError, logRelay } from '../lib/errors.js';
 
 const router = express.Router();
@@ -82,10 +82,12 @@ export async function handleChatRequest(req, res) {
     const { message } = req.body;
     const { userProfile, additionalContext } = extractUserData(req.body);
     const systemState = extractSystemState(req.body);
+    const lang = normalizeTalkLang(req.body.lang);
 
     const raw = await _sendToModel(message.trim(), {
       userProfile,
       additionalContext,
+      lang,
       ...(systemState ? { systemState } : {}),
     });
     const reply = normalizeTalkReply(raw);

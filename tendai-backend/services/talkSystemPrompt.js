@@ -113,8 +113,21 @@ function formatSystemStateSection(systemState) {
   }
 }
 
+function languageInstruction(lang) {
+  if (lang === 'ru') {
+    return `LANGUAGE
+- Reply in Russian (warm, simple «ты» form) unless the user clearly writes in another language and asks you to match it.
+- Keep the product name Obrium unchanged. Keep source / organization names (CDC, WHO, AASM, Google, Gemini) unchanged.
+- Wellness only — not medical advice. Do not diagnose or treat.`;
+  }
+  return `LANGUAGE
+- Reply in English unless the user clearly writes in another language and asks you to match it.
+- Keep the product name Obrium unchanged.
+- Wellness only — not medical advice. Do not diagnose or treat.`;
+}
+
 /**
- * @param {{ userProfile?: Object, additionalContext?: string, systemState?: Object }} [opts]
+ * @param {{ userProfile?: Object, additionalContext?: string, systemState?: Object, lang?: string }} [opts]
  * @returns {string}
  */
 export function buildSystemPrompt(opts) {
@@ -122,12 +135,15 @@ export function buildSystemPrompt(opts) {
   const additional =
     opts && opts.additionalContext && typeof opts.additionalContext === 'string' && opts.additionalContext.trim();
   const systemState = opts && opts.systemState;
+  const lang = opts && opts.lang === 'ru' ? 'ru' : 'en';
 
   const persona = buildPersonaLine(profile);
   const stateBlock = formatSystemStateSection(systemState);
 
   let prompt = [
     CORE_IDENTITY,
+    '',
+    languageInstruction(lang),
     '',
     UNIVERSAL_LOGIC,
     '',

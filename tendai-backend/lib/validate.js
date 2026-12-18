@@ -23,6 +23,7 @@ export function validateTalkBody(body) {
     'systemState',
     'history',
     'requestType',
+    'lang',
   ]);
   for (const key of Object.keys(body)) {
     if (!allowed.has(key)) {
@@ -63,7 +64,18 @@ export function validateTalkBody(body) {
   if (body.requestType != null && typeof body.requestType !== 'string') {
     return { ok: false, status: 400, code: RELAY_CODES.BAD_REQUEST, message: 'requestType must be a string' };
   }
+  if (body.lang != null && typeof body.lang !== 'string') {
+    return { ok: false, status: 400, code: RELAY_CODES.BAD_REQUEST, message: 'lang must be a string' };
+  }
   return { ok: true };
+}
+
+/** Normalize talk lang: only en|ru; anything else → en. */
+export function normalizeTalkLang(value) {
+  const v = String(value || '')
+    .trim()
+    .toLowerCase();
+  return v === 'ru' ? 'ru' : 'en';
 }
 
 export function validateFeedAdviceBody(body) {

@@ -40,7 +40,7 @@ function withTimeout(promise, ms) {
 
 /**
  * @param {string} userMessage
- * @param {{ userProfile?: Object, additionalContext?: string, systemState?: Object }} [opts]
+ * @param {{ userProfile?: Object, additionalContext?: string, systemState?: Object, lang?: string }} [opts]
  * @returns {Promise<string>}
  */
 export async function sendToModel(userMessage, opts) {

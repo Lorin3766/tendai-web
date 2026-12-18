@@ -2,7 +2,7 @@
 // @owner: talk
 // @role: utils
 
-import { t } from '../../i18n/index.js';
+import { getLang, t } from '../../i18n/index.js';
 import { getCommonLedger } from '../human-os/common-ledger.js';
 import { getUserMemory } from './user-memory.js';
 import { fetchBackend, publishBackendStatus } from '../../core/backend-fetch.js';
@@ -538,6 +538,10 @@ export async function sendMessageToLLM(text, context) {
   const snapshot = await getSystemContextSnapshot();
 
   const body = { message: text.trim() };
+  // Send lang only when not English so older relays that reject unknown fields stay compatible for en.
+  if (getLang() === 'ru') {
+    body.lang = 'ru';
+  }
   if (context && context.userProfile && typeof context.userProfile === 'object') {
     body.userProfile = context.userProfile;
   } else {
@@ -612,13 +616,12 @@ export async function sendMessageToLLM(text, context) {
     }
     if (typeof window !== 'undefined') window.__obriumForceLocalConversation = false;
 
-    const response = await fetchWithRetry(API_URL, {
+    let response = await fetchWithRetry(API_URL, {
       method: 'POST',
       headers: buildBackendHeaders(),
       body: JSON.stringify(body),
     });
     reachedRelay = true;
-    updateDataSentOutcome(logEntry.id, response.ok ? 'sent' : `sent — relay returned HTTP ${response.status}`);
 
     if (!response.ok) {
       let errorMessage = 'Unable to get response from Obrium';
@@ -630,27 +633,77 @@ export async function sendMessageToLLM(text, context) {
         errorMessage = response.statusText || `Server returned ${response.status}`;
       }
 
-      const code = errorBody && errorBody.code ? String(errorBody.code) : '';
-      const busyCodes = new Set(['rate_limited', 'daily_cap', 'gemini_quota', 'upstream_timeout']);
-      if (response.status === 429 || response.status === 503 || busyCodes.has(code)) {
-        logTalkError('http-busy', new Error(code || String(response.status)), {
+      // Old relays reject unknown "lang". Retry once without it; show the English reply, no error.
+      const unexpectedLang =
+        response.status === 400 &&
+        body.lang != null &&
+        /Unexpected field:\s*lang/i.test(String(errorMessage));
+      if (unexpectedLang) {
+        const retryBody = { ...body };
+        delete retryBody.lang;
+        response = await fetchWithRetry(API_URL, {
+          method: 'POST',
+          headers: buildBackendHeaders(),
+          body: JSON.stringify(retryBody),
+        });
+        if (response.ok) {
+          updateDataSentOutcome(logEntry.id, 'sent — lang omitted for older relay');
+        } else {
+          updateDataSentOutcome(logEntry.id, `sent — relay returned HTTP ${response.status}`);
+          let retryMessage = 'Unable to get response from Obrium';
+          let retryBodyJson = null;
+          try {
+            retryBodyJson = await response.json();
+            retryMessage = retryBodyJson.message || retryBodyJson.error || retryMessage;
+          } catch (e) {
+            retryMessage = response.statusText || `Server returned ${response.status}`;
+          }
+          const retryCode = retryBodyJson && retryBodyJson.code ? String(retryBodyJson.code) : '';
+          const busyCodes = new Set(['rate_limited', 'daily_cap', 'gemini_quota', 'upstream_timeout']);
+          if (response.status === 429 || response.status === 503 || busyCodes.has(retryCode)) {
+            logTalkError('http-busy', new Error(retryCode || String(response.status)), {
+              API_URL,
+              backendBase: BACKEND_URL,
+              status: response.status,
+              code: retryCode,
+            });
+            throw new Error(t('talk.busy'));
+          }
+          logTalkError('http-error', new Error(retryMessage), {
+            API_URL,
+            backendBase: BACKEND_URL,
+            status: response.status,
+            statusText: response.statusText,
+            code: retryCode,
+          });
+          throw new Error(retryMessage);
+        }
+      } else {
+        updateDataSentOutcome(logEntry.id, `sent — relay returned HTTP ${response.status}`);
+        const code = errorBody && errorBody.code ? String(errorBody.code) : '';
+        const busyCodes = new Set(['rate_limited', 'daily_cap', 'gemini_quota', 'upstream_timeout']);
+        if (response.status === 429 || response.status === 503 || busyCodes.has(code)) {
+          logTalkError('http-busy', new Error(code || String(response.status)), {
+            API_URL,
+            backendBase: BACKEND_URL,
+            status: response.status,
+            code,
+          });
+          throw new Error(t('talk.busy'));
+        }
+
+        logTalkError('http-error', new Error(errorMessage), {
           API_URL,
           backendBase: BACKEND_URL,
           status: response.status,
+          statusText: response.statusText,
           code,
         });
-        throw new Error(t('talk.busy'));
+
+        throw new Error(errorMessage);
       }
-
-      logTalkError('http-error', new Error(errorMessage), {
-        API_URL,
-        backendBase: BACKEND_URL,
-        status: response.status,
-        statusText: response.statusText,
-        code,
-      });
-
-      throw new Error(errorMessage);
+    } else {
+      updateDataSentOutcome(logEntry.id, 'sent');
     }
 
     let data;
