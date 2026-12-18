@@ -32,6 +32,7 @@ import { getNextProfileQuestion } from './features/profile/profile-schema.js';
 
 // Feed modules
 import { updateFeedUI } from './features/feed/feed-updater.js';
+import './features/feed/demo-chrome.js'; // Stage 1: hide My Day / operational window when SHOW_DEMO_CHROME is false
 import './features/feed/ai-feed-advice.js'; // Just exports, no init
 
 // Check-ins (export functions, called on demand)

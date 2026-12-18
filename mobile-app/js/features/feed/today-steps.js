@@ -3,7 +3,14 @@
 // @role: logic
 
 import { t } from '../../i18n/index.js';
-import { actionEntries, factForAction, isContentPreviewEnabled, shortSourceLabel, libraryEntryText } from './content-library.js';
+import {
+  actionEntries,
+  factForAction,
+  getLibraryEntries,
+  isContentPreviewEnabled,
+  shortSourceLabel,
+  libraryEntryText,
+} from './content-library.js';
 import { localDateKey, slotForTime } from '../../core/obrium-clock.js';
 import { persistCompletedStep } from '../metrics/local-metrics.js';
 
@@ -92,7 +99,7 @@ function eligibleActions(areas, preview, entries) {
     if (!entry || entry.kind !== 'action') return false;
     if (!wanted.has(entry.focusArea)) return false;
     if (preview) return true;
-    return entry.reviewed === true;
+    return entry.reviewed === true && entry.sourceVerified === true;
   });
 }
 
@@ -176,10 +183,17 @@ export function selectTodayStep(opts) {
   };
 }
 
+/** All action rows for history / follow-up text (includes unverified past ids). */
+function libraryActions(entries) {
+  if (Array.isArray(entries)) return entries.filter((e) => e && e.kind === 'action');
+  return getLibraryEntries().filter((e) => e && e.kind === 'action');
+}
+
 export function stepTextForRecord(record, entries) {
   if (!record) return '';
   if (record.actionId && CHECKIN[record.actionId]) return checkinStepText(record.actionId);
-  const found = (entries || actionEntries()).find((entry) => entry.id === record.actionId);
+  // Look up by id in the full library so past steps still have text after the verified gate.
+  const found = libraryActions(entries).find((entry) => entry.id === record.actionId);
   return found ? libraryEntryText(found) : '';
 }
 
@@ -195,7 +209,7 @@ export function resolveTodayDisplay(opts) {
   const existing = (opts.history || []).find((row) => row && row.date === dateKey && row.slot === active);
   if (existing) {
     const text = stepTextForRecord(existing, opts.entries);
-    const found = (opts.entries || actionEntries()).find((e) => e && e.id === existing.actionId);
+    const found = libraryActions(opts.entries).find((e) => e && e.id === existing.actionId);
     const base = factForAction(found, opts.entries);
     const sourceShort = shortSourceLabel(base?.sourceLabel || found?.sourceLabel || '');
     return {

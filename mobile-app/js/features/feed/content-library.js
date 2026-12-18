@@ -215,7 +215,10 @@ export function getEntries(query = {}, env) {
   const focusArea = String(query.focusArea || '').trim();
   if (!AREAS.includes(focusArea)) return null;
   let pool = getLibraryEntries().filter((e) => e && e.focusArea === focusArea && e.kind !== 'action');
-  if (!preview) pool = pool.filter((e) => e.reviewed === true);
+  // Production: only reviewed + verified sources. Never invent source labels.
+  if (!preview) {
+    pool = pool.filter((e) => e.reviewed === true && e.sourceVerified === true);
+  }
   pool = pool.filter((e) => String(e.sourceLabel || '').trim() !== '');
   if (query.field) {
     const field = String(query.field);
@@ -261,8 +264,19 @@ const ACTION_FORBIDDEN = [
   /this will/i,
 ];
 
-export function actionEntries(entries = getLibraryEntries()) {
-  return entries.filter((e) => e && e.kind === 'action');
+/**
+ * Today / Talk action pool. Production: reviewed + sourceVerified only.
+ * Preview (?contentPreview=1 on loopback) may include unverified actions.
+ * @param {object[]} [entries]
+ * @param {{ hostname?: string, search?: string }} [env]
+ */
+export function actionEntries(entries = getLibraryEntries(), env) {
+  const preview = isContentPreviewEnabled(env);
+  return entries.filter((e) => {
+    if (!e || e.kind !== 'action') return false;
+    if (preview) return true;
+    return e.reviewed === true && e.sourceVerified === true;
+  });
 }
 
 export function validateLibrary(entries = getLibraryEntries()) {

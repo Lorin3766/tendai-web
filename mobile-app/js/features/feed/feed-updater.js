@@ -13,6 +13,7 @@ import { renderAgentReportsSection } from './agent-reports-feed.js';
 import { withFeedRefreshBodyShield } from '../../core/gatekeeper.js';
 import { focusCues, formatWaterStat, wellbeingSummaryText } from './checkin-display.js';
 import { t } from '../../i18n/index.js';
+import { applyDemoChromeVisibility } from './demo-chrome.js';
 
 /** Set when user denied location; weather card shows "Location denied" and keeps link clickable */
 let locationDenied = false;
@@ -128,11 +129,9 @@ function updateDayDate() {
   const now = new Date();
 
   if (dateElement) {
-    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    const dayName = days[now.getDay()];
+    const dayName = t(`date.weekday.${now.getDay()}`);
     const day = now.getDate();
-    const month = months[now.getMonth()];
+    const month = t(`date.monthShort.${now.getMonth()}`);
     const year = now.getFullYear();
     dateElement.textContent = `${dayName} · ${month} ${day} · ${year}`;
   }
@@ -1148,6 +1147,7 @@ export async function updateFeedUI() {
   }
   const feedView = document.getElementById('feed-view');
   if (feedView) feedView.classList.add('feed-mission-control-mode');
+  applyDemoChromeVisibility();
   updateDayDate();
   updateWeather();
   updateDayAdvice();
