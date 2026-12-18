@@ -45,22 +45,48 @@ function scaleField(ask, min, max, forbidden, words) {
   return { type: 'scale', ask, min, max, forbidden: forbidden || [], words: words || {} };
 }
 
+/** English + Russian decline phrases → prefer-not-say stored token. */
+const PREFER_NOT_ALIASES = [
+  'prefer not to say',
+  'rather not',
+  'rather not say',
+  'skip',
+  'private',
+  'не хочу говорить',
+  'не хочу отвечать',
+  'лучше не говорить',
+  'предпочитаю не говорить',
+  'пропустить',
+  'не скажу',
+];
+
 const YES_NO_PNTS = [
-  opt('yes', 'Yes', ['yes', 'y', 'yeah', 'yep', 'i do', 'i am']),
-  opt('no', 'No', ['no', 'n', 'nope', 'i don\'t', 'i do not', 'nah']),
-  opt('prefer-not-say', 'Prefer not to say', ['prefer not to say', 'rather not', 'rather not say', 'skip', 'private']),
+  opt('yes', 'Yes', ['yes', 'y', 'yeah', 'yep', 'i do', 'i am', 'да', 'ага', 'угу']),
+  opt('no', 'No', ['no', 'n', 'nope', 'i don\'t', 'i do not', 'nah', 'нет', 'не']),
+  opt('prefer-not-say', 'Prefer not to say', PREFER_NOT_ALIASES),
 ];
 
 const YES_NO_NOT_SURE = [
-  opt('yes', 'Yes', ['yes', 'y', 'yeah', 'yep']),
-  opt('no', 'No', ['no', 'n', 'nope']),
-  opt('not-sure', 'Not sure', ['not sure', 'unsure', 'don\'t know', 'dont know', 'idk', 'no idea']),
+  opt('yes', 'Yes', ['yes', 'y', 'yeah', 'yep', 'да']),
+  opt('no', 'No', ['no', 'n', 'nope', 'нет']),
+  opt('not-sure', 'Not sure', [
+    'not sure',
+    'unsure',
+    'don\'t know',
+    'dont know',
+    'idk',
+    'no idea',
+    'не уверен',
+    'не уверена',
+    'не знаю',
+    'хз',
+  ]),
 ];
 
 const RARE_SOME_OFTEN = [
-  opt('rarely', 'Rarely', ['rarely', 'rare', 'almost never', 'seldom', 'not really']),
-  opt('sometimes', 'Sometimes', ['sometimes', 'occasionally', 'now and then']),
-  opt('often', 'Often', ['often', 'frequently', 'a lot', 'regularly']),
+  opt('rarely', 'Rarely', ['rarely', 'rare', 'almost never', 'seldom', 'not really', 'редко', 'почти никогда']),
+  opt('sometimes', 'Sometimes', ['sometimes', 'occasionally', 'now and then', 'иногда', 'порой']),
+  opt('often', 'Often', ['often', 'frequently', 'a lot', 'regularly', 'часто', 'регулярно']),
 ];
 
 /** Field specs keyed by `sectionKey.fieldKey`. Values match profile-modals option values. */
@@ -112,10 +138,49 @@ const FIELD_SPECS = {
   'body.physicalActivity': choice(
     'How active is a typical week for you?',
     [
-      opt('sedentary', 'Sedentary', ['sedentary', 'inactive', 'desk', 'not active', 'hardly any']),
-      opt('light', 'Light', ['light', 'lightly', 'a little', 'walks']),
-      opt('moderate', 'Moderate', ['moderate', 'moderately', 'some exercise', 'few times']),
-      opt('very-active', 'Very active', ['very active', 'very-active', 'athletic', 'train a lot', 'daily exercise']),
+      opt('sedentary', 'Sedentary', [
+        'sedentary',
+        'inactive',
+        'desk',
+        'not active',
+        'hardly any',
+        'малоподвижно',
+        'малоподвижный',
+        'малоподвижная',
+        'сидячий',
+        'неактивный',
+      ]),
+      opt('light', 'Light', [
+        'light',
+        'lightly',
+        'a little',
+        'walks',
+        'лёгкая',
+        'легкая',
+        'лёгкий',
+        'легкий',
+        'немного',
+      ]),
+      opt('moderate', 'Moderate', [
+        'moderate',
+        'moderately',
+        'some exercise',
+        'few times',
+        'умеренно',
+        'умеренная',
+        'умеренный',
+      ]),
+      opt('very-active', 'Very active', [
+        'very active',
+        'very-active',
+        'athletic',
+        'train a lot',
+        'daily exercise',
+        'очень активно',
+        'очень активный',
+        'очень активная',
+        'оченьактивно',
+      ]),
     ],
   ),
   'body.regularDiscomfort': multi(
@@ -236,6 +301,11 @@ const FIELD_SPECS = {
       medium: 3, moderate: 3, average: 3, ok: 3, okay: 3,
       'fairly stressed': 4, 'pretty stressed': 4, high: 4,
       'very stressed': 5, 'extremely stressed': 5, overwhelmed: 5,
+      спокойно: 1, спокойный: 1, расслаблен: 1,
+      немного: 2, слегка: 2,
+      средне: 3, нормально: 3, умеренно: 3,
+      напряжен: 4, напряжён: 4, стресс: 4,
+      сильно: 5, очень: 5, перегруз: 5,
     },
   ),
   'mind.mentalEnergy': scaleField(
@@ -282,57 +352,100 @@ const FIELD_SPECS = {
   'lifestyle.eatingPattern': choice(
     'How would you describe your eating pattern — regular, irregular, often skipping meals, or not sure?',
     [
-      opt('regular', 'Regular', ['regular', 'consistent', 'three meals', 'on a schedule']),
-      opt('irregular', 'Irregular', ['irregular', 'inconsistent', 'varies']),
-      opt('skipping', 'Skipping', ['skipping', 'skip meals', 'skip breakfast']),
-      opt('not-sure', 'Not sure', ['not sure', 'unsure', 'idk']),
+      opt('regular', 'Regular', ['regular', 'consistent', 'three meals', 'on a schedule', 'регулярно', 'регулярное']),
+      opt('irregular', 'Irregular', ['irregular', 'inconsistent', 'varies', 'нерегулярно', 'нерегулярное']),
+      opt('skipping', 'Skipping', ['skipping', 'skip meals', 'skip breakfast', 'пропускаю', 'пропуски']),
+      opt('not-sure', 'Not sure', ['not sure', 'unsure', 'idk', 'не уверен', 'не знаю']),
     ],
   ),
   'lifestyle.dietType': choice(
     'What diet type is closest — balanced, low-carb, high-protein, vegetarian, vegan, or not sure?',
     [
-      opt('balanced', 'Balanced', ['balanced', 'normal', 'everything', 'omnivore']),
-      opt('low-carb', 'Low-carb', ['low-carb', 'low carb', 'keto']),
-      opt('high-protein', 'High-protein', ['high-protein', 'high protein']),
-      opt('vegetarian', 'Vegetarian', ['vegetarian']),
-      opt('vegan', 'Vegan', ['vegan']),
-      opt('not-sure', 'Not sure', ['not sure', 'unsure', 'idk']),
+      opt('balanced', 'Balanced', ['balanced', 'normal', 'everything', 'omnivore', 'сбалансированное', 'обычное']),
+      opt('low-carb', 'Low-carb', ['low-carb', 'low carb', 'keto', 'низкоуглеводное', 'кето']),
+      opt('high-protein', 'High-protein', ['high-protein', 'high protein', 'высокобелковое']),
+      opt('vegetarian', 'Vegetarian', ['vegetarian', 'вегетарианское', 'вегетарианец']),
+      opt('vegan', 'Vegan', ['vegan', 'веганское', 'веган']),
+      opt('not-sure', 'Not sure', ['not sure', 'unsure', 'idk', 'не уверен', 'не знаю']),
     ],
   ),
   'lifestyle.enoughProtein': choice(
     'Do you think you get enough protein — yes, probably low, or not sure?',
     [
-      opt('yes', 'Yes', ['yes', 'enough', 'plenty']),
-      opt('probably-low', 'Probably low', ['probably low', 'low', 'not enough', 'too little']),
-      opt('not-sure', 'Not sure', ['not sure', 'unsure', 'idk']),
+      opt('yes', 'Yes', ['yes', 'enough', 'plenty', 'да', 'достаточно']),
+      opt('probably-low', 'Probably low', ['probably low', 'low', 'not enough', 'too little', 'мало', 'недостаточно']),
+      opt('not-sure', 'Not sure', ['not sure', 'unsure', 'idk', 'не уверен', 'не знаю']),
     ],
   ),
   'lifestyle.sugarSweets': choice(
     'How often do you have sugar and sweets — rarely, moderately, or often?',
     [
-      opt('rarely', 'Rarely', ['rarely', 'rare', 'almost never', 'seldom']),
-      opt('moderate', 'Moderate', ['moderate', 'moderately', 'sometimes', 'average']),
-      opt('often', 'Often', ['often', 'a lot', 'frequently', 'daily']),
+      opt('rarely', 'Rarely', ['rarely', 'rare', 'almost never', 'seldom', 'редко']),
+      opt('moderate', 'Moderate', ['moderate', 'moderately', 'sometimes', 'average', 'умеренно', 'иногда']),
+      opt('often', 'Often', ['often', 'a lot', 'frequently', 'daily', 'часто']),
     ],
   ),
   'lifestyle.lateEating': choice('How often do you eat late — rarely, sometimes, or often?', RARE_SOME_OFTEN),
   'lifestyle.hydration': choice(
     'How’s your hydration — low, medium, good, or not sure?',
     [
-      opt('low', 'Low', ['low', 'not enough', 'dehydrated', 'barely']),
-      opt('medium', 'Medium', ['medium', 'ok', 'okay', 'average']),
-      opt('good', 'Good', ['good', 'plenty', 'well hydrated', 'lots of water']),
-      opt('not-sure', 'Not sure', ['not sure', 'unsure', 'idk']),
+      opt('low', 'Low', ['low', 'not enough', 'dehydrated', 'barely', 'мало']),
+      opt('medium', 'Medium', ['medium', 'ok', 'okay', 'average', 'средне', 'нормально']),
+      opt('good', 'Good', ['good', 'plenty', 'well hydrated', 'lots of water', 'хорошо', 'достаточно']),
+      opt('not-sure', 'Not sure', ['not sure', 'unsure', 'idk', 'не уверен', 'не знаю']),
     ],
   ),
   'lifestyle.sleepDuration': choice(
     'How many hours do you usually sleep — under 6, 6–7, 7–8, or 8+?',
     [
-      opt('<6h', '<6h', ['<6', 'under 6', 'less than 6', '5 hours', 'five hours']),
-      opt('6-7h', '6–7h', ['6-7', '6 to 7', 'six to seven', '6 hours', 'six hours']),
-      opt('7-8h', '7–8h', ['7-8', '7 to 8', '7 or 8', 'seven to eight', 'seven or eight', '7 hours', 'seven hours']),
-      opt('8h+', '8h+', ['8+', '8 plus', 'more than 8', 'over 8', '8 or more', '9 hours', 'eight hours', 'eight']),
-      opt('prefer-not-say', 'Prefer not to say', ['prefer not to say', 'rather not', 'rather not say', 'skip', 'private']),
+      opt('<6h', '<6h', [
+        '<6',
+        'under 6',
+        'less than 6',
+        '5 hours',
+        'five hours',
+        'меньше 6',
+        'менее 6',
+        '5 часов',
+        'пять часов',
+      ]),
+      opt('6-7h', '6–7h', [
+        '6-7',
+        '6 to 7',
+        'six to seven',
+        '6 hours',
+        'six hours',
+        '6 часов',
+        'шесть часов',
+        'от 6 до 7',
+      ]),
+      opt('7-8h', '7–8h', [
+        '7-8',
+        '7 to 8',
+        '7 or 8',
+        'seven to eight',
+        'seven or eight',
+        '7 hours',
+        'seven hours',
+        '7 часов',
+        'семь часов',
+        'от 7 до 8',
+      ]),
+      opt('8h+', '8h+', [
+        '8+',
+        '8 plus',
+        'more than 8',
+        'over 8',
+        '8 or more',
+        '9 hours',
+        'eight hours',
+        'eight',
+        '8 часов',
+        'восемь часов',
+        'больше 8',
+        '8 и больше',
+      ]),
+      opt('prefer-not-say', 'Prefer not to say', PREFER_NOT_ALIASES),
     ],
   ),
   'lifestyle.sleepQuality': scaleField(
@@ -346,6 +459,9 @@ const FIELD_SPECS = {
       ok: 3, okay: 3, average: 3, fine: 3,
       good: 4, decent: 4,
       excellent: 5, great: 5, amazing: 5,
+      плохо: 1, ужасно: 1,
+      таксебе: 2, средне: 3, нормально: 3,
+      хорошо: 4, отлично: 5, прекрасно: 5,
     },
   ),
   'lifestyle.goalsFocus': choice(
@@ -398,6 +514,7 @@ const FIELD_SPECS = {
 function normalizeText(text) {
   return String(text || '')
     .toLowerCase()
+    .replace(/ё/g, 'е')
     .replace(/[’‘]/g, "'")
     .replace(/[–—]/g, '-')
     .replace(/\s+/g, ' ')
@@ -411,9 +528,14 @@ const NUMBER_WORDS = {
   eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15,
   sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20,
   thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90,
+  // Russian (digits still preferred; words help free text)
+  ноль: 0, один: 1, одна: 1, два: 2, две: 2, три: 3, четыре: 4, пять: 5,
+  шесть: 6, семь: 7, восемь: 8, девять: 9, десять: 10,
 };
 
-const PREFER_NOT_RE = /\b(prefer not to say|rather not(?: say)?|i'?d rather not|skip(?: this)?|private)\b/i;
+/** English + Russian decline phrases → prefer-not-say. */
+const PREFER_NOT_RE =
+  /\b(prefer not to say|rather not(?: say)?|i'?d rather not|skip(?: this)?|private|не хочу говорить|не хочу отвечать|лучше не говорить|предпочитаю не говорить|пропустить|не скажу)\b/i;
 
 /** Numeric profile fields that use forgiving number / range parsing. */
 export const FORGIVING_NUMERIC_FIELDS = [
@@ -450,7 +572,10 @@ export function clearSessionSnoozedProfileFields() {
 }
 
 function wordToNumber(token) {
-  const t = String(token || '').toLowerCase().replace(/[^a-z]/g, '');
+  const t = String(token || '')
+    .toLowerCase()
+    .replace(/ё/g, 'е')
+    .replace(/[^a-zа-я]/gi, '');
   return Object.prototype.hasOwnProperty.call(NUMBER_WORDS, t) ? NUMBER_WORDS[t] : null;
 }
 
@@ -463,12 +588,12 @@ export function extractFlexibleNumbers(text) {
   const raw = String(text || '').trim();
   if (!raw) return null;
   const t = normalizeText(raw)
-    .replace(/\b(about|around|approx(?:imately)?|roughly|nearly|almost|like)\b/g, ' ')
+    .replace(/\b(about|around|approx(?:imately)?|roughly|nearly|almost|like|около|примерно|где-то)\b/gi, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 
   const range = t.match(
-    /(\d+(?:\.\d+)?)\s*(?:-|–|—|to|or|\/)\s*(\d+(?:\.\d+)?)/i,
+    /(\d+(?:\.\d+)?)\s*(?:-|–|—|to|or|\/|до)\s*(\d+(?:\.\d+)?)/i,
   );
   if (range) {
     return {
@@ -478,7 +603,7 @@ export function extractFlexibleNumbers(text) {
   }
 
   const wordRange = t.match(
-    /\b([a-z]+)\s*(?:-|–|—|to|or)\s*([a-z]+)\b/i,
+    /\b([a-zа-я]+)\s*(?:-|–|—|to|or|до)\s*([a-zа-я]+)\b/i,
   );
   if (wordRange) {
     const a = wordToNumber(wordRange[1]);
@@ -493,7 +618,7 @@ export function extractFlexibleNumbers(text) {
     return { values: [parseFloat(digit[1])], rawEcho: raw };
   }
 
-  for (const token of t.split(/[^a-z]+/i)) {
+  for (const token of t.split(/[^a-zа-яё]+/i)) {
     const n = wordToNumber(token);
     if (n != null) return { values: [n], rawEcho: raw };
   }
@@ -724,6 +849,17 @@ function parseWeight(spec, text) {
 
 function parseScale(spec, fieldKey, text, rawText = '') {
   const t = normalizeText(text);
+  // Prefer an explicit number ("stress 3" / "стресс 3") over word aliases.
+  const extracted = extractFlexibleNumbers(rawText || text);
+  if (extracted) {
+    const value = Math.round(midpoint(extracted.values));
+    if (spec.forbidden.includes(value)) {
+      return forbiddenScaleClarify(spec, fieldKey);
+    }
+    if (value >= spec.min && value <= spec.max) {
+      return { ok: true, value, echo: extracted.rawEcho };
+    }
+  }
   const sortedWords = Object.keys(spec.words || {}).sort((a, b) => b.length - a.length);
   for (const word of sortedWords) {
     if (hasPhrase(t, word)) {
@@ -734,16 +870,6 @@ function parseScale(spec, fieldKey, text, rawText = '') {
       if (value >= spec.min && value <= spec.max) {
         return { ok: true, value, echo: String(rawText || text).trim() };
       }
-    }
-  }
-  const extracted = extractFlexibleNumbers(rawText || text);
-  if (extracted) {
-    const value = Math.round(midpoint(extracted.values));
-    if (spec.forbidden.includes(value)) {
-      return forbiddenScaleClarify(spec, fieldKey);
-    }
-    if (value >= spec.min && value <= spec.max) {
-      return { ok: true, value, echo: extracted.rawEcho };
     }
   }
   return {
