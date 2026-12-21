@@ -2,6 +2,7 @@
 // @owner: talk
 // @role: ui
 import { sendMessageToLLM } from '../js/features/talk/llm.js';
+import { looksLikeAlarmingSymptoms, alarmingSymptomsReply } from '../js/features/talk/safety-reply.js';
 import { getCommonLedger } from '../js/features/human-os/common-ledger.js';
 import { getSystemContextDetails, getUserProfile } from '../js/features/talk/talk-context.js';
 import { recordDataSent, DATA_SENT_REQUEST_TYPES } from '../js/features/talk/data-sent-log.js';
@@ -1653,6 +1654,11 @@ export class TalkComponent {
 
     // A typed reply still uses the normal Talk path. Remember it so this item is not asked again.
     if (this._pendingFollowUp) {
+      const typedChoice = this.interpretFollowUpReply(messageText);
+      if (typedChoice) {
+        await this.resolveFollowUp(typedChoice);
+        return true;
+      }
       const pending = this._pendingFollowUp;
       this._pendingFollowUp = null;
       this._followUpAskedThisSession = true;
@@ -1796,6 +1802,34 @@ export class TalkComponent {
           .querySelectorAll('.talk-clarify-taps, [data-talk-type-hint], [data-talk-rather]')
           .forEach((n) => n.remove());
       });
+  }
+
+  /**
+   * Russian typed follow-up chips. English typed follow-ups keep the previous path.
+   * @returns {'changed'|'same'|null}
+   */
+  interpretFollowUpReply(text) {
+    if (getLang() !== 'ru') return null;
+    const raw = String(text || '')
+      .trim()
+      .toLowerCase()
+      .replace(/ё/g, 'е');
+    if (!raw) return null;
+    if (
+      raw === 'изменилось' ||
+      raw === 'что-то изменилось' ||
+      raw === 'что то изменилось' ||
+      raw === String(t('followup.chip.somethingChanged') || '').toLowerCase().replace(/ё/g, 'е')
+    ) {
+      return 'changed';
+    }
+    if (
+      raw === 'примерно так же' ||
+      raw === String(t('followup.chip.aboutSame') || '').toLowerCase().replace(/ё/g, 'е')
+    ) {
+      return 'same';
+    }
+    return null;
   }
 
   interpretPaceReply(text) {
@@ -2161,6 +2195,14 @@ export class TalkComponent {
       try {
         window.dispatchEvent(new CustomEvent('obrium:talk-user-submit', { detail: { text: messageText } }));
       } catch (_) {}
+
+      // Fixed safety reply first — do not treat alarming wording as a profile answer.
+      if (looksLikeAlarmingSymptoms(messageText)) {
+        await new Promise((resolve) => setTimeout(resolve, 200));
+        this.addMessageToChat(alarmingSymptomsReply(), 'ai');
+        setTimeout(() => this.scrollToBottom(), 100);
+        return;
+      }
 
       if (await this.tryHandleProactiveTalkReply(messageText)) {
         return;

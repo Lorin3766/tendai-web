@@ -17,34 +17,35 @@
     <main aria-label="Disclaimer">
       <div class="legal-page">
         <article class="card-soft">
-          <h2 class="card-title">Disclaimer</h2>
-          <p class="card-text">Last updated: November 2025</p>
+          <h2 class="card-title" data-en="Disclaimer" data-ru="Отказ от ответственности">Disclaimer</h2>
+          <p class="card-text" data-en="Last updated: November 2025" data-ru="Обновлено: ноябрь 2025">Last updated: November 2025</p>
 
           <div class="legal-content">
             <div class="disclaimer-warning">
-              <h3>Important Notice</h3>
-              <p><strong>This is not medical advice.</strong></p>
-              <p><strong>Not for emergencies. If this is an emergency, call 911.</strong></p>
+              <h3 data-en="Important Notice" data-ru="Важное уведомление">Important Notice</h3>
+              <p><strong data-en="This is not medical advice." data-ru="Это не медицинский совет.">This is not medical advice.</strong></p>
+              <p><strong data-en="Not for emergencies. If this is an emergency, call 911." data-ru="Не для экстренных случаев. При неотложном состоянии вызовите скорую.">Not for emergencies. If this is an emergency, call 911.</strong></p>
             </div>
 
-            <h3>General Information Only</h3>
-            <p>Obrium provides general wellbeing information and support. The content is for informational purposes only and is not intended to diagnose, treat, cure, or prevent any disease or condition.</p>
+            <h3 data-en="General Information Only" data-ru="Только общая информация">General Information Only</h3>
+            <p data-en="Obrium provides general wellbeing information and support. The content is for informational purposes only and is not intended to diagnose, treat, cure, or prevent any disease or condition." data-ru="Obrium даёт общую информацию о самочувствии и поддержку. Содержание носит справочный характер и не предназначено для диагностики, лечения, излечения или профилактики заболеваний.">Obrium provides general wellbeing information and support. The content is for informational purposes only and is not intended to diagnose, treat, cure, or prevent any disease or condition.</p>
 
-            <h3>Not a Substitute for Professional Care</h3>
-            <p>Obrium is not a substitute for professional medical advice, diagnosis, or treatment. Always seek the advice of your physician or other qualified health provider with any questions you may have regarding a medical condition.</p>
+            <h3 data-en="Not a Substitute for Professional Care" data-ru="Не замена профессиональной помощи">Not a Substitute for Professional Care</h3>
+            <p data-en="Obrium is not a substitute for professional medical advice, diagnosis, or treatment. Always seek the advice of your physician or other qualified health provider with any questions you may have regarding a medical condition." data-ru="Obrium не заменяет профессиональный медицинский совет, диагноз или лечение. При вопросах о здоровье обращайтесь к врачу или другому квалифицированному специалисту.">Obrium is not a substitute for professional medical advice, diagnosis, or treatment. Always seek the advice of your physician or other qualified health provider with any questions you may have regarding a medical condition.</p>
 
-            <h3>No Medical Relationship</h3>
-            <p>Using Obrium does not create a doctor-patient relationship or any other professional relationship. The service does not provide medical services or emergency response.</p>
+            <h3 data-en="No Medical Relationship" data-ru="Нет медицинских отношений">No Medical Relationship</h3>
+            <p data-en="Using Obrium does not create a doctor-patient relationship or any other professional relationship. The service does not provide medical services or emergency response." data-ru="Использование Obrium не создаёт отношений врач–пациент и иных профессиональных отношений. Сервис не оказывает медицинских услуг и не реагирует на экстренные случаи.">Using Obrium does not create a doctor-patient relationship or any other professional relationship. The service does not provide medical services or emergency response.</p>
 
-            <h3>Emergency Situations</h3>
-            <p>If you are experiencing a medical emergency, call 911 or go to the nearest emergency room immediately. Do not rely on Obrium for emergency medical assistance.</p>
+            <h3 data-en="Emergency Situations" data-ru="Экстренные ситуации">Emergency Situations</h3>
+            <p data-en="If you are experiencing a medical emergency, call 911 or go to the nearest emergency room immediately. Do not rely on Obrium for emergency medical assistance." data-ru="При неотложном состоянии вызовите скорую или сразу обратитесь в ближайший приёмный покой. Не полагайтесь на Obrium в экстренных ситуациях.">If you are experiencing a medical emergency, call 911 or go to the nearest emergency room immediately. Do not rely on Obrium for emergency medical assistance.</p>
 
-            <h3>Contact</h3>
-            <p>For questions about this disclaimer, contact us at: <a href="mailto:support@tendai.app">support@tendai.app</a></p>
+            <h3 data-en="Contact" data-ru="Контакты">Contact</h3>
+            <p data-en="For questions about this disclaimer, contact us at:" data-ru="По вопросам этого отказа от ответственности пишите:">For questions about this disclaimer, contact us at:</p>
+            <p><a href="mailto:support@tendai.app">support@tendai.app</a></p>
           </div>
 
           <div class="legal-footer">
-            <a href="index.html" class="btn">Back to Obrium</a>
+            <a href="index.html" class="btn" data-en="Back to Obrium" data-ru="Назад в Obrium">Back to Obrium</a>
           </div>
         </article>
       </div>
@@ -53,16 +54,30 @@
     <!-- Footer -->
     <footer class="app-footer">
       <div class="footer-content">
-        <a href="privacy-policy.html">Privacy</a>
+        <a href="privacy-policy.html" data-en="Privacy" data-ru="Конфиденциальность">Privacy</a>
         <span class="footer-separator">·</span>
-        <a href="terms-of-use.html">Terms</a>
+        <a href="terms-of-use.html" data-en="Terms" data-ru="Условия">Terms</a>
         <span class="footer-separator">·</span>
-        <a href="disclaimer.html">Disclaimer</a>
+        <a href="disclaimer.html" data-en="Disclaimer" data-ru="Отказ от ответственности">Disclaimer</a>
         <span class="footer-separator">·</span>
         <a href="mailto:support@tendai.app">support@tendai.app</a>
       </div>
     </footer>
   </div>
+  <script>
+    (function () {
+      var lang = 'en';
+      try {
+        var raw = localStorage.getItem('tendai_settings');
+        var parsed = raw ? JSON.parse(raw) : null;
+        if (parsed && String(parsed.language || '').toLowerCase() === 'ru') lang = 'ru';
+      } catch (_) {}
+      document.documentElement.lang = lang;
+      document.querySelectorAll('[data-en][data-ru]').forEach(function (el) {
+        var next = lang === 'ru' ? el.getAttribute('data-ru') : el.getAttribute('data-en');
+        if (next != null) el.textContent = next;
+      });
+    })();
+  </script>
 </body>
 </html>
-

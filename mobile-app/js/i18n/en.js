@@ -113,6 +113,7 @@ export const EN = {
   'feed.today.step': 'Today step',
   'feed.today.source': 'Source: {source}',
   'feed.today.disclaimer': 'General guidance, not medical advice.',
+  'shell.notMedicalAdvice': 'This is not medical advice.',
   'feed.focus.heading': 'Your focus areas',
   'feed.focus.add': '+ Add Focus',
   'feed.focus.addAria': 'Add new focus area',
@@ -196,6 +197,7 @@ export const EN = {
   'chip.sleep.7-8h': '7–8h',
   'chip.sleep.8h+': '8h+',
 
+  'talk.header.support': 'How can I support you today?',
   'talk.message': 'Message',
   'talk.send': 'Send',
   'talk.sending': 'Sending...',
@@ -209,6 +211,17 @@ export const EN = {
   'talk.report': 'Report an issue',
   'talk.disclaimer':
     'Obrium does not practice medicine and is not yet connected to any medical providers. Doctor AI is an automated assistant, not a clinician.',
+  'talk.safety.alarming':
+    'If you have alarming symptoms or think this is an emergency, stop using Obrium and call emergency services or see a doctor right away. Obrium cannot help in emergencies and is not medical advice.',
+  'talk.gap.welcome.one':
+    'Welcome back{name}. Nothing was logged for the last 1 day, so that day is empty in your history. Want to tell me roughly how it went, or start fresh from today?',
+  'talk.gap.welcome.other':
+    'Welcome back{name}. Nothing was logged for the last {n} days, so those days are empty in your history. Want to tell me roughly how they went, or start fresh from today?',
+  'talk.gap.tell': 'Tell you about it',
+  'talk.gap.fresh': 'Start fresh from today',
+  'feed.status.gap.one': 'No data logged for the last 1 day. Status resumes once new data arrives.',
+  'feed.status.gap.other': 'No data logged for the last {n} days. Status resumes once new data arrives.',
+  'feed.sensor.activitySteps': 'Activity {steps} steps',
   'talk.worthLook': 'Worth a look',
   'talk.gotIt': 'Got it',
   'talk.logDay': 'Log my day',
@@ -256,6 +269,8 @@ export const EN = {
   'talk.clarify.multi': 'I can save one or more of these: {options}. Which apply?',
   'talk.clarify.sleepOff':
     'That sleep length looks off. About how many hours do you usually sleep — under 6, 6–7, 7–8, or 8+?',
+  'talk.clarify.scale': 'Could you give me a number from {min} to {max}?',
+  'talk.clarify.scaleExcept': 'Could you give me a number from {min} to {max}, other than {except}?',
   'talk.save.signal': 'Save this to your Feed/Profile?',
   'talk.save.saved': 'Saved',
   'talk.save.addToFeed': 'Add to Feed',
