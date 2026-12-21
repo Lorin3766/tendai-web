@@ -12,7 +12,7 @@ import { getCurrentContext } from './context-engine.js';
 import { renderAgentReportsSection } from './agent-reports-feed.js';
 import { withFeedRefreshBodyShield } from '../../core/gatekeeper.js';
 import { focusCues, formatWaterStat, wellbeingSummaryText } from './checkin-display.js';
-import { t } from '../../i18n/index.js';
+import { t, tp } from '../../i18n/index.js';
 import { applyDemoChromeVisibility } from './demo-chrome.js';
 
 /** Set when user denied location; weather card shows "Location denied" and keeps link clickable */
@@ -659,7 +659,9 @@ async function updateSensorGridAsync() {
   const steps = stepsFromHealth ?? todayRow?.steps ?? null;
   if (strainEl) {
     if (steps != null && Number.isFinite(steps)) {
-      strainEl.textContent = `Activity ${steps >= 1000 ? (steps / 1000).toFixed(1) + 'k' : String(steps)} steps`;
+      strainEl.textContent = t('feed.sensor.activitySteps', {
+        steps: steps >= 1000 ? (steps / 1000).toFixed(1) + 'k' : String(steps),
+      });
     } else {
       strainEl.textContent = t('feed.sensor.activityNone');
     }
@@ -738,7 +740,7 @@ async function updateHumanOsDashboard(weatherOrNull) {
     if (statusValueEl) statusValueEl.textContent = status;
     if (statusSubtextEl) {
       if (isSyncingHistory) {
-        statusSubtextEl.textContent = `No data logged for the last ${historySync.gapDays} day${historySync.gapDays === 1 ? '' : 's'}. Status resumes once new data arrives.`;
+        statusSubtextEl.textContent = tp('feed.status.gap', historySync.gapDays, { n: historySync.gapDays });
         statusSubtextEl.style.display = '';
       } else if (status === 'Drifting') {
         statusSubtextEl.textContent = 'Minor rhythm deviation detected. Monitoring active.';
@@ -857,21 +859,18 @@ export async function showDriftRecoveryPromptInTalk(conversationArea) {
     const days = Number(historySync.gapDays);
     const rawName = profileState.get()?.body?.name;
     const name = typeof rawName === 'string' && rawName.trim() ? `, ${rawName.trim()}` : '';
-    const gapText = days === 1
-      ? 'the last 1 day, so that day is empty in your history. Want to tell me roughly how it went'
-      : `the last ${days} days, so those days are empty in your history. Want to tell me roughly how they went`;
-    textP.textContent = `Welcome back${name}. Nothing was logged for ${gapText}, or start fresh from today?`;
+    textP.textContent = tp('talk.gap.welcome', days, { name, n: days });
     content.appendChild(textP);
     const actions = document.createElement('div');
     actions.className = 'drift-recovery-actions';
     const tellBtn = document.createElement('button');
     tellBtn.type = 'button';
     tellBtn.className = 'btn drift-recovery-btn';
-    tellBtn.textContent = 'Tell you about it';
+    tellBtn.textContent = t('talk.gap.tell');
     const freshBtn = document.createElement('button');
     freshBtn.type = 'button';
     freshBtn.className = 'btn drift-recovery-btn';
-    freshBtn.textContent = 'Start fresh from today';
+    freshBtn.textContent = t('talk.gap.fresh');
     tellBtn.addEventListener('click', () => {
       actions.remove();
       const input = document.getElementById('chatInput');

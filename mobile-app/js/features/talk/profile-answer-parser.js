@@ -703,7 +703,7 @@ function matchedOptions(text, options) {
 }
 
 function optionList(spec) {
-  return (spec.options || []).map((o) => o.label).join(', ');
+  return (spec.options || []).map((o) => displayChipLabel(o)).join(', ');
 }
 
 function clarifyChoice(spec) {
@@ -744,7 +744,10 @@ function parseChoice(spec, text, fieldPath = '', rawText = '') {
   return {
     ok: false,
     clarify: clarifyChoice(spec),
-    tapOptions: (spec.options || []).slice(0, 6).map((o) => ({ label: o.label, value: o.value })),
+    tapOptions: (spec.options || [])
+      .filter((o) => o.value !== 'prefer-not-say')
+      .slice(0, 6)
+      .map((o) => ({ label: displayChipLabel(o), value: o.value })),
   };
 }
 
@@ -874,7 +877,7 @@ function parseScale(spec, fieldKey, text, rawText = '') {
   }
   return {
     ok: false,
-    clarify: `Could you give me a number from ${spec.min} to ${spec.max}?`,
+    clarify: t('talk.clarify.scale', { min: spec.min, max: spec.max }),
     tapOptions: getClarifyTapOptions({ sectionKey: '', fieldKey }),
   };
 }
@@ -882,8 +885,8 @@ function parseScale(spec, fieldKey, text, rawText = '') {
 function forbiddenScaleClarify(spec, fieldKey) {
   const forbidden = Array.isArray(spec.forbidden) ? spec.forbidden : [];
   const clarify = forbidden.length
-    ? `Could you give me a number from ${spec.min} to ${spec.max}, other than ${forbidden.join(', ')}?`
-    : `Could you give me a number from ${spec.min} to ${spec.max}?`;
+    ? t('talk.clarify.scaleExcept', { min: spec.min, max: spec.max, except: forbidden.join(', ') })
+    : t('talk.clarify.scale', { min: spec.min, max: spec.max });
   return { ok: false, clarify };
 }
 
