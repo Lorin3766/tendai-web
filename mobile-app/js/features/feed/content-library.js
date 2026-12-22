@@ -28,6 +28,11 @@ function libraryTextForLint(entry) {
 
 const AREAS = ['sleep', 'move', 'nutrition', 'labs', 'stress', 'longevity', 'skin', 'cardio', 'mental'];
 const EVIDENCE = new Set(['consensus', 'guideline', 'observational', 'emerging']);
+/** Optional planned grade. Independent of evidenceLevel (consensus/guideline/…). */
+export const EVIDENCE_TIERS = new Set(['A', 'B', 'C']);
+export const WORDING_TYPES = new Set(['direct', 'associated', 'test']);
+const SOURCE_DATE_RE = /^\d{4}(-\d{2})?$/;
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Rotation cursor for reviewed facts. Cleared by Delete all local data. */
 export const LIBRARY_SHOWN_KEY = 'tendai_library_shown_v1';
@@ -87,8 +92,75 @@ function hashString(input) {
 }
 
 function localDateKey(now) {
-  const d = now instanceof Date ? now : new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  if (typeof now === 'string' && DAY_RE.test(now)) return now;
+  const d = now instanceof Date ? now : now != null && now !== '' ? new Date(now) : new Date();
+  const use = Number.isNaN(d.getTime()) ? new Date() : d;
+  return `${use.getFullYear()}-${String(use.getMonth() + 1).padStart(2, '0')}-${String(use.getDate()).padStart(2, '0')}`;
+}
+
+/** Local YYYY-MM-DD used by the recheckBy gate. */
+export function libraryTodayKey(now) {
+  return localDateKey(now);
+}
+
+function optionalFieldPresent(value) {
+  return value != null && String(value).trim() !== '';
+}
+
+/** Missing recheckBy stays current. Malformed recheckBy is treated as expired. */
+export function isLibraryRecheckCurrent(entry, today) {
+  if (!entry || !optionalFieldPresent(entry.recheckBy)) return true;
+  const raw = String(entry.recheckBy).trim();
+  if (!DAY_RE.test(raw)) return false;
+  return raw >= libraryTodayKey(today);
+}
+
+/**
+ * When evidenceTier is set: C requires wording "test"; B requires "associated" or "test".
+ * Missing tier does not hide the entry. Invalid tier or wording hides it.
+ */
+export function isLibraryTierWordingOk(entry) {
+  if (!entry) return false;
+  if (optionalFieldPresent(entry.wording) && !WORDING_TYPES.has(String(entry.wording).trim())) {
+    return false;
+  }
+  if (!optionalFieldPresent(entry.evidenceTier)) return true;
+  const tier = String(entry.evidenceTier).trim();
+  if (!EVIDENCE_TIERS.has(tier)) return false;
+  const wording = optionalFieldPresent(entry.wording) ? String(entry.wording).trim() : '';
+  if (tier === 'C') return wording === 'test';
+  if (tier === 'B') return wording === 'associated' || wording === 'test';
+  return true;
+}
+
+/**
+ * Production Feed/Today gate. Preview may include unreviewed rows, still not expired
+ * or tier/wording mismatches. Entries without the new fields match the old gate.
+ * @param {object} entry
+ * @param {{ preview?: boolean, today?: Date|string }} [opts]
+ */
+export function isLibraryEntryEligible(entry, opts = {}) {
+  if (!entry) return false;
+  const preview = !!opts.preview;
+  if (!preview && !(entry.reviewed === true && entry.sourceVerified === true)) return false;
+  if (!isLibraryRecheckCurrent(entry, opts.today)) return false;
+  if (!isLibraryTierWordingOk(entry)) return false;
+  return true;
+}
+
+/**
+ * Dev listing flags. Does not hide by itself except via isLibraryEntryEligible.
+ * @param {object} entry
+ * @param {Date|string} [today]
+ */
+export function libraryEntryGateFlags(entry, today) {
+  return {
+    expired: !isLibraryRecheckCurrent(entry, today),
+    unreviewed: !(entry && entry.reviewed === true),
+    unverified: !(entry && entry.sourceVerified === true),
+    missingTier: !(entry && optionalFieldPresent(entry.evidenceTier)),
+    tierWordingBlocked: !isLibraryTierWordingOk(entry),
+  };
 }
 
 function ageOf(profile) {
@@ -210,15 +282,14 @@ function pickRotating(ordered, focusArea, now) {
  * @param {{ hostname?: string, search?: string }} [env]
  * @returns {object|null}
  */
-export function getEntries(query = {}, env) {
+export function getEntries(query = {}, env = {}) {
   const preview = isContentPreviewEnabled(env);
   const focusArea = String(query.focusArea || '').trim();
   if (!AREAS.includes(focusArea)) return null;
+  const today = libraryTodayKey(query.now || env.now);
   let pool = getLibraryEntries().filter((e) => e && e.focusArea === focusArea && e.kind !== 'action');
-  // Production: only reviewed + verified sources. Never invent source labels.
-  if (!preview) {
-    pool = pool.filter((e) => e.reviewed === true && e.sourceVerified === true);
-  }
+  // Production: reviewed + verified + current recheckBy + valid tier/wording. Never invent source labels.
+  pool = pool.filter((e) => isLibraryEntryEligible(e, { preview, today }));
   pool = pool.filter((e) => String(e.sourceLabel || '').trim() !== '');
   if (query.field) {
     const field = String(query.field);
@@ -265,17 +336,17 @@ const ACTION_FORBIDDEN = [
 ];
 
 /**
- * Today / Talk action pool. Production: reviewed + sourceVerified only.
- * Preview (?contentPreview=1 on loopback) may include unverified actions.
+ * Today / Talk action pool. Production: reviewed + sourceVerified + current recheckBy
+ * + valid tier/wording. Preview (?contentPreview=1 on loopback) may include unverified actions.
  * @param {object[]} [entries]
- * @param {{ hostname?: string, search?: string }} [env]
+ * @param {{ hostname?: string, search?: string, now?: Date|string }} [env]
  */
-export function actionEntries(entries = getLibraryEntries(), env) {
+export function actionEntries(entries = getLibraryEntries(), env = {}) {
   const preview = isContentPreviewEnabled(env);
+  const today = libraryTodayKey(env.now);
   return entries.filter((e) => {
     if (!e || e.kind !== 'action') return false;
-    if (preview) return true;
-    return e.reviewed === true && e.sourceVerified === true;
+    return isLibraryEntryEligible(e, { preview, today });
   });
 }
 
@@ -309,6 +380,21 @@ export function validateLibrary(entries = getLibraryEntries()) {
     if (!EVIDENCE.has(e.evidenceLevel)) errors.push(`${e.id} bad evidenceLevel`);
     if (typeof e.reviewed !== 'boolean') errors.push(`${e.id} reviewed not boolean`);
     if (typeof e.sourceVerified !== 'boolean') errors.push(`${e.id} sourceVerified not boolean`);
+    if (optionalFieldPresent(e.evidenceTier) && !EVIDENCE_TIERS.has(String(e.evidenceTier).trim())) {
+      errors.push(`${e.id} bad evidenceTier`);
+    }
+    if (optionalFieldPresent(e.wording) && !WORDING_TYPES.has(String(e.wording).trim())) {
+      errors.push(`${e.id} bad wording`);
+    }
+    if (optionalFieldPresent(e.sourceDate) && !SOURCE_DATE_RE.test(String(e.sourceDate).trim())) {
+      errors.push(`${e.id} bad sourceDate`);
+    }
+    if (optionalFieldPresent(e.reviewedOn) && !DAY_RE.test(String(e.reviewedOn).trim())) {
+      errors.push(`${e.id} bad reviewedOn`);
+    }
+    if (optionalFieldPresent(e.recheckBy) && !DAY_RE.test(String(e.recheckBy).trim())) {
+      errors.push(`${e.id} bad recheckBy`);
+    }
 
     // Digits in text: forbid on actions unless allowlisted (15a-1). Facts with
     // guideline numbers are allowlisted when they appear in NUMBER_TEXT_ALLOWLIST;

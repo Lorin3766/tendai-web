@@ -8,6 +8,7 @@ import {
   factForAction,
   getLibraryEntries,
   isContentPreviewEnabled,
+  isLibraryEntryEligible,
   shortSourceLabel,
   libraryEntryText,
 } from './content-library.js';
@@ -93,13 +94,13 @@ function checkinStep(slot, day) {
   return null;
 }
 
-function eligibleActions(areas, preview, entries) {
+function eligibleActions(areas, preview, entries, today) {
   const wanted = new Set(areas);
-  return (entries || actionEntries()).filter((entry) => {
+  const pool = entries || actionEntries(undefined, { now: today });
+  return pool.filter((entry) => {
     if (!entry || entry.kind !== 'action') return false;
     if (!wanted.has(entry.focusArea)) return false;
-    if (preview) return true;
-    return entry.reviewed === true && entry.sourceVerified === true;
+    return isLibraryEntryEligible(entry, { preview, today });
   });
 }
 
@@ -141,7 +142,10 @@ export function selectTodayStep(opts) {
   const checkin = checkinStep(slot, opts.day || {});
   if (checkin) return checkin;
 
-  let candidates = preferSlot(eligibleActions(opts.areas || [], !!opts.preview, opts.entries), slot);
+  let candidates = preferSlot(
+    eligibleActions(opts.areas || [], !!opts.preview, opts.entries, dateKey),
+    slot,
+  );
   if (!candidates.length) return null;
 
   // Not twice in one day; never the same action two calendar days in a row.
