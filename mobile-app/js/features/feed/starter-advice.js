@@ -2,7 +2,7 @@
 // @owner: feed
 // @role: logic
 
-import { t } from '../../i18n/index.js';
+import { t, tp } from '../../i18n/index.js';
 import { factsFromProfile } from '../facts/facts-read.js';
 import { isProfileFieldExplicit } from '../profile/profile-schema.js';
 
@@ -219,7 +219,12 @@ export function isFallbackAdviceEntry(entry) {
 /** Because copy uses only the user's own stored values. Thresholds stay in config. */
 export function starterBecauseText(match) {
   if (!match || !match.becauseKey) return '';
-  return t(match.becauseKey, match.becauseVars || {});
+  const vars = match.becauseVars || {};
+  // Water is the only because-line with a countable noun. Sleep/stress use n/5.
+  if (match.becauseKey === 'feed.advice.because.water' && vars.n != null) {
+    return tp(match.becauseKey, vars.n, vars);
+  }
+  return t(match.becauseKey, vars);
 }
 
 function readShownLog() {

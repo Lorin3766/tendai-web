@@ -128,6 +128,8 @@ export const EN = {
   'feed.advice.because.activity': 'Because you marked activity as {value}',
   'feed.advice.because.stress': 'Because you rated stress {n}/5',
   'feed.advice.because.water': 'Because you logged {n} glasses of water',
+  'feed.advice.because.water.one': 'Because you logged 1 glass of water',
+  'feed.advice.because.water.other': 'Because you logged {n} glasses of water',
   'feed.card.viewSource': 'View source',
   'feed.card.discuss': 'Discuss',
   'feed.card.remind': 'Remind',
