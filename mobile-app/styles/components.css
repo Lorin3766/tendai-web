@@ -4619,6 +4619,15 @@ a.talk-inline-link,
   text-transform: uppercase;
   color: var(--area-tone, var(--fg-muted, #c9c2b8));
 }
+.uac-compact__library-because,
+.today-block__because {
+  margin: 0 0 6px;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--fg-muted, #c9c2b8);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
 .uac-compact__library-source {
   margin: 0 0 6px;
   font-size: 14px;

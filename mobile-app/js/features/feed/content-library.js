@@ -4,6 +4,13 @@
 
 import library from './content-library.json' with { type: 'json' };
 import { getLang } from '../../i18n/index.js';
+import {
+  STARTER_ADVICE_CONFIG,
+  isFallbackAdviceEntry,
+  logAdviceShown,
+  matchStarterTrigger,
+  starterBecauseText,
+} from './starter-advice.js';
 
 /**
  * Display text for a library entry. Stage 1 entries use `{ en, ru }`;
@@ -278,7 +285,7 @@ function pickRotating(ordered, focusArea, now) {
 /**
  * One library fact for a Focus Area, or null.
  * Strict mode (default) never returns unreviewed entries.
- * @param {{ focusArea?: string, field?: string|null, profile?: object, now?: Date, shownIds?: string[] }} query
+ * @param {{ focusArea?: string, field?: string|null, profile?: object, day?: object, now?: Date, shownIds?: string[] }} query
  * @param {{ hostname?: string, search?: string }} [env]
  * @returns {object|null}
  */
@@ -297,6 +304,29 @@ export function getEntries(query = {}, env = {}) {
     pool = specific.length ? specific : pool.filter((e) => e.field == null);
   }
   pool = pool.filter((e) => applies(e, query.profile));
+
+  // Feed TIP (no field query): prefer a matching starter trigger when the area has enough facts.
+  if (!query.field) {
+    const match = matchStarterTrigger(focusArea, {
+      profile: query.profile,
+      day: query.day,
+      surface: 'feed',
+    });
+    if (match && pool.length >= STARTER_ADVICE_CONFIG.minFactsForTrigger) {
+      const candidate = getLibraryEntries().find((e) => e && e.id === match.entryId);
+      if (
+        candidate &&
+        candidate.kind !== 'action' &&
+        isLibraryEntryEligible(candidate, { preview, today }) &&
+        String(candidate.sourceLabel || '').trim() !== '' &&
+        applies(candidate, query.profile)
+      ) {
+        return candidate;
+      }
+    }
+    pool = pool.filter((e) => isFallbackAdviceEntry(e));
+  }
+
   if (!pool.length) return null;
 
   const ordered = [...pool].sort((a, b) => String(a.id).localeCompare(String(b.id)));
@@ -310,6 +340,34 @@ export function getEntries(query = {}, env = {}) {
   }
   const key = `${profileIdentity(query.profile)}|${localDateKey(query.now)}|${focusArea}`;
   return ordered[hashString(key) % ordered.length];
+}
+
+/** Because-line for a Feed fact when a starter trigger chose it. Empty on fallback. */
+export function feedAdviceBecause(focusArea, entry, ctx = {}) {
+  if (!entry) return '';
+  const match = matchStarterTrigger(focusArea, {
+    profile: ctx.profile,
+    day: ctx.day,
+    surface: 'feed',
+  });
+  if (!match || match.entryId !== entry.id) return '';
+  return starterBecauseText(match);
+}
+
+export function logFeedAdviceShown(focusArea, entry, ctx = {}) {
+  if (!entry) return;
+  const match = matchStarterTrigger(focusArea, {
+    profile: ctx.profile,
+    day: ctx.day,
+    surface: 'feed',
+  });
+  logAdviceShown({
+    date: libraryTodayKey(ctx.now),
+    surface: 'feed',
+    area: focusArea,
+    entryId: entry.id,
+    triggerId: match && match.entryId === entry.id ? match.id : '',
+  });
 }
 
 /** Resolve basedOn fact for an action entry (for Today source line). */

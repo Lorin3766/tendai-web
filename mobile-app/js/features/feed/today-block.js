@@ -22,6 +22,7 @@ function daySnapshot() {
     sleepHours: today?.sleep?.hours ?? null,
     energy: today?.energy ?? null,
     stressLevel: today?.stressLevel ?? null,
+    water: today?.water ?? null,
   };
 }
 
@@ -32,6 +33,7 @@ function displayOptions() {
     areas: getVisibleFocusAreaIds(),
     history: loadTodaySteps(),
     day: daySnapshot(),
+    profile: profileState.get?.() || {},
     preview: isContentPreviewEnabled(),
   };
 }
@@ -126,6 +128,18 @@ function renderRecorded(record, step, actions, ack, textEl, slotEl, rowEl, root)
   }
 }
 
+function setTodayBecause(step, becauseEl) {
+  if (!becauseEl) return;
+  const because = String(step?.because || '').trim();
+  if (step?.kind === 'action' && because) {
+    becauseEl.hidden = false;
+    becauseEl.textContent = because;
+  } else {
+    becauseEl.hidden = true;
+    becauseEl.textContent = '';
+  }
+}
+
 function setTodaySource(step, sourceEl, expandEl) {
   const short = String(step?.sourceShort || '').trim();
   const isLibraryAction = step?.kind === 'action' && short;
@@ -149,6 +163,7 @@ export function renderTodayBlock() {
   const rowEl = document.getElementById('todayBlockRow');
   const slotEl = document.getElementById('todayBlockSlot');
   const textEl = document.getElementById('todayBlockText');
+  const becauseEl = document.getElementById('todayBlockBecause');
   const sourceEl = document.getElementById('todayBlockSource');
   const expandEl = document.getElementById('todayBlockExpand');
   const actions = document.getElementById('todayBlockActions');
@@ -173,6 +188,7 @@ export function renderTodayBlock() {
     offeredCheckin = null;
     if (rowEl) rowEl.hidden = true;
     textEl.textContent = '';
+    setTodayBecause(null, becauseEl);
     setTodaySource(null, sourceEl, expandEl);
     return;
   }
@@ -181,6 +197,7 @@ export function renderTodayBlock() {
   if (view.mode === 'recorded') {
     offeredCheckin = null;
     // Settled row is status-only — no source / disclaimer under the line.
+    setTodayBecause(null, becauseEl);
     setTodaySource(null, sourceEl, expandEl);
     renderRecorded(view.record, view.step, actions, ack, textEl, slotEl, rowEl, root);
     return;
@@ -191,10 +208,12 @@ export function renderTodayBlock() {
   const slot = view.slot || (step.slot === 'evening' ? 'evening' : 'morning');
   if (slotEl) slotEl.textContent = '';
   textEl.textContent = lineLabel(view);
+  setTodayBecause(step, becauseEl);
   setTodaySource(step, sourceEl, expandEl);
 
   if (step.kind === 'checkin') {
     offeredCheckin = { date: dateKey, slot, actionId: step.id, area: step.area };
+    setTodayBecause(null, becauseEl);
     setTodaySource(null, sourceEl, expandEl);
     actions.appendChild(
       button(t('feed.today.log'), 'btn btn-initialize today-block__btn today-block__btn--primary', () => {

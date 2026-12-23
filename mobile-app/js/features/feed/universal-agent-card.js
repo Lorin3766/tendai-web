@@ -431,6 +431,7 @@ export function createUniversalAgentCard(props) {
       : 'grounded_science';
   const slotBody = String(librarySlot?.body || slot?.body || '').trim();
   const slotShortSource = String(librarySlot?.shortSource || '').trim();
+  const slotBecause = String(librarySlot?.because || '').trim();
   const slotSourceUrl = String(librarySlot?.sourceUrl || '').trim();
   const noFact =
     librarySlot?.noFact === true ||
@@ -519,7 +520,7 @@ export function createUniversalAgentCard(props) {
     : `<span class="uac-compact__value uac-compact__value--empty" data-uac-value hidden></span>
        <span class="uac-compact__meta" data-uac-meta hidden></span>`;
 
-  const libraryBody = !noFact ? (payoffContext || slotBody) : '';
+  const libraryBody = !noFact ? (slotBecause ? slotBody : payoffContext || slotBody) : '';
   const libraryShort = slotShortSource;
   const tipLabel = `<span class="uac-compact__tip-label" data-uac-tip-label>${universalEsc(t('feed.card.tip'))}</span>`;
   const libraryCollapsed =
@@ -527,6 +528,11 @@ export function createUniversalAgentCard(props) {
       ? `<div class="uac-compact__library-block" data-uac-library-block>
           ${tipLabel}
           <p class="uac-compact__library" data-uac-content-slot>${universalEsc(libraryBody)}</p>
+          ${
+            slotBecause
+              ? `<p class="uac-compact__library-because" data-uac-library-because>${universalEsc(slotBecause)}</p>`
+              : ''
+          }
           <p class="uac-compact__library-source" data-uac-library-source>${universalEsc(t('feed.today.source', { source: libraryShort }))}</p>
         </div>`
       : '';
@@ -535,6 +541,11 @@ export function createUniversalAgentCard(props) {
       ? `<div class="uac-compact__library-block uac-compact__library-block--expand" data-uac-library-expand>
           ${tipLabel}
           <p class="uac-compact__library" data-uac-payoff-context data-uac-content-slot>${universalEsc(libraryBody)}</p>
+          ${
+            slotBecause
+              ? `<p class="uac-compact__library-because" data-uac-library-because>${universalEsc(slotBecause)}</p>`
+              : ''
+          }
           <p class="uac-compact__library-source" data-uac-library-source>${universalEsc(t('feed.today.source', { source: libraryShort }))}</p>
           ${
             slotSourceUrl

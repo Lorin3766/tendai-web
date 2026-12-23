@@ -2552,7 +2552,21 @@ function syncFocusCardsFromProfile() {
           panel.insertBefore(libBlock, panel.firstChild);
         }
       }
-      if (lib) lib.textContent = libraryEntryText(fact);
+      const librarySlot = buildGroundedScience({ focusAreaId: id, profile });
+      const because = String(librarySlot?.because || '').trim();
+      if (lib) lib.textContent = because ? String(librarySlot.body || '') : libraryEntryText(fact);
+      let becauseEl = libBlock?.querySelector('[data-uac-library-because]');
+      if (because) {
+        if (!becauseEl && lib) {
+          becauseEl = document.createElement('p');
+          becauseEl.className = 'uac-compact__library-because';
+          becauseEl.dataset.uacLibraryBecause = '';
+          lib.after(becauseEl);
+        }
+        if (becauseEl) becauseEl.textContent = because;
+      } else if (becauseEl) {
+        becauseEl.remove();
+      }
       const srcEl = libBlock?.querySelector('[data-uac-library-source]');
       if (srcEl && short) srcEl.textContent = t('feed.today.source', { source: short });
     } else if (lib && lib.classList.contains('uac-compact__library')) {

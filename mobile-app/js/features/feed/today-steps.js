@@ -12,6 +12,11 @@ import {
   shortSourceLabel,
   libraryEntryText,
 } from './content-library.js';
+import {
+  logAdviceShown,
+  matchStarterTrigger,
+  starterBecauseText,
+} from './starter-advice.js';
 import { localDateKey, slotForTime } from '../../core/obrium-clock.js';
 import { persistCompletedStep } from '../metrics/local-metrics.js';
 
@@ -130,7 +135,8 @@ function previousDayActionId(history, dateKey) {
  *   slot: string,
  *   dateKey: string,
  *   history?: object[],
- *   day?: { sleepHours?: unknown, energy?: unknown, stressLevel?: unknown },
+ *   day?: { sleepHours?: unknown, energy?: unknown, stressLevel?: unknown, water?: unknown },
+ *   profile?: object,
  *   preview?: boolean,
  *   entries?: object[],
  * }} opts
@@ -142,16 +148,32 @@ export function selectTodayStep(opts) {
   const checkin = checkinStep(slot, opts.day || {});
   if (checkin) return checkin;
 
-  let candidates = preferSlot(
-    eligibleActions(opts.areas || [], !!opts.preview, opts.entries, dateKey),
-    slot,
-  );
-  if (!candidates.length) return null;
+  const eligible = eligibleActions(opts.areas || [], !!opts.preview, opts.entries, dateKey);
+  let candidates = preferSlot(eligible, slot);
+  if (!candidates.length && !eligible.length) return null;
 
   // Not twice in one day; never the same action two calendar days in a row.
   const usedToday = idsUsedOnDate(opts.history, dateKey);
   const yesterdayId = previousDayActionId(opts.history, dateKey);
-  candidates = candidates.filter((entry) => !usedToday.has(entry.id) && entry.id !== yesterdayId);
+  const unused = (rows) => rows.filter((entry) => !usedToday.has(entry.id) && entry.id !== yesterdayId);
+  candidates = unused(candidates);
+
+  let starterMatch = null;
+  const triggerPool = unused(eligible);
+  for (const area of opts.areas || []) {
+    const match = matchStarterTrigger(area, {
+      profile: opts.profile,
+      day: opts.day,
+      surface: 'today',
+    });
+    if (match && triggerPool.some((entry) => entry.id === match.entryId)) {
+      starterMatch = match;
+      break;
+    }
+  }
+  if (starterMatch) {
+    candidates = triggerPool.filter((entry) => entry.id === starterMatch.entryId);
+  }
   if (!candidates.length) return null;
 
   const last = history[history.length - 1];
@@ -172,14 +194,29 @@ export function selectTodayStep(opts) {
   if (!candidates.length) return null;
   const ordered = [...candidates].sort((a, b) => String(a.id).localeCompare(String(b.id)));
   const areasKey = [...(opts.areas || [])].sort().join(',');
-  const picked = ordered[hashString(`${dateKey}|${slot}|${areasKey}`) % ordered.length];
+  const triggered = starterMatch ? candidates.find((entry) => entry.id === starterMatch.entryId) : null;
+  const picked = triggered || ordered[hashString(`${dateKey}|${slot}|${areasKey}`) % ordered.length];
   const base = factForAction(picked, opts.entries);
   const sourceShort = shortSourceLabel(base?.sourceLabel || picked.sourceLabel || '');
+  const because = triggered ? starterBecauseText(starterMatch) : '';
+  try {
+    logAdviceShown({
+      date: dateKey,
+      surface: 'today',
+      area: picked.focusArea,
+      entryId: picked.id,
+      triggerId: triggered ? starterMatch.id : '',
+    });
+  } catch (_) {
+    /* ignore log */
+  }
   return {
     kind: 'action',
     id: picked.id,
     area: picked.focusArea,
     text: libraryEntryText(picked),
+    because,
+    triggerId: triggered ? starterMatch.id : '',
     slot: picked.slot,
     effort: picked.effort,
     sourceShort,
@@ -239,6 +276,7 @@ export function resolveTodayDisplay(opts) {
     dateKey,
     history: opts.history || [],
     day: opts.day,
+    profile: opts.profile,
     preview,
     entries: opts.entries,
   });

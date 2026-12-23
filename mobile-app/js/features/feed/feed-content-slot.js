@@ -8,14 +8,20 @@
 // PLUG-IN POINT: replace detectPersonalInsight() with the real detection engine
 // when connections / discrepancies / trends are available from user data.
 
-import { profileState } from '../../state.js';
+import { dayState, profileState } from '../../state.js';
 import { clampMaturityStage } from '../human-os/user-agents.js';
 import {
   getFocusAreaById,
   getFocusAreaByName,
   resolveFocusAreaTrackId,
 } from '../human-os/focus-areas.js';
-import { getEntries, shortSourceLabel, libraryEntryText } from './content-library.js';
+import {
+  feedAdviceBecause,
+  getEntries,
+  libraryEntryText,
+  logFeedAdviceShown,
+  shortSourceLabel,
+} from './content-library.js';
 
 /** @typedef {'personal_insight' | 'grounded_science'} FeedContentKind */
 
@@ -244,8 +250,15 @@ export function buildGroundedScience(opts = {}) {
   const focusKey = resolveFocusAreaKey(opts.focusAreaId, opts.trackId || '', opts.displayName || '');
   const fa = getFocusAreaById(focusKey);
   let entry = null;
+  const profile = profileState.get();
+  let day = null;
   try {
-    entry = getEntries({ focusArea: fa?.id || focusKey, profile: profileState.get() });
+    day = dayState.loadDayStateForToday();
+  } catch (_) {
+    day = null;
+  }
+  try {
+    entry = getEntries({ focusArea: fa?.id || focusKey, profile, day });
   } catch (_) {
     entry = null;
   }
@@ -254,6 +267,7 @@ export function buildGroundedScience(opts = {}) {
       kind: 'grounded_science',
       title: '',
       body: '',
+      because: '',
       sourceLabel: '',
       shortSource: '',
       sourceUrl: '',
@@ -271,6 +285,7 @@ export function buildGroundedScience(opts = {}) {
       kind: 'grounded_science',
       title: '',
       body: '',
+      because: '',
       sourceLabel: '',
       shortSource: '',
       sourceUrl: '',
@@ -280,10 +295,17 @@ export function buildGroundedScience(opts = {}) {
       noFact: true,
     };
   }
+  const because = feedAdviceBecause(fa?.id || focusKey, entry, { profile, day });
+  try {
+    logFeedAdviceShown(fa?.id || focusKey, entry, { profile, day });
+  } catch (_) {
+    /* ignore log */
+  }
   return {
     kind: 'grounded_science',
     title: 'Grounded Science',
     body: libraryEntryText(entry),
+    because,
     sourceLabel: label,
     shortSource: short,
     sourceUrl: String(entry.sourceUrl || '').trim(),
