@@ -57,7 +57,7 @@ if (!Array.isArray(draft.entries) || draft.entries.length !== 27) {
 }
 
 const entries = getLibraryEntries();
-if (entries.length !== 93) fail(`expected 62+27+4=93 entries, got ${entries.length}`);
+if (entries.length !== 94) fail(`expected 62+27+5=94 entries, got ${entries.length}`);
 
 const byId = new Map(entries.map((e) => [e.id, e]));
 for (const id of NEW_IDS) {

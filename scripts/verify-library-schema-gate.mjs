@@ -33,6 +33,7 @@ const STARTER_NEW_IDS = new Set([
   'starter-move-strength',
   'starter-nutrition-water',
   'starter-nutrition-timing',
+  'starter-nutrition-wholefoods',
 ]);
 for (const entry of live) {
   if (STARTER_NEW_IDS.has(entry.id)) continue;

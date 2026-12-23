@@ -60,7 +60,7 @@ const HIDDEN = new Set(['move-limit-sitting', 'act-move-sit-less']);
 
 const t0 = Date.now();
 const entries = getLibraryEntries();
-if (entries.length !== 93) fail(`expected 93 entries, got ${entries.length}`);
+if (entries.length !== 94) fail(`expected 94 entries, got ${entries.length}`);
 for (const err of validateLibrary(entries)) fail(err);
 
 const newOnes = NEW_IDS.map((id) => entries.find((e) => e.id === id)).filter(Boolean);
@@ -77,6 +77,7 @@ const STARTER_IDS = [
   'starter-move-strength',
   'starter-nutrition-water',
   'starter-nutrition-timing',
+  'starter-nutrition-wholefoods',
 ];
 const legacy = entries.filter((e) => !NEW_IDS.includes(e.id) && !STARTER_IDS.includes(e.id));
 if (legacy.length !== 62) fail(`legacy count ${legacy.length}`);

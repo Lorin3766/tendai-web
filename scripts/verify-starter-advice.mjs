@@ -7,6 +7,7 @@ import { baseUrl } from './lib/base-url.mjs';
 import { EN } from '../mobile-app/js/i18n/en.js';
 import { RU } from '../mobile-app/js/i18n/ru.js';
 import {
+  feedAdviceBecause,
   getEntries,
   getLibraryEntries,
   isLibraryEntryEligible,
@@ -15,7 +16,10 @@ import {
 import { selectTodayStep } from '../mobile-app/js/features/feed/today-steps.js';
 import {
   STARTER_ADVICE_CONFIG,
+  countUserAdviceFacts,
+  isStarterColdStart,
   matchStarterTrigger,
+  starterBecauseText,
 } from '../mobile-app/js/features/feed/starter-advice.js';
 import { LOCAL_STORAGE_INVENTORY } from '../mobile-app/js/core/local-storage-inventory.js';
 
@@ -28,7 +32,12 @@ const NEW_IDS = [
   'starter-move-strength',
   'starter-nutrition-water',
   'starter-nutrition-timing',
+  'starter-nutrition-wholefoods',
 ];
+const READY = {
+  body: { age: 35, physicalActivity: 'sedentary' },
+  lifestyle: { sleepQuality: 2, lateEating: 'often', sleepDuration: '7-8h' },
+};
 for (const id of NEW_IDS) {
   const entry = live.find((e) => e.id === id);
   assert.ok(entry, `missing new entry ${id}`);
@@ -36,6 +45,17 @@ for (const id of NEW_IDS) {
   assert.equal(entry.sourceVerified, false, `${id} stays unverified`);
   assert.equal(isLibraryEntryEligible(entry, { today: '2026-12-23' }), false, `${id} is never shown while unverified`);
 }
+
+const wholefoods = live.find((e) => e.id === 'starter-nutrition-wholefoods');
+assert.equal(wholefoods.focusArea, 'nutrition');
+assert.equal(wholefoods.evidenceTier, 'A');
+assert.equal(wholefoods.wording, 'direct');
+assert.equal(wholefoods.field, null);
+assert.equal(
+  STARTER_ADVICE_CONFIG.triggers.some((row) => row.entryId === 'starter-nutrition-wholefoods'),
+  false,
+  'wholefoods is rotation only',
+);
 
 const timing = live.find((e) => e.id === 'starter-nutrition-timing');
 assert.equal(timing.evidenceTier, 'C');
@@ -61,6 +81,9 @@ assert.equal(STARTER_ADVICE_CONFIG.stress.dailyField, 'day.stressLevel');
 assert.equal(STARTER_ADVICE_CONFIG.stress.highMin, 4);
 assert.equal(STARTER_ADVICE_CONFIG.water.field, 'day.water.current');
 assert.equal(STARTER_ADVICE_CONFIG.water.lowMaxGlasses, 4);
+assert.equal(countUserAdviceFacts({ body: { age: 35 } }), 1);
+assert.equal(isStarterColdStart({ body: { age: 35 } }), true);
+assert.equal(isStarterColdStart(READY), false);
 
 const previewEnv = { hostname: '127.0.0.1', search: '?contentPreview=1', now: '2026-12-23' };
 const prodEnv = { hostname: 'obrium.app', search: '', now: '2026-12-23' };
@@ -110,14 +133,33 @@ assert.equal(
 assert.equal(matchStarterTrigger('sleep', { profile: {}, surface: 'feed' }), null);
 assert.equal(matchStarterTrigger('move', { profile: {}, surface: 'feed' }), null);
 
-const previewMove = getEntries(
+const coldMove = getEntries(
   { focusArea: 'move', profile: { body: { physicalActivity: 'sedentary', age: 35 } }, now: '2026-12-23' },
   previewEnv,
 );
+assert.ok(coldMove && (!coldMove.evidenceTier || coldMove.evidenceTier === 'A'), 'cold start stays on fallback facts');
+assert.equal(
+  feedAdviceBecause('move', coldMove, { profile: { body: { physicalActivity: 'sedentary', age: 35 } } }),
+  '',
+  'cold start has no because line',
+);
+
+const previewMove = getEntries(
+  { focusArea: 'move', profile: READY, now: '2026-12-23' },
+  previewEnv,
+);
 assert.equal(previewMove?.id, 'starter-move-gradual', 'preview trigger selects move-gradual starter');
+assert.match(
+  feedAdviceBecause('move', previewMove, { profile: READY }),
+  /Because you marked activity as Sedentary/,
+);
 
 const previewStrength = getEntries(
-  { focusArea: 'move', profile: { body: { physicalActivity: 'moderate', age: 35 } }, now: '2026-12-23' },
+  {
+    focusArea: 'move',
+    profile: { ...READY, body: { ...READY.body, physicalActivity: 'moderate' } },
+    now: '2026-12-23',
+  },
   previewEnv,
 );
 assert.equal(previewStrength?.id, 'starter-move-strength', 'preview trigger selects move-strength starter');
@@ -125,7 +167,7 @@ assert.equal(previewStrength?.id, 'starter-move-strength', 'preview trigger sele
 const previewSleep = getEntries(
   {
     focusArea: 'sleep',
-    profile: { lifestyle: { sleepQuality: 3, lateEating: 'often' }, body: { age: 35 } },
+    profile: { ...READY, lifestyle: { ...READY.lifestyle, sleepQuality: 3 } },
     now: '2026-12-23',
   },
   previewEnv,
@@ -133,17 +175,32 @@ const previewSleep = getEntries(
 assert.equal(previewSleep?.id, 'starter-nutrition-timing', 'preview trigger selects nutrition-timing');
 
 const previewWater = getEntries(
-  { focusArea: 'nutrition', profile: { body: { age: 35 } }, day: { water: { current: 2 } }, now: '2026-12-23' },
+  { focusArea: 'nutrition', profile: READY, day: { water: { current: 2 } }, now: '2026-12-23' },
   previewEnv,
 );
-assert.equal(previewWater?.id, 'starter-nutrition-water', 'preview trigger selects nutrition-water');
+assert.equal(previewWater?.id, 'starter-nutrition-water', 'preview trigger selects nutrition-water even with a small verified pool');
+assert.match(feedAdviceBecause('nutrition', previewWater, { profile: READY, day: { water: { current: 2 } } }), /2 glasses/);
+assert.doesNotMatch(
+  feedAdviceBecause('nutrition', previewWater, { profile: READY, day: { water: { current: 2 } } }),
+  /\b4\b/,
+  'because line must not show the water threshold',
+);
+
+const previewNutritionFacts = live.filter(
+  (e) => e && e.focusArea === 'nutrition' && e.kind !== 'action' && isLibraryEntryEligible(e, { preview: false, today: '2026-12-23' }),
+);
+assert.ok(
+  previewNutritionFacts.length < STARTER_ADVICE_CONFIG.minFactsForTrigger,
+  'production nutrition pool is smaller than 3, so a pool-size gate would hide the trigger',
+);
 
 const prodMove = getEntries(
-  { focusArea: 'move', profile: { body: { physicalActivity: 'sedentary', age: 35 } }, now: '2026-12-23' },
+  { focusArea: 'move', profile: READY, now: '2026-12-23' },
   prodEnv,
 );
 assert.ok(prodMove && prodMove.reviewed === true && prodMove.sourceVerified === true, 'unverified starter is not shown');
 assert.notEqual(prodMove.id, 'starter-move-gradual');
+assert.notEqual(prodMove.id, 'starter-nutrition-wholefoods');
 
 const fallbackSleep = getEntries({ focusArea: 'sleep', profile: { body: { age: 35 } }, now: '2026-12-23' }, prodEnv);
 assert.ok(fallbackSleep && fallbackSleep.reviewed === true, 'no data falls back to a verified fact');
@@ -155,11 +212,22 @@ const todaySleep = selectTodayStep({
   dateKey: '2026-12-23',
   history: [],
   day: { sleepHours: 7, energy: 'Good', stressLevel: 2 },
-  profile: { lifestyle: { sleepQuality: 2 } },
+  profile: READY,
   preview: false,
 });
 assert.equal(todaySleep?.id, 'act-sleep-same-wake', 'sleep quality trigger selects same-wake');
 assert.match(String(todaySleep?.because || ''), /Because you rated sleep 2\/5/);
+
+const todayCold = selectTodayStep({
+  areas: ['sleep'],
+  slot: 'morning',
+  dateKey: '2026-12-23',
+  history: [],
+  day: { sleepHours: 7, energy: 'Good', stressLevel: 2 },
+  profile: { lifestyle: { sleepQuality: 2 } },
+  preview: false,
+});
+assert.equal(String(todayCold?.because || ''), '', 'Today cold start has no because line');
 
 const todayStress = selectTodayStep({
   areas: ['stress'],
@@ -167,7 +235,7 @@ const todayStress = selectTodayStep({
   dateKey: '2026-12-23',
   history: [],
   day: { sleepHours: 7, energy: 'Good', stressLevel: 4 },
-  profile: {},
+  profile: READY,
   preview: false,
 });
 assert.equal(todayStress?.id, 'act-stress-breathe', 'daily stress trigger selects breathe');
@@ -195,7 +263,18 @@ const becauseKeys = [
 for (const key of becauseKeys) {
   assert.ok(String(EN[key] || '').trim(), `EN missing ${key}`);
   assert.ok(String(RU[key] || '').trim(), `RU missing ${key}`);
+  assert.doesNotMatch(String(EN[key]), /\b(threshold|at most|or fewer|or more|below|under)\b/i, `${key} EN stays on the user value`);
+  assert.doesNotMatch(String(RU[key]), /(порог|не больше|не менее)/i, `${key} RU stays on the user value`);
 }
+assert.doesNotMatch(String(EN['feed.advice.because.water']), /\b4\b/);
+assert.doesNotMatch(String(RU['feed.advice.because.water']), /\b4\b/);
+assert.equal(
+  starterBecauseText({
+    becauseKey: 'feed.advice.because.water',
+    becauseVars: { n: 2 },
+  }),
+  'Because you logged 2 glasses of water',
+);
 const missingRu = Object.keys(EN).filter((k) => !String(RU[k] ?? '').trim());
 assert.equal(missingRu.length, 0, `EN/RU parity broken: ${missingRu.slice(0, 8).join(', ')}`);
 
@@ -213,7 +292,7 @@ await page.addInitScript(() => {
     'tendai-profile-state',
     JSON.stringify({
       body: { physicalActivity: 'sedentary', age: 35 },
-      lifestyle: { sleepQuality: 2 },
+      lifestyle: { sleepQuality: 2, lateEating: 'often', sleepDuration: '7-8h' },
     }),
   );
   localStorage.setItem(

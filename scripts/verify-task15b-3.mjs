@@ -76,6 +76,7 @@ const STARTER_IDS = [
   'starter-move-strength',
   'starter-nutrition-water',
   'starter-nutrition-timing',
+  'starter-nutrition-wholefoods',
 ];
 const legacy = entries.filter((e) => !NEW_IDS.includes(e.id) && !STARTER_IDS.includes(e.id));
 if (legacy.length !== 62) fail(`legacy count ${legacy.length}`);
