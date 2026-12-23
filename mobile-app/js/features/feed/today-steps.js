@@ -13,6 +13,7 @@ import {
   libraryEntryText,
 } from './content-library.js';
 import {
+  isStarterColdStart,
   logAdviceShown,
   matchStarterTrigger,
   starterBecauseText,
@@ -160,15 +161,17 @@ export function selectTodayStep(opts) {
 
   let starterMatch = null;
   const triggerPool = unused(eligible);
-  for (const area of opts.areas || []) {
-    const match = matchStarterTrigger(area, {
-      profile: opts.profile,
-      day: opts.day,
-      surface: 'today',
-    });
-    if (match && triggerPool.some((entry) => entry.id === match.entryId)) {
-      starterMatch = match;
-      break;
+  if (!isStarterColdStart(opts.profile)) {
+    for (const area of opts.areas || []) {
+      const match = matchStarterTrigger(area, {
+        profile: opts.profile,
+        day: opts.day,
+        surface: 'today',
+      });
+      if (match && triggerPool.some((entry) => entry.id === match.entryId)) {
+        starterMatch = match;
+        break;
+      }
     }
   }
   if (starterMatch) {

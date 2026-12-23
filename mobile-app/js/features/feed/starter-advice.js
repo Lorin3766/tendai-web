@@ -3,10 +3,12 @@
 // @role: logic
 
 import { t } from '../../i18n/index.js';
+import { factsFromProfile } from '../facts/facts-read.js';
 import { isProfileFieldExplicit } from '../profile/profile-schema.js';
 
 /** One place for every starter-advice threshold and target id. */
 export const STARTER_ADVICE_CONFIG = Object.freeze({
+  // Cold start: user's own profile facts, not library pool size.
   minFactsForTrigger: 3,
   sleepQuality: {
     field: 'lifestyle.sleepQuality',
@@ -119,6 +121,16 @@ function chipLabel(value) {
   return label && label !== key ? label : String(value || '');
 }
 
+/** Known profile facts the user has given. Declined and default sentinels do not count. */
+export function countUserAdviceFacts(profile) {
+  return factsFromProfile(profile && typeof profile === 'object' ? profile : {}).length;
+}
+
+/** True until the user has at least minFactsForTrigger of their own facts. */
+export function isStarterColdStart(profile) {
+  return countUserAdviceFacts(profile) < STARTER_ADVICE_CONFIG.minFactsForTrigger;
+}
+
 /**
  * Match the first starter trigger for an area, using only the user's stored values.
  * @param {string} area
@@ -204,6 +216,7 @@ export function isFallbackAdviceEntry(entry) {
   return tier === '' || tier === 'A';
 }
 
+/** Because copy uses only the user's own stored values. Thresholds stay in config. */
 export function starterBecauseText(match) {
   if (!match || !match.becauseKey) return '';
   return t(match.becauseKey, match.becauseVars || {});

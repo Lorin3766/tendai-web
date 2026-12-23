@@ -5,8 +5,8 @@
 import library from './content-library.json' with { type: 'json' };
 import { getLang } from '../../i18n/index.js';
 import {
-  STARTER_ADVICE_CONFIG,
   isFallbackAdviceEntry,
+  isStarterColdStart,
   logAdviceShown,
   matchStarterTrigger,
   starterBecauseText,
@@ -305,14 +305,15 @@ export function getEntries(query = {}, env = {}) {
   }
   pool = pool.filter((e) => applies(e, query.profile));
 
-  // Feed TIP (no field query): prefer a matching starter trigger when the area has enough facts.
+  // Feed TIP (no field query): a matching verified trigger shows even if the
+  // library pool is small. Cold start (fewer than 3 user facts) stays on fallback.
   if (!query.field) {
     const match = matchStarterTrigger(focusArea, {
       profile: query.profile,
       day: query.day,
       surface: 'feed',
     });
-    if (match && pool.length >= STARTER_ADVICE_CONFIG.minFactsForTrigger) {
+    if (match && !isStarterColdStart(query.profile)) {
       const candidate = getLibraryEntries().find((e) => e && e.id === match.entryId);
       if (
         candidate &&
@@ -345,6 +346,7 @@ export function getEntries(query = {}, env = {}) {
 /** Because-line for a Feed fact when a starter trigger chose it. Empty on fallback. */
 export function feedAdviceBecause(focusArea, entry, ctx = {}) {
   if (!entry) return '';
+  if (isStarterColdStart(ctx.profile)) return '';
   const match = matchStarterTrigger(focusArea, {
     profile: ctx.profile,
     day: ctx.day,
@@ -356,11 +358,13 @@ export function feedAdviceBecause(focusArea, entry, ctx = {}) {
 
 export function logFeedAdviceShown(focusArea, entry, ctx = {}) {
   if (!entry) return;
-  const match = matchStarterTrigger(focusArea, {
-    profile: ctx.profile,
-    day: ctx.day,
-    surface: 'feed',
-  });
+  const match = isStarterColdStart(ctx.profile)
+    ? null
+    : matchStarterTrigger(focusArea, {
+        profile: ctx.profile,
+        day: ctx.day,
+        surface: 'feed',
+      });
   logAdviceShown({
     date: libraryTodayKey(ctx.now),
     surface: 'feed',
