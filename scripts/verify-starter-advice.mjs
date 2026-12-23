@@ -14,6 +14,7 @@ import {
   validateLibrary,
 } from '../mobile-app/js/features/feed/content-library.js';
 import { selectTodayStep } from '../mobile-app/js/features/feed/today-steps.js';
+import { setLang } from '../mobile-app/js/i18n/index.js';
 import {
   STARTER_ADVICE_CONFIG,
   countUserAdviceFacts,
@@ -268,13 +269,44 @@ for (const key of becauseKeys) {
 }
 assert.doesNotMatch(String(EN['feed.advice.because.water']), /\b4\b/);
 assert.doesNotMatch(String(RU['feed.advice.because.water']), /\b4\b/);
+assert.equal(EN['feed.advice.because.water.one'], 'Because you logged 1 glass of water');
+assert.equal(EN['feed.advice.because.water.other'], 'Because you logged {n} glasses of water');
+assert.equal(RU['feed.advice.because.water.one'], 'Потому что ты отметил {n} стакан воды');
+assert.equal(RU['feed.advice.because.water.few'], 'Потому что ты отметил {n} стакана воды');
+assert.equal(RU['feed.advice.because.water.many'], 'Потому что ты отметил {n} стаканов воды');
+
+const store = new Map();
+globalThis.localStorage = {
+  getItem: (k) => (store.has(k) ? store.get(k) : null),
+  setItem: (k, v) => store.set(k, String(v)),
+  removeItem: (k) => store.delete(k),
+};
+setLang('en');
 assert.equal(
-  starterBecauseText({
-    becauseKey: 'feed.advice.because.water',
-    becauseVars: { n: 2 },
-  }),
+  starterBecauseText({ becauseKey: 'feed.advice.because.water', becauseVars: { n: 1 } }),
+  'Because you logged 1 glass of water',
+);
+assert.equal(
+  starterBecauseText({ becauseKey: 'feed.advice.because.water', becauseVars: { n: 2 } }),
   'Because you logged 2 glasses of water',
 );
+setLang('ru');
+const ruWater = {
+  1: 'Потому что ты отметил 1 стакан воды',
+  2: 'Потому что ты отметил 2 стакана воды',
+  5: 'Потому что ты отметил 5 стаканов воды',
+  21: 'Потому что ты отметил 21 стакан воды',
+};
+for (const [n, expected] of Object.entries(ruWater)) {
+  assert.equal(
+    starterBecauseText({ becauseKey: 'feed.advice.because.water', becauseVars: { n: Number(n) } }),
+    expected,
+    `RU water plural for ${n}`,
+  );
+}
+setLang('en');
+assert.equal(wholefoods.text.ru.includes('белковые продукты'), true);
+assert.equal(wholefoods.text.ru.includes('белковая еда'), false);
 const missingRu = Object.keys(EN).filter((k) => !String(RU[k] ?? '').trim());
 assert.equal(missingRu.length, 0, `EN/RU parity broken: ${missingRu.slice(0, 8).join(', ')}`);
 
