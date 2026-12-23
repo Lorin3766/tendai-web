@@ -1290,6 +1290,84 @@
       "sourceUrl": "https://bjsm.bmj.com/content/54/24/1451",
       "sourceQuote": "all adults should limit the amount of time spent sedentary.",
       "caveat": "Authors and page range not independently confirmed (PubMed blocked); the quote is from the BJSM page."
+    },
+    {
+      "id": "starter-move-gradual",
+      "kind": "fact",
+      "focusArea": "move",
+      "field": "body.physicalActivity",
+      "text": {
+        "en": "Some activity is better than none, and it can be split into short chunks across the day.",
+        "ru": "Немного активности лучше, чем никакой; её можно разбить на короткие отрезки в течение дня."
+      },
+      "sourceLabel": "CDC, Adult Activity: An Overview, cdc.gov/physical-activity-basics/guidelines/adults.html",
+      "sourceVerified": false,
+      "evidenceLevel": "guideline",
+      "evidenceTier": "A",
+      "wording": "direct",
+      "sourceDate": "2023-12",
+      "appliesWhen": {},
+      "reviewed": false,
+      "sourceUrl": "https://www.cdc.gov/physical-activity-basics/guidelines/adults.html",
+      "sourceQuote": "Some physical activity is better than none. / You can spread your activity out during the week and break it up into smaller chunks of time."
+    },
+    {
+      "id": "starter-move-strength",
+      "kind": "fact",
+      "focusArea": "move",
+      "field": "body.physicalActivity",
+      "text": {
+        "en": "Adults need muscle-strengthening activity on 2 or more days a week that works all major muscle groups.",
+        "ru": "Взрослым нужна силовая нагрузка 2 или больше дней в неделю, которая задействует все основные группы мышц."
+      },
+      "sourceLabel": "CDC, Adult Activity: An Overview, cdc.gov/physical-activity-basics/guidelines/adults.html",
+      "sourceVerified": false,
+      "evidenceLevel": "guideline",
+      "evidenceTier": "A",
+      "wording": "direct",
+      "sourceDate": "2023-12",
+      "appliesWhen": {},
+      "reviewed": false,
+      "sourceUrl": "https://www.cdc.gov/physical-activity-basics/guidelines/adults.html",
+      "sourceQuote": "Muscle-strengthening activities on 2 or more days a week that work all major muscle groups (legs, hips, back, abdomen, chest, shoulders, and arms)."
+    },
+    {
+      "id": "starter-nutrition-water",
+      "kind": "fact",
+      "focusArea": "nutrition",
+      "field": null,
+      "text": {
+        "en": "Choosing water instead of sugary drinks is a simple place to start; keeping a bottle with you makes it easier.",
+        "ru": "Выбрать воду вместо сладких напитков — простой старт; бутылка с собой делает это проще."
+      },
+      "sourceLabel": "CDC, About Water and Healthier Drinks, cdc.gov/healthy-weight-growth/water-healthy-drinks/",
+      "sourceVerified": false,
+      "evidenceLevel": "guideline",
+      "evidenceTier": "A",
+      "wording": "direct",
+      "sourceDate": "2026-12",
+      "appliesWhen": {},
+      "reviewed": false,
+      "sourceUrl": "https://www.cdc.gov/healthy-weight-growth/water-healthy-drinks/",
+      "sourceQuote": "Choose water over sugary drinks. / Carry a reusable water bottle with you."
+    },
+    {
+      "id": "starter-nutrition-timing",
+      "kind": "fact",
+      "focusArea": "nutrition",
+      "field": "lifestyle.lateEating",
+      "text": {
+        "en": "Some studies link eating close to bedtime with more night awakenings, but results are mixed. Want to test it on yourself for a week?",
+        "ru": "Некоторые исследования связывают еду близко ко сну с более частыми ночными пробуждениями, но результаты смешанные. Хочешь проверить это на себе неделю?"
+      },
+      "sourceLabel": "Mixed evidence: narrative review, Clocks & Sleep, 2026",
+      "sourceVerified": false,
+      "evidenceLevel": "observational",
+      "evidenceTier": "C",
+      "wording": "test",
+      "sourceDate": "2026",
+      "appliesWhen": {},
+      "reviewed": false
     }
   ]
 }
