@@ -1368,6 +1368,26 @@
       "sourceDate": "2026",
       "appliesWhen": {},
       "reviewed": false
+    },
+    {
+      "id": "starter-nutrition-wholefoods",
+      "kind": "fact",
+      "focusArea": "nutrition",
+      "field": null,
+      "text": {
+        "en": "Eating patterns built on nutrient-dense, minimally processed foods, such as vegetables, fruits, whole grains and protein foods, are recommended.",
+        "ru": "Рекомендуется рацион из питательных и минимально обработанных продуктов, таких как овощи, фрукты, цельные злаки и белковая еда."
+      },
+      "sourceLabel": "Dietary Guidelines for Americans 2025-2030, USDA/HHS (realfood.gov)",
+      "sourceVerified": false,
+      "evidenceLevel": "guideline",
+      "evidenceTier": "A",
+      "wording": "direct",
+      "sourceDate": "2026-01",
+      "appliesWhen": {},
+      "reviewed": false,
+      "sourceUrl": "https://www.realfood.gov/documents/DGA.pdf",
+      "sourceQuote": "American households must prioritize diets built on whole, nutrient-dense foods—protein, dairy, vegetables, fruits, healthy fats, and whole grains."
     }
   ]
 }
