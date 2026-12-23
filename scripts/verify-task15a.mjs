@@ -60,7 +60,7 @@ const HIDDEN = new Set(['move-limit-sitting', 'act-move-sit-less']);
 
 const t0 = Date.now();
 const entries = getLibraryEntries();
-if (entries.length !== 89) fail(`expected 89 entries, got ${entries.length}`);
+if (entries.length !== 93) fail(`expected 93 entries, got ${entries.length}`);
 for (const err of validateLibrary(entries)) fail(err);
 
 const newOnes = NEW_IDS.map((id) => entries.find((e) => e.id === id)).filter(Boolean);
@@ -72,7 +72,13 @@ if (hidden.length !== 2 || ![...HIDDEN].every((id) => hidden.some((e) => e.id ==
   fail(`hidden mismatch ${hidden.map((e) => e.id)}`);
 }
 
-const legacy = entries.filter((e) => !NEW_IDS.includes(e.id));
+const STARTER_IDS = [
+  'starter-move-gradual',
+  'starter-move-strength',
+  'starter-nutrition-water',
+  'starter-nutrition-timing',
+];
+const legacy = entries.filter((e) => !NEW_IDS.includes(e.id) && !STARTER_IDS.includes(e.id));
 if (legacy.length !== 62) fail(`legacy count ${legacy.length}`);
 if (legacy.some((e) => e.reviewed || e.sourceVerified)) fail('legacy entry flipped flags');
 

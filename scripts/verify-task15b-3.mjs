@@ -71,7 +71,13 @@ if (shown.length !== 25) fail(`expected 25 shown, got ${shown.length}`);
 if (hidden.length !== 2 || ![...HIDDEN].every((id) => hidden.some((e) => e.id === id))) {
   fail(`hidden mismatch: ${hidden.map((e) => e.id)}`);
 }
-const legacy = entries.filter((e) => !NEW_IDS.includes(e.id));
+const STARTER_IDS = [
+  'starter-move-gradual',
+  'starter-move-strength',
+  'starter-nutrition-water',
+  'starter-nutrition-timing',
+];
+const legacy = entries.filter((e) => !NEW_IDS.includes(e.id) && !STARTER_IDS.includes(e.id));
 if (legacy.length !== 62) fail(`legacy count ${legacy.length}`);
 if (legacy.some((e) => e.reviewed === true)) fail('strict must keep all 62 old entries unreviewed');
 

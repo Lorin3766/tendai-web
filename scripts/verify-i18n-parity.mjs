@@ -41,12 +41,12 @@ for (const entry of library.entries || []) {
 assert.equal(libEmpty.length, 0, `library ru empty: ${libEmpty.join(', ')}`);
 assert.equal(
   (library.entries || []).filter((e) => STAGE1.has(e.focusArea)).length,
-  55,
-  'expected 55 Stage 1 library entries',
+  59,
+  'expected 59 Stage 1 library entries',
 );
 
 console.log('OK verify-i18n-parity', {
   enKeys: Object.keys(EN).length,
   ruKeys: Object.keys(RU).length,
-  libraryRu: 55,
+  libraryRu: 59,
 });
